@@ -6298,6 +6298,9 @@ body.ix-open #page{display:none}
   .sx-ix>i{font-style:normal;font-size:18px}
 }
 @media(min-width:901px){#btnIxM{display:none}}
+#it-a_attr tr[data-lyev]{cursor:pointer}#it-a_attr tr[data-lyev]:hover td{background:#f6f5f1}
+.ly-hint{font-size:11.5px;color:var(--sub);margin:8px 2px 0}
+.ly-evl{margin:0 0 10px}.ly-evl .btn{font-size:12.5px}
 </style>
 <style id="lyA-body-css">
 
@@ -6430,8 +6433,8 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   vd('cr_wall','cr','deliver','素材の一覧','これまでに出した素材と、これから出す素材',['cr_wall']);
   vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev'],nx:['次に見る：誰に届いたか',['acts_who']]});
   vd('acts_ans','acts','acts','施策の答え合わせ','公開前に見込んだ効果は、当たったか',['a_answer']);
-  vd('launch','acts','acts','解禁・イベントの反響','解禁やイベントの直後、どう反応されたか',['l_sel','l_hour','l_off','l_voice']);
-  vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr','l_sel','l_attr','l_cmp'],{x:['aud_eng']});
+  vd('launch','acts','acts','施策の直後の反応','1つの施策の直後に、どう反応されたか',['l_sel','l_hour','l_off','l_voice','l_attr','l_cmp']);
+  vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr'],{x:['aud_eng']});
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
@@ -6536,7 +6539,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   const go=(p,h)=>`data-go="${p}" data-hit="${h}"`;
   function doors(k,T,d){const o=[],dz=(t,vk,c,tt)=>{const v=VW[vk];if(vOK(v,d))o.push(dk(t,`data-zv="${vk}" title="${esc(tt||vT(v,d))}"`,po()&&curV&&curV.k===vk,c))};
     if(k==='cr'){dz(`素材の一覧 ${crList(T).filter(c=>c.d<=d).length}点`,'cr_wall');dz('素材ごとの成績','cr')}
-    if(k==='acts'){LN.forEach(c=>dz(`<i style="background:${CH[c].c}"></i>${LN_S[c]}`,LN_RV[c]?'ch_'+LN_RV[c]:'launch','lg',LN_RV[c]?`担当別：${CH[c].n}の動き`:'解禁やイベントの直後、どう反応されたか'));
+    if(k==='acts'){LN.forEach(c=>dz(`<i style="background:${CH[c].c}"></i>${LN_S[c]}`,LN_RV[c]?'ch_'+LN_RV[c]:'launch','lg',LN_RV[c]?`担当別：${CH[c].n}の動き`:'1つの施策の直後に、どう反応されたか'));
       if(!geo().cr)dz(`${TAB_IC.creative||TAB_IC.deliver||''}素材 ${crList(T).filter(c=>c.d<=d).length}点`,'cr','lg cr','どの素材が、どれだけ反応を集めたか（素材の一覧もここから）')}
     if(k==='rx'){dz('話題の中身','rx_topic');dz('検索','rx_search');dz('評判','repute');dz('類似作と比べる','pos')}
     if(k==='aud'){dz(pre(d)?'観たい人':'観に来た人','aud');dz('観たい率','want');dz('ほかに観ている作品','aud_other')}
@@ -6787,10 +6790,20 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{zL=null;draw();mobNav()},150)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitKey='';draw()});
   addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});pnl.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+  /* 施策：並べて比べる⇄1つをくわしく（横の詳細）をつなぐ */
+  function lyActs(){const T=cur(),d=S.day;
+    const at=$('#it-a_attr');if(at&&!at.dataset.ly){const L=T.ev.filter(e=>e.d<=d-1).slice().reverse().slice(0,10),rs=[...at.querySelectorAll('tr')].filter(r=>r.querySelector('td.at-l'));
+      rs.forEach((r,i)=>{if(L[i])r.dataset.lyev=L[i].id});if(rs.length){at.dataset.ly=1;const tb=at.querySelector('table');const w=tb&&tb.closest('.x-tw,.xtw')||tb;if(w)w.insertAdjacentHTML('afterend','<div class="ly-hint">行を押すと、その施策のくわしい内容（費用対効果・どの層に効いたか）が横に開きます</div>')}}
+    const ls=$('#it-l_sel');if(ls&&!ls.querySelector('.ly-evl')){const e=lvCur(T,d);if(e){const h=ls.querySelector('.card-h'),b=`<div class="ly-evl"><button class="btn" data-lyopen="${e.id}">この施策の費用対効果・どの層に効いたか ›</button></div>`;if(h)h.insertAdjacentHTML('afterend',b);else ls.insertAdjacentHTML('afterbegin',b)}}}
+  const _oE=openEvent;openEvent=function(id){_oE(id);try{const T=cur(),e=T.ev.find(x=>x.id===id),pn=$('#panel');if(!e||!pn||e.ch==='PAID_DIGITAL'||e.d>S.day)return;
+      const rp=pn.querySelector('[data-evrpt]');if(rp&&!pn.querySelector('[data-lylv]'))rp.insertAdjacentHTML('afterend',`<button class="btn" data-lylv="${e.id}" style="margin-left:6px">直後の反応をくわしく見る ›</button>`)}catch(er){console.error(er)}};
+  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyev],[data-lylv],[data-lyopen]');if(!t)return;ev.stopPropagation();ev.preventDefault();
+    if(t.dataset.lylv){S.lv=+t.dataset.lylv;closePanel();openV('launch');return}
+    openEvent(+(t.dataset.lyev||t.dataset.lyopen))},true);
   let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
-    _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList()}catch(e){console.error(e)}};render=R2;
+    _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}};render=R2;
   const dl=typeof DL!=='undefined'&&DL&&DL.it?DL.it:null;
   if(dl){setPage(S.page,dl);setTimeout(()=>scrollTo(0,0),400);setTimeout(()=>{if(render!==R2){_r=render;render=R2}},3400)}else render();
   requestAnimationFrame(()=>document.documentElement.classList.remove('lyA-boot'))})();
