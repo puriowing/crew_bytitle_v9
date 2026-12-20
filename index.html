@@ -6137,6 +6137,9 @@ body.lyA #tlSum{display:block;padding:0 22px 28px}
 .sx-h{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
 .sx-h>b{font:700 16px 'Zen Maru Gothic',sans-serif;color:#2b2f33}
 .sx-d{font-size:12px;color:#8a929a;font-weight:600}
+.sx-h>b.sx-past{color:#3a6a64}
+.sx-back{border:1px solid #cfe0dc;background:#eef5f3;color:#3a6a64;font:700 12px/1 inherit;border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.sx-back:hover{background:#e2eeeb}
 .sx-h>b,.sx-d{white-space:nowrap}
 .sx-all{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--accent2);padding:5px 13px;border-radius:999px;background:#f1f7f5;white-space:nowrap}
 .sx-all:hover{background:#e2efeb}
@@ -6562,7 +6565,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
         if(cn.length)ls+=`<div class="tp-cap">この前後に出した素材</div>`+cn.map(c=>`<button class="tp-it" data-cr="${c.id}"><i class="tp-th">${crArt(T,c)}</i><span>${esc(c.n)}<small>${md(dateOf(T,c.d))}${c.d>S.day?'（予定）':''}</small></span></button>`).join('')}
       pz('acts');pz('launch');pz('cr');pz('h_ev')}
     if(k==='rx'){const rk=rxKey();if(rk){const a=val(T,rk,x),b=val(T,rk,x-1);st=stat(M[rk].n,a)+(rk!=='search'?stat('検索',val(T,'search',x)):'');
-        if(a&&b&&b.v)st+=`<span><small>前日から</small><b class="${a.v>=b.v?'up':'dn'}">${a.v>=b.v?'+':''}${Math.round((a.v/b.v-1)*100)}<em>%</em></b></span>`}
+        if(a&&b&&b.v)st+=`<span><small>前日から</small><b class="${a.v>=b.v?'up':'dn'}">${(q=>q>0?'+'+q:q<0?String(q):'±0')(Math.round((a.v/b.v-1)*100))}<em>%</em></b></span>`}
       const near=T.ev.filter(e=>e.d<=x&&e.d>=x-3).slice(-3);if(near.length)ls=`<div class="tp-cap">直前3日の施策</div>`+near.map(e=>`<button class="tp-it" data-ev="${e.id}"><i style="background:${CH[e.ch].c}"></i><span>${esc(e.label)}<small>${esc(CH[e.ch].n)}｜${md(dateOf(T,e.d))}</small></span></button>`).join('');
       pz('rx');pz('rx_topic');pz('rx_search');pz('repute')}
     if(k==='aud'){if(has(1))st=stat('観たい率',val(T,'intent',x))+stat('認知率',val(T,'aware',x));else st=stat('観たい登録',val(T,'clip',x));
@@ -6654,7 +6657,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     if(fc)c.push(`<button class="sx-c" data-zv="fc"><span class="sx-k">${TAB_IC.outlook||''}興収の見込み<small>${esc(tx(q('#it-h_fc .fc-k small')))}</small></span><b class="sx-v">${fv?fv.innerHTML:''}</b><span class="sx-s">${fx?`<span class="${fx.className}">${esc(tx(fx))}</span>`:''}${fg?`<span>${esc(tx(fg))}%｜${esc(tx(fgs))}</span>`:''}</span></button>`);
     if(td.length){const li=td[0];c.push(`<button class="sx-c" data-zv="todo"><span class="sx-k">${_ic('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>')}今日の注意点とやること</span><span class="sx-t"><i class="sx-dot ${li.className}"></i>${esc(tdT(li))}</span><span class="sx-b">${esc(tdB(li))}</span>${td.length>1?`<span class="sx-more">ほか ${td.length-1}件</span>`:''}</button>`)}
     if(ai.length){const n=ai[0];c.push(`<button class="sx-c ai" data-zv="ai"><span class="sx-k"><i class="sx-ai">AI</i>AIの気づき</span><span class="sx-t">${esc(tx(n.querySelector('b')))}</span><span class="sx-b">${esc(aiB(n))}</span>${ai.length>1?`<span class="sx-more">ほか ${ai.length-1}件</span>`:''}</button>`)}
-    sum.innerHTML=`<div class="sx"><div class="sx-h"><b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span><button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
+    sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
   /* スマホの下メニュー：今日・施策・反響・観客・興収・比較（タイムラインの段の順） */
   function mobNav(){if(!mob())return;const tb=$('#tabs');if(!tb)return;const pos=tb.querySelector('.tab[data-page="pos"]');if(pos)tb.appendChild(pos)}
   /* 帯を押す：その日を基準日にして、押した段の小窓を開く。ドラッグは青い印だけ動かす */
@@ -6801,11 +6804,24 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     const ls=$('#it-l_sel');if(ls&&!ls.querySelector('.ly-evl')){const e=lvCur(T,d);if(e){const h=ls.querySelector('.card-h'),b=`<div class="ly-evl"><button class="btn" data-lyopen="${e.id}">この施策の費用対効果・どの層に効いたか ›</button></div>`;if(h)h.insertAdjacentHTML('afterend',b);else ls.insertAdjacentHTML('afterbegin',b)}}}
   const _oE=openEvent;openEvent=function(id){_oE(id);try{const T=cur(),e=T.ev.find(x=>x.id===id),pn=$('#panel');if(!e||!pn||e.ch==='PAID_DIGITAL'||e.d>S.day)return;
       const rp=pn.querySelector('[data-evrpt]');if(rp&&!pn.querySelector('[data-lylv]'))rp.insertAdjacentHTML('afterend',`<button class="btn" data-lylv="${e.id}" style="margin-left:6px">直後の反応をくわしく見る ›</button>`)}catch(er){console.error(er)}};
-  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyev],[data-lylv],[data-lyopen],[data-lysub]');if(!t)return;ev.stopPropagation();ev.preventDefault();
+  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyev],[data-lylv],[data-lyopen],[data-lysub],[data-lytoday]');if(!t)return;ev.stopPropagation();ev.preventDefault();
+    if(t.dataset.lytoday!=null){closePop();S.day=cur().today;render();return}
     if(t.dataset.lylv){S.lv=+t.dataset.lylv;closePanel();openV('launch');return}
     if(t.dataset.lysub){if(!t.disabled){openV(t.dataset.lysub,true);pnl.scrollTop=0}return}
     openEvent(+(t.dataset.lyev||t.dataset.lyopen))},true);
-  let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
+  /* 数字の食い違いを直す：公開前の見込みは画面の見込み（fcAt）と同じ補正に／AIの気づきの0%／話題の中身の帯と表／実名の類似作は作品ごとに */
+  {const raw=preFc;let g=0;const inn=f=>function(){g++;try{return f.apply(this,arguments)}finally{g--}};
+    fcAt=inn(fcAt);fcCal=inn(fcCal);
+    preFc=function(T,d){const f=raw(T,d);if(g)return f;g++;try{const v=f.viewers*fcCal(),mid=v*priceOf(T,-1).v,k=f.mid?mid/f.mid:1;return {...f,viewers:v,mid,lo:f.lo*k,hi:f.hi*k}}finally{g--}};
+    try{[_ar,_cal,_cr,_cx,_mb,_mg,_pa,_pc,_pe,_rp,_sp,_tg].forEach(c=>Object.keys(c).forEach(k=>delete c[k]))}catch(e){}}
+  {const _ai=aiNotes;aiNotes=function(){const L=_ai.apply(this,arguments);L.forEach(n=>{if(!/前作『/.test(n.t)||!/強みとして/.test(n.b))return;const m=n.t.match(/([+-]?\d+)%$/),v=m?+m[1]:null;
+      if(v===0){n.t=n.t.replace(/の同じ時期より [+-]?0%$/,'の同じ時期と同じくらい');n.lv='info';n.b='公開日を基準にそろえた累計で比べています。比べた指標の中では、これがいちばん前作に近い水準です。'}
+      else if(v<0){n.lv='info';n.b='公開日を基準にそろえた累計で比べています。比べた指標はどれも前作を下回っていて、これがいちばん差の小さい指標です。'}});return L}}
+  {const it=ITEMS.find(x=>x.id==='k_topics');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{const L=tpData(T,d),top=L.slice(0,5),rest=100-sumA(top.map(t=>t.sh));
+      const st=window.stack(top.map(t=>({l:t.n.replace(/（.*?）|・.*$/,''),v:t.sh,c:t.c})).concat(rest>.5?[{l:'その他',v:rest,c:'#c9c4ba'}]:[]));o.h=o.h.replace(/^<div class="stack">[\s\S]*?<\/div>/,st)}catch(e){}return o}}}
+  const SIM0=PEER_DEF.slice(0,12).map(p=>[p.ttl,p.yr]);
+  const lySim=()=>{const R=window.CREW_REAL;if(!R||!R.simBy)return;const T=cur(),L=R.simBy[(T.name||'').replace(/（過去作）$/,'')]||SIM0;PEER_DEF.slice(0,12).forEach((p,i)=>{if(L[i]){p.ttl=L[i][0];p.yr=L[i][1]}})};
+  let _r=render;const R2=function(){lySim();if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
     _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}};render=R2;
