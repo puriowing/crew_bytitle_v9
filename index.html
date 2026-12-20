@@ -1995,10 +1995,13 @@ function peerRes(){const q=(S.peerQ||'').trim(),o=peerSel();if(!q)return '';cons
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-crw]');if(!t)return;ev.stopPropagation();S.crw=t.dataset.crw;render()},true);
 document.addEventListener('toggle',ev=>{if(ev.target.classList&&ev.target.classList.contains('jl-opt'))S.jopt=ev.target.open},true);
 document.addEventListener('input',ev=>{if(ev.target.id!=='peerQ')return;S.peerQ=ev.target.value;const el=document.getElementById('peerRes');if(el)el.innerHTML=peerRes()});
+/* 実名のとき（手元だけ）、類似作の名前を作品ごとに系統の近い作品にする。数字は見本のまま */
+const SIM0=PEER_DEF.slice(0,12).map(p=>[p.ttl,p.yr]);
+function simNames(){if(!REAL||!REAL.simBy)return;const T=cur(),L=REAL.simBy[(T.name||'').replace(/（過去作）$/,'')]||SIM0;PEER_DEF.slice(0,12).forEach((p,i)=>{if(L[i]){p.ttl=L[i][0];p.yr=L[i][1]}})}
 let PEER_KEY=PEER_DEF.map(p=>p.k).join();
 function peerSel(){const o=(S.peerSel||{})[S.title]||{};return {off:(o.off||[]).slice(),add:(o.add||[]).slice()}}
 const peerChanged=()=>{const o=peerSel();return o.off.length+o.add.length>0};
-function syncPeers(){const o=peerSel(),L=[...PEER_DEF.filter(p=>!o.off.includes(p.k)),...PEER_POOL.filter(p=>o.add.includes(p.k))],key=L.map(p=>p.k).join();if(key===PEER_KEY)return;PEER_KEY=key;PEERS.length=0;PEERS.push(...L);
+function syncPeers(){simNames();const o=peerSel(),L=[...PEER_DEF.filter(p=>!o.off.includes(p.k)),...PEER_POOL.filter(p=>o.add.includes(p.k))],key=L.map(p=>p.k).join();if(key===PEER_KEY)return;PEER_KEY=key;PEERS.length=0;PEERS.push(...L);
   [_ar,_cal,_cr,_cx,_mb,_mg,_pa,_pc,_pe,_rp,_sp,_tg].forEach(c=>Object.keys(c).forEach(k=>delete c[k]))}
 const cur=()=>TT[S.title];
 
@@ -2665,8 +2668,10 @@ I('outlook','o_pos','類似作の中での位置',12,[],(T,d)=>{const p=posParts
    <div class="posrow" style="font-weight:700"><span>全体</span>${posStrip(v,lo,hi)}<span>${TIERS[tl]}〜${TIERS[th]}</span></div>
    ${p.map(x=>`<div class="posrow"><span>${x.n}</span>${posStrip(x.v,null,null,x.peers)}<span>${TIERS[tierOf(x.v)]}</span></div>`).join('')}
    <div class="pos-ax"><span>下位</span><span>真ん中</span><span>上位</span></div><div class="note">灰色の点は類似作（作品名は表示しません）。</div>`}},{when:'pre',any:[3,6],hide:()=>has(1)});
-function preFc(T,d){const proj=k=>{const v=at(T,k,d),s=(v-at(T,k,d-14))/14;return clamp(v+Math.max(s,0)*(-d)*0.6,0,k==='aware'?94:62)};
+function preFcRaw(T,d){const proj=k=>{const v=at(T,k,d),s=(v-at(T,k,d-14))/14;return clamp(v+Math.max(s,0)*(-d)*0.6,0,k==='aware'?94:62)};
   const a=proj('aware'),i=proj('intent'),viewers=1.05e8*a/100*i/100*0.11,mid=viewers*unitPrice(T,-1),band=d<-14?.30:.22;return {a,i,viewers,mid,lo:mid*(1-band),hi:mid*(1+band*1.3)}}
+/* 公開前の見込み：画面上部の見込み（fcAt）と同じ補正をかけ、どのカードも同じ金額にする */
+function preFc(T,d){const f=preFcRaw(T,d),v=f.viewers*fcCal(),mid=v*priceOf(T,-1).v,k=f.mid?mid/f.mid:1;return {...f,viewers:v,mid,lo:f.lo*k,hi:f.hi*k}}
 function rangeBar(lo,mid,hi,now){const mx=hi*1.15,p=v=>clamp(v/mx*100,0,100);return `<div class="range"><div class="t"></div><div class="b" style="left:${p(lo)}%;width:${p(hi)-p(lo)}%"></div><div class="m" style="left:${p(mid)}%"></div>${now!=null?`<div class="now" style="left:${p(now)}%"></div><span style="left:${p(now)}%;top:36px">いまの累計 ${fN(now)}円</span>`:''}<span style="left:${p(lo)}%;transform:translateX(-100%);padding-right:4px">${fN(lo)}円</span><span style="left:${p(hi)}%;transform:none;padding-left:4px">${fN(hi)}円</span></div>`}
 I('outlook','o_money','最終興収の見通し',12,[1],(T,d)=>{const f=preFc(T,d);return {d:`公開${-d}日前の時点。公開日の認知率・観たい率の見込みから積み上げ`,h:`<div class="two"><div><div class="big num">${fN(f.mid)}<small>円前後</small></div>${rangeBar(f.lo,f.mid,f.hi)}<div class="note">幅は ${fN(f.lo)}円〜${fN(f.hi)}円。上に外れるほうが大きい前提で、上側を広く取っています。</div></div>
   <div><div class="kpis">${kpi('公開日の認知率（見込み）',f1(f.a),'%')}${kpi('公開日の観たい率（見込み）',f1(f.i),'%')}${kpi('劇場で観る人（見込み）',fN(f.viewers),'人')}${kpi('初週の興収（見込み）',fN(f.mid*.22),'円')}${kpi('初週に集中する割合',22,'%')}${kpi('前の週の見通しとの差',(f.mid-preFc(T,d-7).mid>=0?'+':'')+fN(f.mid-preFc(T,d-7).mid),'円')}</div></div></div>`}},{when:'pre'});
@@ -4539,7 +4544,7 @@ const segH=(attr,cur,opts)=>`<span class="seg">${opts.map(([k,l])=>`<button clas
 function aiNotes(T,d,scope){const L=[],P0=PAST[0],o=xd(T);
   const cmpK=[['buzz','SNS話題'],['search','検索'],['clip','Clip!'],['oeng','公式SNSのエンゲージメント'],['ses','公式サイト']];
   if(!scope||scope==='pos'){const rows=cmpK.map(([k,n])=>{const v=xcum(T,k,d),p=xcum(P0,k,d);return {k,n,r:p?v/p-1:0}}).sort((a,b)=>b.r-a.r),b=rows[0],w=rows[rows.length-1];
-    L.push({lv:b.r>0?'good':'info',t:`${b.n}は前作『${P0.name}』の同じ時期より ${pctTx(b.r)}`,b:`公開日を基準にそろえた累計で比べています。強みとして、この数字を次の施策の訴求に使えます。`,go:'pos'});
+    {const z=Math.round(b.r*100)===0;L.push({lv:b.r>0&&!z?'good':'info',t:z?`${b.n}は前作『${P0.name}』の同じ時期と同じくらい`:`${b.n}は前作『${P0.name}』の同じ時期より ${pctTx(b.r)}`,b:z?'公開日を基準にそろえた累計で比べています。比べた指標の中では、これがいちばん前作に近い水準です。':b.r<0?'公開日を基準にそろえた累計で比べています。比べた指標はどれも前作を下回っていて、これがいちばん差の小さい指標です。':'公開日を基準にそろえた累計で比べています。強みとして、この数字を次の施策の訴求に使えます。',go:'pos'})}
     if(w.r<-0.1)L.push({lv:'warn',t:`${w.n}が前作の同じ時期より ${pctTx(w.r)}`,b:`${w.k==='ses'?'公式サイトへの導線（広告のリンク先・SNSのリンク）を見直す候補です。':w.k==='clip'?'観たい登録を促す施策（Clip!キャンペーン・レビューサイト広告）を足す候補です。':w.k==='search'?'作品名の想起が弱い可能性。TVやタイトルを強く出す素材の比重を上げる候補です。':'投稿の量か中身を見直す候補です。'}`,go:'pos'})}
   if(!scope||scope==='role'||scope==='pos'){ROLES.filter(x=>x.k!=='budget').forEach(x=>{const m=roleMain(T,x.k,d);if(d<0&&m.p<.85)L.push({lv:'warn',t:`${x.n}：目標ペースの ${Math.round(m.p*100)}%`,b:`類似作の進み方から出した「いまの目安」${fN(m.exp)}${m.u}に対して ${fN(m.v)}${m.u}。`,go:'team',rv:x.k})})}
   {const rec=T.ev.filter(e=>e.d<=d&&e.d>=d-28).map(e=>({e,l:(avgR(T,'buzz',e.d,e.d+2)||0)/((avgR(T,'buzz',e.d-5,e.d-1)||1))})).sort((a,b)=>b.l-a.l)[0];
@@ -4910,12 +4915,12 @@ const _fc={};
 function fcAt(T,x){const key=T.k+'|'+x+'|'+PEERS.length;if(_fc[key])return _fc[key];
   const pre=x<0,o=xd(T),imp=impAll(T,x),reach=reachOf(imp),spent=xcum(T,'spend',Math.min(x,-1))||1,planT=sumA(Object.values(o.plan)),
     reachRel=pre?reachOf(imp*clamp(Math.pow(planT/spent,0.85),1,6)):reachOf(impAll(T,-1)),
-    f=preFc(T,Math.min(x,-1)),intentNow=POP*(at(T,'aware',x)||0)/100*(at(T,'intent',x)||0)/100,intent=POP*f.a/100*f.i/100,
+    f=preFcRaw(T,Math.min(x,-1)),intentNow=POP*(at(T,'aware',x)||0)/100*(at(T,'intent',x)||0)/100,intent=POP*f.a/100*f.i/100,
     cal=fcCal(),pr=priceOf(T,x);
   let gross,lo,hi,adm;if(pre){adm=f.viewers*cal;gross=adm*pr.v;lo=gross*(f.lo/f.mid);hi=gross*(f.hi/f.mid)}else{const g=finalFc(T,x);gross=g.mid;lo=g.lo;hi=g.hi;adm=gross/pr.v}
   return _fc[key]={reach,reachRel,intentNow,intent,adm,price:pr.v,gross,lo,hi,pre}}
 let _fcal=null,_fcalK='';
-function fcCal(){const k=PEERS.map(p=>p.k).join();if(_fcalK===k)return _fcal;_fcalK=k;_fcal=med(PEERS.map(p=>p.final/(preFc(p,-1).viewers*priceOf(p,-1).v)));return _fcal}
+function fcCal(){const k=PEERS.map(p=>p.k).join();if(_fcalK===k)return _fcal;_fcalK=k;_fcal=med(PEERS.map(p=>p.final/(preFcRaw(p,-1).viewers*priceOf(p,-1).v)));return _fcal}
 /* 目標に必要な人数（目標興収から逆算。割合は類似作の中央値） */
 function fcNeed(T){const pr=priceOf(T,-1),c1=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.intent/f.reachRel})),c2=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.adm/f.intent}));
   const adm=T.goal/pr.plan,intent=adm/c2,r0=intent/c1,cap=r0>POP*.9;return {adm,intent,reach:cap?POP*.9:r0,cap,price:pr.plan,c1,c2}}
@@ -5345,7 +5350,7 @@ I('interest','k_kw','検索キーワード',12,[],(T,d)=>{const L=ogKw(T,d).filt
   return {d:'作品名と一緒に検索されたことば（過去7日間・推定回数）。前週比は1週前の7日間とくらべて',h:`<div class="two"><div><div class="sub-h">よく検索されている</div>${xtw(`<tr><th></th><th>キーワード</th><th></th><th class="r">回数</th><th class="r">前週比</th></tr>${pop.map((x,i)=>row(x,i)).join('')}`,'x-nw')}</div>
     <div><div class="sub-h">伸びている・新しく出てきた</div>${up.length?xtw(`<tr><th></th><th>キーワード</th><th></th><th class="r">回数</th><th class="r">前週比</th></tr>${up.map((x,i)=>row(x,i)).join('')}`,'x-nw'):'<div class="note">今週、大きく伸びたキーワードはありません。</div>'}</div></div><div class="note">出どころ：Googleトレンド・検索広告のキーワードツールなど（見本の数字）。</div>`}});
 I('interest','k_topics','SNS話題のトピックス',7,[],(T,d)=>{const L=tpData(T,d);
-  return {d:'過去7日間のX話題を、話している中身で分けた割合と、好意的な声の割合',h:`${stack(L.slice(0,6).map(t=>({l:t.n.replace(/（.*?）|・.*$/,''),v:t.sh,c:t.c})))}<div style="height:10px"></div>${xtw(`<tr><th>トピックス</th><th class="r">割合</th><th class="r">投稿数</th><th>好意的な声</th><th>よく出ることば</th></tr>${L.map(t=>`<tr class="click" data-ktp="${t.n}"><td class="nw"><i class="cdot" style="background:${t.c}"></i><b>${t.n}</b></td><td class="r num">${f1(t.sh)}%</td><td class="r num">${fN(t.n7)}</td><td><span class="tp-pos"><i style="width:${t.pos}%"></i></span><small class="num">${Math.round(t.pos)}%</small></td><td class="kb-l">${t.kw.slice(0,3).join('・')}</td></tr>`).join('')}`,'x-nw')}<div class="note">行を押すと、下の「ユーザー投稿の抜粋」がそのトピックスに絞られます。</div>`}});
+  return {d:'過去7日間のX話題を、話している中身で分けた割合と、好意的な声の割合',h:`${stack(L.slice(0,5).map(t=>({l:t.n.replace(/（.*?）|・.*$/,''),v:t.sh,c:t.c})).concat(L.length>5?[{l:'その他',v:sumA(L.slice(5).map(t=>t.sh)),c:'#c9c4ba'}]:[]))}<div style="height:10px"></div>${xtw(`<tr><th>トピックス</th><th class="r">割合</th><th class="r">投稿数</th><th>好意的な声</th><th>よく出ることば</th></tr>${L.map(t=>`<tr class="click" data-ktp="${t.n}"><td class="nw"><i class="cdot" style="background:${t.c}"></i><b>${t.n}</b></td><td class="r num">${f1(t.sh)}%</td><td class="r num">${fN(t.n7)}</td><td><span class="tp-pos"><i style="width:${t.pos}%"></i></span><small class="num">${Math.round(t.pos)}%</small></td><td class="kb-l">${t.kw.slice(0,3).join('・')}</td></tr>`).join('')}`,'x-nw')}<div class="note">行を押すと、下の「ユーザー投稿の抜粋」がそのトピックスに絞られます。</div>`}});
 I('interest','k_words','主な話題のキーワード',5,[],(T,d)=>{const L=tpData(T,d),r=R(T,1790+Math.floor(d/7)),W=[];L.forEach(t=>t.kw.forEach((w,i)=>W.push({w,v:t.sh*(1-i*.15)*(0.7+r()*0.6),c:t.c})));W.sort((a,b)=>b.v-a.v);const mx=W[0].v;
   return {d:'過去7日間のX話題でよく使われたことば（大きいほど多い・色はトピックス）',h:`<div class="wcloud">${W.slice(0,22).sort(()=>r()-.5).map(x=>`<span style="font-size:${12+x.v/mx*18}px;color:${x.c}">${x.w}</span>`).join('')}</div>`}});
 I('interest','k_posts','人気投稿',12,[],(T,d)=>{const L=userPosts(T,d,8);
@@ -6809,19 +6814,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     if(t.dataset.lylv){S.lv=+t.dataset.lylv;closePanel();openV('launch');return}
     if(t.dataset.lysub){if(!t.disabled){openV(t.dataset.lysub,true);pnl.scrollTop=0}return}
     openEvent(+(t.dataset.lyev||t.dataset.lyopen))},true);
-  /* 数字の食い違いを直す：公開前の見込みは画面の見込み（fcAt）と同じ補正に／AIの気づきの0%／話題の中身の帯と表／実名の類似作は作品ごとに */
-  {const raw=preFc;let g=0;const inn=f=>function(){g++;try{return f.apply(this,arguments)}finally{g--}};
-    fcAt=inn(fcAt);fcCal=inn(fcCal);
-    preFc=function(T,d){const f=raw(T,d);if(g)return f;g++;try{const v=f.viewers*fcCal(),mid=v*priceOf(T,-1).v,k=f.mid?mid/f.mid:1;return {...f,viewers:v,mid,lo:f.lo*k,hi:f.hi*k}}finally{g--}};
-    try{[_ar,_cal,_cr,_cx,_mb,_mg,_pa,_pc,_pe,_rp,_sp,_tg].forEach(c=>Object.keys(c).forEach(k=>delete c[k]))}catch(e){}}
-  {const _ai=aiNotes;aiNotes=function(){const L=_ai.apply(this,arguments);L.forEach(n=>{if(!/前作『/.test(n.t)||!/強みとして/.test(n.b))return;const m=n.t.match(/([+-]?\d+)%$/),v=m?+m[1]:null;
-      if(v===0){n.t=n.t.replace(/の同じ時期より [+-]?0%$/,'の同じ時期と同じくらい');n.lv='info';n.b='公開日を基準にそろえた累計で比べています。比べた指標の中では、これがいちばん前作に近い水準です。'}
-      else if(v<0){n.lv='info';n.b='公開日を基準にそろえた累計で比べています。比べた指標はどれも前作を下回っていて、これがいちばん差の小さい指標です。'}});return L}}
-  {const it=ITEMS.find(x=>x.id==='k_topics');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{const L=tpData(T,d),top=L.slice(0,5),rest=100-sumA(top.map(t=>t.sh));
-      const st=window.stack(top.map(t=>({l:t.n.replace(/（.*?）|・.*$/,''),v:t.sh,c:t.c})).concat(rest>.5?[{l:'その他',v:rest,c:'#c9c4ba'}]:[]));o.h=o.h.replace(/^<div class="stack">[\s\S]*?<\/div>/,st)}catch(e){}return o}}}
-  const SIM0=PEER_DEF.slice(0,12).map(p=>[p.ttl,p.yr]);
-  const lySim=()=>{const R=window.CREW_REAL;if(!R||!R.simBy)return;const T=cur(),L=R.simBy[(T.name||'').replace(/（過去作）$/,'')]||SIM0;PEER_DEF.slice(0,12).forEach((p,i)=>{if(L[i]){p.ttl=L[i][0];p.yr=L[i][1]}})};
-  let _r=render;const R2=function(){lySim();if(!pgOpen&&S.page!=='home')S.page='home';
+  let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
     _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}};render=R2;
