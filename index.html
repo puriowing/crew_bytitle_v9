@@ -1802,6 +1802,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 .card.dl-hit{outline:3px solid #2d5f96;outline-offset:3px;transition:outline-color .4s}
 @media(min-width:1181px){.top .brand{display:flex;flex-direction:column;line-height:1.15}.top .brand span{margin-left:0;margin-top:2px;font-size:10px;letter-spacing:0}}
 </style>
+<style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
 <body>
 <header class="top">
@@ -6786,7 +6787,8 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
     _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList()}catch(e){console.error(e)}};render=R2;
   const dl=typeof DL!=='undefined'&&DL&&DL.it?DL.it:null;
-  if(dl){setPage(S.page,dl);setTimeout(()=>scrollTo(0,0),400);setTimeout(()=>{if(render!==R2){_r=render;render=R2}},3400)}else render()})();
+  if(dl){setPage(S.page,dl);setTimeout(()=>scrollTo(0,0),400);setTimeout(()=>{if(render!==R2){_r=render;render=R2}},3400)}else render();
+  requestAnimationFrame(()=>document.documentElement.classList.remove('lyA-boot'))})();
 </script>
 
 </body>
