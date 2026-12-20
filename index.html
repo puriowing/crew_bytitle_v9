@@ -6428,11 +6428,10 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   const V=[],VW={},vd=(k,f,pg,n,t,c,o)=>{const x=Object.assign({k,f,pg,n,t,c},o||{});V.push(x);VW[k]=x};
   vd('cr','cr','deliver','素材ごとの成績','どの素材が、どれだけ反応を集めたか',['cr_rank','cr_detail'],{x:['acts']});
   vd('cr_wall','cr','deliver','素材の一覧','これまでに出した素材と、これから出す素材',['cr_wall']);
-  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev']});
+  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev'],nx:['次に見る：誰に届いたか',['acts_who']]});
   vd('acts_ans','acts','acts','施策の答え合わせ','公開前に見込んだ効果は、当たったか',['a_answer']);
   vd('launch','acts','acts','解禁・イベントの反響','解禁やイベントの直後、どう反応されたか',['l_sel','l_hour','l_off','l_voice']);
-  vd('launch2','acts','acts','解禁に反応した人','解禁に反応したのは誰か、ほかの解禁と比べてどうか',['l_sel','l_attr','l_cmp']);
-  vd('acts_who','acts','acts','施策ごとの反応した人','施策ごとに、どんな人が反応したか',['a_attr'],{x:['aud_eng']});
+  vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr','l_sel','l_attr','l_cmp'],{x:['aud_eng']});
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
@@ -6711,6 +6710,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
       ft.innerHTML=gr.map(([t,ks])=>`<div class="zf-g"><b>${t}</b><div>${ks.map(chip).join('')}</div></div>`).join('')+(rest?`<button class="zf-allb" data-zall>${focus?`このページのほかのカードも見る（${rest}件）`:`「${esc(vN(curV,d))}」だけに戻す`}</button>`:'');
       main.appendChild(ft)}}
   function relGroups(v,d){const out=[],seen=new Set([v.k]),fg=FG[v.f]||[[`${RN[FAMROW[v.f]]}のほかの見方`,v.f]];
+    if(v.nx){const ks=v.nx[1].filter(k=>VW[k]&&vOK(VW[k],d));ks.forEach(k=>seen.add(k));if(ks.length)out.push([v.nx[0],ks])}
     fg.forEach(([t,f])=>{const ks=V.filter(x=>x.f===f&&!seen.has(x.k)&&vOK(x,d)&&(f!=='ch'||CH_MAIN.includes(x.k))).map(x=>x.k);ks.forEach(k=>seen.add(k));if(ks.length)out.push([t,ks])});
     if(v.x){const ks=v.x.filter(k=>VW[k]&&!seen.has(k)&&vOK(VW[k],d));if(ks.length)out.push(['あわせて見る',ks])}
     return out}
