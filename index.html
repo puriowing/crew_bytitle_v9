@@ -6301,6 +6301,8 @@ body.ix-open #page{display:none}
 #it-a_attr tr[data-lyev]{cursor:pointer}#it-a_attr tr[data-lyev]:hover td{background:#f6f5f1}
 .ly-hint{font-size:11.5px;color:var(--sub);margin:8px 2px 0}
 .ly-evl{margin:0 0 10px}.ly-evl .btn{font-size:12.5px}
+.ly-sub{margin:0 0 10px}.ly-sub .seg button{padding:6px 16px;font-size:13px}.ly-sub .seg button:disabled{opacity:.45;cursor:default}
+.pgb-t{font-size:11.5px;color:var(--sub);margin-left:6px;font-weight:500}
 </style>
 <style id="lyA-body-css">
 
@@ -6431,10 +6433,11 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   const V=[],VW={},vd=(k,f,pg,n,t,c,o)=>{const x=Object.assign({k,f,pg,n,t,c},o||{});V.push(x);VW[k]=x};
   vd('cr','cr','deliver','素材ごとの成績','どの素材が、どれだけ反応を集めたか',['cr_rank','cr_detail'],{x:['acts']});
   vd('cr_wall','cr','deliver','素材の一覧','これまでに出した素材と、これから出す素材',['cr_wall']);
-  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev'],nx:['次に見る：誰に届いたか',['acts_who']]});
-  vd('acts_ans','acts','acts','施策の答え合わせ','公開前に見込んだ効果は、当たったか',['a_answer']);
+  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev'],sub:'log',tb:'効き目',ixT:'どれだけ効いたか・誰が反応したか・見込みは当たったか'});
+  vd('acts_ans','acts','acts','施策の答え合わせ','公開前に見込んだ効果は、当たったか',['a_answer'],{sub:'log',tb:'見込みとの差'});
   vd('launch','acts','acts','施策の直後の反応','1つの施策の直後に、どう反応されたか',['l_sel','l_hour','l_off','l_voice','l_attr','l_cmp']);
-  vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr'],{x:['aud_eng']});
+  vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr'],{x:['aud_eng'],sub:'log',tb:'反応した人'});
+  const SUBG={log:{n:'施策の記録',ks:['acts','acts_who','acts_ans']}},subMain=v=>!v.sub||SUBG[v.sub].ks[0]===v.k,subN=(v,d)=>v.sub?SUBG[v.sub].n:vN(v,d);
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
@@ -6617,7 +6620,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     let sh='';if(PM)sh=`<b>${TAB_IC.plan}宣伝設計</b>${planNav(T,d)}`;
     else if(IX)sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${IXIC}分析の一覧</b><span class="pgb-s">聞きたいことから、くわしい分析へ</span>`;
     else if(curV){const rw=FAMROW[curV.f],ic={cr:TAB_IC.creative||TAB_IC.deliver,acts:TAB_IC.acts,rx:TAB_IC.interest,aud:TAB_IC.audience,bo:TAB_IC.outlook,home:TAB_IC.home,pos:_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10"/>')}[rw]||'';
-      sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${ic}${RN[rw]}</b>${curV.k!=='home'?`<span class="pgb-c">${curV.f==='ch'&&curV.rv?'担当別：':''}${esc(vN(curV,d))}</span>`:''}`}
+      sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${ic}${RN[rw]}</b>${curV.k!=='home'?`<span class="pgb-c">${curV.f==='ch'&&curV.rv?'担当別：':''}${esc(subN(curV,d))}${curV.sub?`<small class="pgb-t">${esc(curV.tb)}</small>`:''}</span>`:''}`}
     if(pgOpen)bar.innerHTML=`<div class="pgb-l">${sh}</div><button class="pgb-x" data-pgx aria-label="閉じて、宣伝タイムラインに戻る">${_ic('<path d="M6 6l12 12M18 6 6 18"/>')}<span>閉じる</span></button>`;
     const zo=zoom(),dis=zo?'':' disabled',rng=`<div class="mn-r"><button class="mn-a" data-tlwk="-1" aria-label="前の週へ"${dis}>${_ic('<path d="M15 5l-7 7 7 7"/>')}</button><span><b>${md(dateOf(T,L))}〜${md(dateOf(T,H))}</b><small>${zo?'払うと1週ずつ動きます。横向きにすると全期間':'全期間を表示中。期間を選ぶと1週ずつ動かせます'}</small></span><button class="mn-a" data-tlwk="1" aria-label="次の週へ"${dis}>${_ic('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
     mnav.innerHTML=mob()&&(full||!land())?nowStrip(T,d,rd)+rng+`<div class="mn-z">${zCtl()}</div>`:'';
@@ -6706,15 +6709,16 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     const hd=document.createElement('div');hd.className='zf-hd';
     if(focus){hd.innerHTML=`<h2>${esc(vT(curV,d))}</h2><div class="zf-m"></div>`;const m=hd.querySelector('.zf-m');['.pg-head .chip.neu','.pg-head .smp-chip','.pg-head .srcs'].forEach(q=>{const e=main.querySelector(q);if(e)m.appendChild(e.cloneNode(true))})}
     else hd.innerHTML=`<div class="zf-note"><span>このページのカードをすべて出しています</span><button data-zall>「${esc(vN(curV,d))}」だけに戻す</button></div>`;
+    if(curV.sub)hd.insertAdjacentHTML('afterbegin',`<div class="ly-sub"><span class="seg">${SUBG[curV.sub].ks.map(k=>{const v=VW[k],ok=vOK(v,d);return `<button data-lysub="${k}" class="${k===curV.k?'on':''}" ${ok?'':'disabled title="この時点では見られません"'}>${esc(v.tb)}</button>`}).join('')}</span></div>`);
     main.prepend(hd);
     const rest=all.filter(e=>!ids.includes(e.id.slice(3))&&!/^it-ux_/.test(e.id)).length,gr=relGroups(curV,d);
-    const chip=k=>{const v=VW[k],rw=FAMROW[v.f],x=rw!==FAMROW[curV.f]&&v.f!==curV.f&&!(FG[curV.f]||[]).some(g=>g[1]===v.f);return `<button class="zf-c" data-zv="${k}">${v.c0?`<i style="background:${v.c0}"></i>`:''}${x?`<small>${RN[rw]}</small>`:''}${esc(vN(v,d))}</button>`};
+    const chip=k=>{const v=VW[k],rw=FAMROW[v.f],x=rw!==FAMROW[curV.f]&&v.f!==curV.f&&!(FG[curV.f]||[]).some(g=>g[1]===v.f);return `<button class="zf-c" data-zv="${k}">${v.c0?`<i style="background:${v.c0}"></i>`:''}${x?`<small>${RN[rw]}</small>`:''}${esc(subN(v,d))}</button>`};
     if(gr.length||rest){const ft=document.createElement('div');ft.className='zf-ft';
       ft.innerHTML=gr.map(([t,ks])=>`<div class="zf-g"><b>${t}</b><div>${ks.map(chip).join('')}</div></div>`).join('')+(rest?`<button class="zf-allb" data-zall>${focus?`このページのほかのカードも見る（${rest}件）`:`「${esc(vN(curV,d))}」だけに戻す`}</button>`:'');
       main.appendChild(ft)}}
   function relGroups(v,d){const out=[],seen=new Set([v.k]),fg=FG[v.f]||[[`${RN[FAMROW[v.f]]}のほかの見方`,v.f]];
     if(v.nx){const ks=v.nx[1].filter(k=>VW[k]&&vOK(VW[k],d));ks.forEach(k=>seen.add(k));if(ks.length)out.push([v.nx[0],ks])}
-    fg.forEach(([t,f])=>{const ks=V.filter(x=>x.f===f&&!seen.has(x.k)&&vOK(x,d)&&(f!=='ch'||CH_MAIN.includes(x.k))).map(x=>x.k);ks.forEach(k=>seen.add(k));if(ks.length)out.push([t,ks])});
+    fg.forEach(([t,f])=>{const ks=V.filter(x=>x.f===f&&!seen.has(x.k)&&vOK(x,d)&&(f!=='ch'||CH_MAIN.includes(x.k))&&!(x.sub&&(x.sub===v.sub||!subMain(x)))).map(x=>x.k);ks.forEach(k=>seen.add(k));if(ks.length)out.push([t,ks])});
     if(v.x){const ks=v.x.filter(k=>VW[k]&&!seen.has(k)&&vOK(VW[k],d));if(ks.length)out.push(['あわせて見る',ks])}
     return out}
   function openV(k,back){const v=VW[k];if(!v)return;
@@ -6769,9 +6773,9 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     else if(k==='bo'){c=goalOf(T,d);if(c)cap='最終の見込み '+fN(c.g)+'円'}
     return c?`<span class="ix-st"><small>${esc(cap)}</small><em class="${c.c||''}">${esc(c.t)}</em></span>`:''}
   function ixList(){const T=cur(),d=S.day,q=nz(ixQ),rn=(ROLES.find(r=>r.k===S.rv)||{}).n||'';let n=0;
-    const row=(v,h)=>{const t=vT(v,d),nm=vN(v,d),sm=[t!==nm?esc(t):'',v.f==='chx'&&rn?`いまの担当：${esc(rn)}`:'',h&&h!==nm&&h!==t?`<em>「${esc(h)}」</em>`:''].filter(Boolean).join('｜');
+    const row=(v,h)=>{const t=v.ixT&&!q?v.ixT:vT(v,d),nm=v.sub?(subMain(v)?subN(v,d):`${subN(v,d)}（${v.tb}）`):vN(v,d),sm=[t!==nm?esc(t):'',v.f==='chx'&&rn?`いまの担当：${esc(rn)}`:'',h&&h!==nm&&h!==t?`<em>「${esc(h)}」</em>`:''].filter(Boolean).join('｜');
       return `<button class="ix-r" data-zv="${v.k}"><span><b>${esc(nm)}</b>${sm?`<small>${sm}</small>`:''}</span><i aria-hidden="true">›</i></button>`};
-    const html=IXG.map(g=>{const vs=V.filter(v=>g.f.includes(v.f)&&vOK(v,d)).map(v=>[v,ixHit(v,d,q)]).filter(x=>x[1].ok).sort((x,y)=>(x[1].h?1:0)-(y[1].h?1:0));let chips='';
+    const html=IXG.map(g=>{const vs=V.filter(v=>g.f.includes(v.f)&&vOK(v,d)&&(q||subMain(v))).map(v=>[v,ixHit(v,d,q)]).filter(x=>x[1].ok).sort((x,y)=>(x[1].h?1:0)-(y[1].h?1:0));let chips='';
       if(g.chips){const cs=V.filter(v=>v.f==='ch'&&vOK(v,d)&&ixHit(v,d,q).ok);n+=cs.length;
         if(cs.length)chips=`<div class="ix-chs">${cs.map(v=>`<button class="zf-c" data-zv="${v.k}">${v.c0?`<i style="background:${v.c0}"></i>`:''}${esc(vN(v,d))}</button>`).join('')}</div>`}
       if(!vs.length&&!chips)return '';n+=vs.length;
@@ -6797,8 +6801,9 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     const ls=$('#it-l_sel');if(ls&&!ls.querySelector('.ly-evl')){const e=lvCur(T,d);if(e){const h=ls.querySelector('.card-h'),b=`<div class="ly-evl"><button class="btn" data-lyopen="${e.id}">この施策の費用対効果・どの層に効いたか ›</button></div>`;if(h)h.insertAdjacentHTML('afterend',b);else ls.insertAdjacentHTML('afterbegin',b)}}}
   const _oE=openEvent;openEvent=function(id){_oE(id);try{const T=cur(),e=T.ev.find(x=>x.id===id),pn=$('#panel');if(!e||!pn||e.ch==='PAID_DIGITAL'||e.d>S.day)return;
       const rp=pn.querySelector('[data-evrpt]');if(rp&&!pn.querySelector('[data-lylv]'))rp.insertAdjacentHTML('afterend',`<button class="btn" data-lylv="${e.id}" style="margin-left:6px">直後の反応をくわしく見る ›</button>`)}catch(er){console.error(er)}};
-  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyev],[data-lylv],[data-lyopen]');if(!t)return;ev.stopPropagation();ev.preventDefault();
+  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyev],[data-lylv],[data-lyopen],[data-lysub]');if(!t)return;ev.stopPropagation();ev.preventDefault();
     if(t.dataset.lylv){S.lv=+t.dataset.lylv;closePanel();openV('launch');return}
+    if(t.dataset.lysub){if(!t.disabled){openV(t.dataset.lysub,true);pnl.scrollTop=0}return}
     openEvent(+(t.dataset.lyev||t.dataset.lyopen))},true);
   let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
