@@ -6473,6 +6473,74 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
 :where(body.lyA) table.at-t td,:where(body.lyA) table.rs-h td{border-bottom:0}
 :where(body.lyA) table.at-t td.at-c,:where(body.lyA) table.rs-h td.rs-c{border-radius:8px}
 </style>
+<style id="lyA-fix12-css">
+/* 想定調査（2026-12-20）の「すぐ直せる」12件 */
+.tlb-rl small.tlb-cv{display:block;font-size:10.5px;color:#646d76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.tlb-rl small.tlb-cv em{font:800 12px Nunito,'Noto Sans JP',sans-serif;font-style:normal;color:#2b2f33;margin-left:3px}
+.tlb-rl.on small.tlb-cv em{color:#2f5a55}
+.tlb-rl.sm small.tlb-cv{display:block}
+.tlb-rl small.tlb-mv{display:none}
+body.pg-open .tlb-rl small.tlb-cv{display:block;font-size:10px}
+body.pg-open .tlb-rl small.tlb-cv em{font-size:11px}
+@media(min-width:901px) and (max-width:1180px){body.lyA:not(.pg-open) .tlb-rl .ic{display:none}}
+@media(max-width:900px){
+  .tlb-rl small.tlb-cv,.tlb-rl.sm small.tlb-cv,body.pg-open .tlb-rl small.tlb-cv{display:none}
+  .tlb-rl small.tlb-mv,body.pg-open .tlb-rl small.tlb-mv{display:block;font:800 9.5px/1.2 Nunito,'Noto Sans JP',sans-serif;color:#646d76;white-space:normal;margin-top:1px;word-break:keep-all}
+  .tlb-rl.on small.tlb-mv{color:#2f5a55}
+}
+.tlb-lg .tlb-lgp{all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--accent2);background:#f1f7f5;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tlb-lg .tlb-lgp:hover{background:#e4f0ec}
+.ly-term{border-bottom:1px dotted currentColor;cursor:help}
+.ly-term:hover,.ly-term:focus-visible{color:var(--accent2);outline:none}
+#lyTerm{position:fixed;z-index:90;max-width:300px;background:#fff;border-radius:14px;box-shadow:0 10px 28px rgba(30,40,38,.2);padding:10px 14px;font-size:12.5px;line-height:1.6;color:#2b2f33;display:none}
+#lyTerm.on{display:block}
+#lyTerm b{display:block;font:700 13px 'Zen Maru Gothic',sans-serif;margin-bottom:3px}
+#lyTerm button{all:unset;cursor:pointer;display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:var(--accent2);background:#f1f7f5;border-radius:999px;padding:3px 11px}
+.tp-mv{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 10px;border-radius:12px;background:#eef3f9;color:#2d5f96;font-size:11.5px;line-height:1.5}
+.tp-mv button{all:unset;cursor:pointer;font-weight:700;color:#fff;background:var(--pin);border-radius:999px;padding:3px 11px;font-size:11.5px;white-space:nowrap}
+.tp-mv button:hover{background:#244c78}
+.ai-n .ai-src{grid-column:1;display:block;margin-top:5px;font-size:11.5px;color:#4a5057;background:rgba(255,255,255,.75);border-radius:10px;padding:4px 9px;line-height:1.5}
+.ai-src em,.sx-src em{font-style:normal;font-weight:700;color:#646d76;margin-right:6px}
+.sx-src{display:block;font-size:11px;color:#4a5057;background:rgba(255,255,255,.7);border-radius:10px;padding:4px 8px;line-height:1.5}
+body.pg-open .sx-src{display:none}
+.ly-same{font-size:11.5px;line-height:1.55;color:#6b5418;background:#f8f0dd;border-radius:10px;padding:6px 11px;margin:0 0 6px}
+#panel .ly-same{margin:0 0 12px}
+.jl-card .jl-v.ly-samev{font-size:11px;color:#8a929a;font-weight:600;align-self:center}
+.tll-i.dim{opacity:.45}
+.sx-role{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:#646d76;white-space:nowrap}
+.sx-role select{font:inherit;font-size:12px;font-weight:700;color:#2b2f33;border:0;border-radius:999px;padding:5px 26px 5px 11px;-webkit-appearance:none;appearance:none;cursor:pointer;background:#f1f0eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23646d76' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
+.sx-role+.sx-all{margin-left:0}
+.sx-c.me{background:#eef3f9}
+.sx-me{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.tc-v.ly-noad{font-size:18px}.tc-v.ly-noad small{font-size:11px}
+.ix-tabs{display:flex;gap:4px;margin:0 0 10px;background:#f1f0eb;border-radius:999px;padding:3px;width:max-content;max-width:100%}
+.ix-tabs button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:#646d76;padding:5px 14px;border-radius:999px;white-space:nowrap}
+.ix-tabs button.on{background:#fff;color:var(--accent2);box-shadow:0 1px 3px rgba(40,52,50,.12)}
+.ly-atw{padding:6px 10px 8px}.ly-atw .tw{overflow-x:auto}
+.ly-at{width:100%;border-collapse:collapse;font-size:12.5px}
+.ly-at th{text-align:left;white-space:nowrap;padding:0}
+.ly-at th.r{text-align:right}
+.ly-at th button{all:unset;cursor:pointer;display:block;padding:7px 8px;font-weight:700}
+.ly-at th button.on{color:var(--accent2)}
+.ly-at th span{display:block;padding:7px 8px}
+.ly-at td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+.ly-at td.r{text-align:right;white-space:nowrap}
+.ly-at td.up{color:var(--pin)}.ly-at td.dn{color:#bf5340}
+.ly-at tr.click{cursor:pointer}.ly-at tr.click:hover td{background:#f6f5f1}
+.ly-fav .ix-gh>b::before{content:'★';color:#c79438;margin-right:6px}
+.ly-favh{font-size:12px;color:#8a929a;margin:0 4px 10px}
+.ly-ixlater{background:#f7f6f2;box-shadow:none}
+.ly-ixlater p,.ly-later p{margin:2px 0 8px;font-size:12.5px;color:#646d76;line-height:1.6}
+.ly-ixlater ul,.ly-later ul{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.ly-ixlater li,.ly-later li{font-size:12px;color:#646d76;background:#fff;border-radius:999px;padding:4px 11px;box-shadow:0 0 0 1px #e6e4dd}
+.ly-later{margin:18px 0 8px;padding:14px 18px 12px;border-radius:20px;background:#f1f0eb}
+.ly-later>b{display:block;font:700 14px 'Zen Maru Gothic',sans-serif;color:#2b2f33}
+.sc-l2{font-size:11px;color:#8a929a;margin-left:6px}
+#pgBar .pgb-fav{all:unset;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 13px 6px 11px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--rule2);font-size:12.5px;font-weight:700;color:#646d76;white-space:nowrap}
+#pgBar .pgb-fav.on{color:#9a6a12;background:#fbf3df;box-shadow:none}
+#pgBar .pgb-fav b{font-size:14px;line-height:1}
+@media(max-width:900px){#pgBar .pgb-fav span{display:none}#pgBar .pgb-fav{padding:7px 9px}}
+</style>
 <script id="lyA-js">
 (()=>{document.body.classList.add('lyA');
   {const ap=PAGES.find(p=>p.k==='acts');if(ap)ap.n='施策'}
@@ -6692,7 +6760,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     else if(IX)sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${IXIC}分析の一覧</b><span class="pgb-s">聞きたいことから、くわしい分析へ</span>`;
     else if(curV){const rw=FAMROW[curV.f],ic={cr:TAB_IC.creative||TAB_IC.deliver,acts:TAB_IC.acts,rx:TAB_IC.interest,aud:TAB_IC.audience,bo:TAB_IC.outlook,home:TAB_IC.home,pos:_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10"/>')}[rw]||'';
       sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${ic}${RN[rw]}</b>${curV.k!=='home'?`<span class="pgb-c">${curV.f==='ch'&&curV.rv?'担当別：':''}${esc(subN(curV,d))}${curV.sub?`<small class="pgb-t">${esc(curV.tb)}</small>`:''}</span>`:''}`}
-    if(pgOpen)bar.innerHTML=`<div class="pgb-l">${sh}</div><button class="pgb-x" data-pgx aria-label="閉じて、宣伝タイムラインに戻る">${_ic('<path d="M6 6l12 12M18 6 6 18"/>')}<span>閉じる</span></button>`;
+    if(pgOpen)bar.innerHTML=`<div class="pgb-l">${sh}</div>${favBtn(PM)}<button class="pgb-x" data-pgx aria-label="閉じて、宣伝タイムラインに戻る">${_ic('<path d="M6 6l12 12M18 6 6 18"/>')}<span>閉じる</span></button>`;
     const zo=zoom(),dis=zo?'':' disabled',rng=`<div class="mn-r"><button class="mn-a" data-tlwk="-1" aria-label="前の週へ"${dis}>${_ic('<path d="M15 5l-7 7 7 7"/>')}</button><span><b>${md(dateOf(T,L))}〜${md(dateOf(T,H))}</b><small>${zo?'払うと1週ずつ動きます。横向きにすると全期間':'全期間を表示中。期間を選ぶと1週ずつ動かせます'}</small></span><button class="mn-a" data-tlwk="1" aria-label="次の週へ"${dis}>${_ic('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
     mnav.innerHTML=mob()&&(full||!land())?nowStrip(T,d,rd)+rng+`<div class="mn-z">${zCtl()}</div>`:'';
     list.innerHTML=mob()&&!land()?evList(T,d,L,H):'';
@@ -6883,6 +6951,123 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   /* ②の本体（ほかの画面・相手を選べる報告書・CSV・類似作の条件・初週末と初動比率）はv8側。ここは帯の「報告書」だけ */
   const lyTwo=twoNow;
   document.addEventListener('click',ev=>{const t=ev.target.closest('[data-lyrpt]');if(!t)return;ev.preventDefault();ev.stopPropagation();closePop();openReport()},true);
+  /* ===== 想定調査（2026-12-20）の「すぐ直せる」12件 ===== */
+  function roleLane(){const r=S.role;return r&&r!=='p'&&Object.values(LN_RV).includes(r)?r:null}
+  function sameDayOf(T){const o={},by={};T.ev.filter(e=>!isAd(e)).forEach(e=>{(by[e.d]=by[e.d]||[]).push(e)});
+    Object.values(by).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>x.id-y.id);a.forEach((e,i)=>o[e.id]={k:i,all:a})});return o}
+  /* 3 AIの気づき：もとにした数字を1行 */
+  function aiSrc(T,d,x){try{const t=x.t||'',P0=PAST[0],u=k=>M[k]&&M[k].u||'';
+    const CK=[['buzz','SNS話題'],['search','検索'],['clip','Clip!'],['oeng','公式SNSのエンゲージメント'],['ses','公式サイト']];
+    if(/(は前作『|が前作)/.test(t)){const k=CK.find(([k,n])=>t.startsWith(n));if(k)return `この作品 ${fN(xcum(T,k[0],d))}${u(k[0])} ／ 前作 ${fN(xcum(P0,k[0],d))}${u(k[0])}（公開日をそろえて、${relLbl(d)}までの累計）`}
+    let m=t.match(/^(.+)：目標ペースの/);if(m){const r=ROLES.find(r=>r.n===m[1]);if(r){const o=roleMain(T,r.k,d);return `実績 ${fN(o.v)}${o.u} ／ いまの目安 ${fN(o.exp)}${o.u}（類似作の同じ時期の進み方から）`}}
+    if(/^直近4週でいちばん話題を動かしたのは/.test(t)){const e=T.ev.filter(e=>e.d<=d&&e.d>=d-28).find(e=>t.includes('「'+e.label+'」'));if(e){const a=avgR(T,'buzz',e.d,e.d+2),b=avgR(T,'buzz',e.d-5,e.d-1);if(a!=null&&b!=null)return `実施後3日の話題 1日平均 ${fN(a)}件 ／ 実施前5日 1日平均 ${fN(b)}件`}}
+    m=t.match(/^(\d+)日後「/);if(m){const nx=T.ev.find(e=>e.d>d&&e.d<=d+14),pe=nx&&evMatch(P0,nx);if(pe){const a=avgR(P0,'search',pe.d,pe.d+2),b=avgR(P0,'search',pe.d-5,pe.d-1);if(a!=null&&b!=null)return `前作の「${pe.label}」：検索 実施後3日 1日平均 ${fN(a)}回 ／ 実施前5日 ${fN(b)}回`}}
+    if(/^デジタル広告：再生単価/.test(t)){const o=xd(T),c=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,v:m.cpm/1000/m.vr})).sort((a,b)=>b.v-a.v),w=c[0],b=c[c.length-1];if(w&&b)return `1回の再生あたり ${w.n} ${w.v.toFixed(1)}円 ／ ${b.n} ${b.v.toFixed(1)}円`}
+    if(/^レビューの点数/.test(t)){const s=at(T,'score',d);if(s!=null)return `Filmarksの平均点 ${s.toFixed(2)}（5点満点・${relLbl(d)}）`}
+    return null}catch(e){return null}}
+  {const _n=aiNotes;aiNotes=function(T,d,scope){return _n(T,d,scope).map(x=>{if(x.src!==undefined)return x;const t=x.t||'',r=ROLES.find(r=>t.startsWith(r.n+'：')||t.startsWith(r.n+'は')||t.startsWith(r.n+'が'));return Object.assign({},x,{src:aiSrc(T,d,x),rl:x.rv||(r&&r.k)||(/^デジタル広告/.test(t)?'digital':'')})})}}
+  aiBox=function(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
+    return `<div class="ai-box"><div class="ai-h"><span class="ai-ic">AI</span><b>データからの気づき</b><small>見本：本番では生成AIが、この画面の数字と施策の記録を読んで書きます</small><button class="btn ai-ask" data-xai="1">AIに聞く</button></div>${L.map(x=>`<div class="ai-n ${x.lv}" data-rv="${x.rl||''}"><b>${x.t}</b><span>${x.b}</span>${x.src?`<small class="ai-src" data-src="${esc(x.src)}"><em>もとにした数字</em>${esc(x.src)}</small>`:''}${x.go?`<button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>見る ›</button>`:''}</div>`).join('')}</div>`};
+  /* 4 同じ日の施策：数字は1行にまとめ、分けて測れないと書く */
+  {const it=ITEMS.find(x=>x.id==='a_log');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{
+    const sd=sameDayOf(T),gs=[...new Set(Object.values(sd).map(x=>x.all))].filter(a=>a[0].d<=d);if(!gs.length||!o||!o.h)return o;
+    const tp=document.createElement('template');tp.innerHTML=o.h;let n=0;
+    gs.forEach(a=>{const cs=a.map(e=>tp.content.querySelector('#jl-'+e.id)).filter(Boolean);if(cs.length<2)return;n++;
+      cs.slice(1).forEach(c=>{const vs=c.querySelectorAll('.jl-v');vs.forEach((v,i)=>{if(i){v.remove();return}const s=document.createElement('span');s.className='jl-v ly-samev';s.textContent='上の施策と合わせた数字です';v.replaceWith(s)})});
+      const nt=document.createElement('div');nt.className='ly-same';nt.textContent=`同じ日に${a.length}つの施策（${a.map(e=>e.label).join('・')}）。数字は${a.length}つを合わせた反応で、どれが効いたかは分けて測れません。`;cs[0].parentNode.insertBefore(nt,cs[0])});
+    if(!n)o.h=`<div class="ly-same">同じ日の施策：${gs.map(a=>`${md(dateOf(T,a[0].d))}の${a.map(e=>'「'+esc(e.label)+'」').join('と')}`).join('、')}。数字は合わせた反応で、分けて測れません。</div>`+o.h;else o.h=tp.innerHTML}catch(e){console.error(e)}return o}}}
+  {const _o2=openEvent;openEvent=function(id){_o2(id);try{const T=cur(),sd=sameDayOf(T)[id],pn=$('#panel');if(!sd||!pn||pn.querySelector('.ly-same'))return;
+    const h=pn.querySelector('h2');if(!h)return;const nt=document.createElement('div');nt.className='ly-same';
+    nt.textContent=`同じ日に${sd.all.filter(e=>e.id!==id).map(e=>'「'+e.label+'」').join('')}も実施しています。前後の伸びの数字は${sd.all.length}つを合わせた反応で、分けて測れません。`;
+    (h.nextElementSibling||h).after(nt)}catch(e){console.error(e)}}}
+  /* 5 出稿の予定がない期間は「出稿なし（予定どおり）」 */
+  function noAdFix(h,T,d){const per=S.per||'d7',a=per==='d1'?d:per==='d7'?d-6:null;if(a==null||!h)return h;const tp=document.createElement('template');tp.innerHTML=h;let ch=false;
+    [['digital','PAID_DIGITAL'],['tv','PAID_TV']].forEach(([rk,c])=>{const tl=tp.content.querySelector(`.tc[data-xrv="${rk}"]`),v=tl&&tl.querySelector('.tc-v');if(!v||!/^0(?![\d.])/.test(v.textContent.trim()))return;
+      if(T.ev.some(e=>e.ch===c&&e.d<=d&&e.d+(e.len||1)-1>=a))return;const nx=T.ev.filter(e=>e.ch===c&&e.d>d).sort((x,y)=>x.d-y.d)[0];
+      v.innerHTML='出稿なし<small>（予定どおり）</small>';v.classList.add('ly-noad');
+      const cc=tl.querySelector('.tc-c');if(cc)cc.innerHTML=`<span class="kb-l">${per==='d1'?'この日':'この7日間'}は出稿の予定がない期間です${nx?`｜次は ${md(dateOf(T,nx.d))}から`:''}</span>`;
+      tl.querySelectorAll('.tc-r>small').forEach(x=>x.textContent='');ch=true});
+    return ch?tp.innerHTML:h}
+  {const it=ITEMS.find(x=>x.id==='h_team');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{if(o)o.h=noAdFix(o.h,T,d)}catch(e){console.error(e)}return o}}}
+  /* 10 見る人（担当）：今日の結論の最初に担当の数字、帯の施策はその担当の分だけ色で */
+  var ROLE_OPT=[['p','宣伝P（全体）'],['digital','デジタル広告'],['sns','SNS（公式）'],['tv','TV（CM・番組）'],['pub','パブ（WEB）'],['site','公式サイト'],['cinema','映画館予告'],['budget','宣伝費の管理']];
+  function roleSel(){return `<label class="sx-role" title="選んだ担当の数字を、今日の結論の最初に出します。帯の施策も、その担当の分だけ色で出します"><span>見る人</span><select data-lyrole aria-label="見る人（担当）">${ROLE_OPT.map(([k,n])=>`<option value="${k}" ${S.role===k?'selected':''}>${n}</option>`).join('')}</select></label>`}
+  function roleCard(q,tx){const r=S.role,ro=ROLES.find(x=>x.k===r);if(!ro)return '';const tc=q(`#it-h_team .tc[data-xrv="${r}"]`);if(!tc)return '';
+    const st=tc.querySelector('.tc-st'),pl=st&&st.querySelector('.xt'),sm=st&&st.querySelector('small'),v=tc.querySelector('.tc-v'),k=tc.querySelector('.tc-k'),ks=k&&k.querySelector('small');
+    return `<button class="sx-c me" data-zv="ch_${r}"><span class="sx-k"><i class="sx-me" style="background:${ro.c}"></i>あなたの担当<small>${esc(ro.n)}</small></span><b class="sx-v">${v?v.innerHTML:''}</b><span class="sx-s">${pl?`<span class="${pl.className}">${esc(tx(pl))}</span>`:''}<span>${esc(k?k.childNodes[0].textContent.trim():'')}${ks?'（'+esc(tx(ks))+'）':''}</span></span>${sm?`<span class="sx-b">${esc(tx(sm))}</span>`:''}</button>`}
+  sum.addEventListener('change',ev=>{const s=ev.target.closest('[data-lyrole]');if(!s)return;S.role=s.value;try{xSave()}catch(e){}render()});
+  /* 8 むずかしい言葉：押すと短い説明 */
+  const TDEF={band:['類似作の真ん中の半分','類似作を数字の小さい順に並べ、下と上の4分の1ずつを除いた、真ん中の半分が入る幅です（帯の灰色の部分）。この幅に入っていれば「類似作並み」です。',1],
+    med:['類似作の中央値','類似作を数字の順に並べたときの、ちょうど真ん中の値です（帯の点線）。平均と違い、1本だけ大きく当たった作品に引っぱられません。',1],
+    fwr:['初動比率','最終興収のうち、初週末の3日間（金・土・日）で稼いだ割合です。小さいほど、公開後に長く伸びる作品です。'],
+    fx:['効果スコア','施策の日から3日間の伸び（話題・検索・公式サイト）を、類似作の同じ種類の施策と比べた位置です。0〜100で、50が真ん中です。'],
+    engr:['エンゲージメント率','表示された回数のうち、いいね・リポスト・返信・保存などの反応があった割合です。'],
+    eng:['エンゲージメント','投稿や広告への反応（いいね・リポスト・返信・保存・クリックなど）の数です。']};
+  const TERMS=[['類似作の真ん中の半分','band'],['類似作の中央値','med'],['初動比率','fwr'],['効果スコア','fx'],['エンゲージメント率','engr'],['エンゲージメント','eng']];
+  const TSKIP='button,a,h1,h2,h3,select,option,textarea,input,svg,script,style,.ly-term,.ly-same,.ly-later,#lyTerm,.srcs,.chip';
+  function lyTerms(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>!n.nodeValue||!/類似作の|初動比率|効果スコア|エンゲージメント/.test(n.nodeValue)||n.parentElement.closest(TSKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const ns=[];let n;while(n=w.nextNode())ns.push(n);const used=new Map();
+    ns.forEach(nd=>{let cur=nd;const box=nd.parentElement.closest('[id^="it-"],.zf-hd,#ixP')||root;if(!used.has(box))used.set(box,new Set());const u=used.get(box);
+      for(let g=0;g<4&&cur;g++){const t=cur.nodeValue;let best=null;TERMS.forEach(([w,k])=>{if(u.has(k))return;const i=t.indexOf(w);if(i>=0&&(!best||i<best.i||i===best.i&&w.length>best.w.length))best={i,w,k}});if(!best)break;
+        u.add(best.k);if(best.k==='engr')u.add('eng');const af=cur.splitText(best.i),rest=af.splitText(best.w.length),sp=document.createElement('span');sp.className='ly-term';sp.dataset.term=best.k;sp.setAttribute('role','button');sp.tabIndex=0;sp.textContent=best.w;af.replaceWith(sp);cur=rest}})}
+  const tdef=document.createElement('div');tdef.id='lyTerm';tdef.setAttribute('role','dialog');document.body.appendChild(tdef);
+  const termOff=()=>tdef.classList.remove('on');
+  function termOn(el){const o=TDEF[el.dataset.term];if(!o)return;tdef.innerHTML=`<b>${o[0]}</b>${o[1]}${o[2]?`<br><button data-peers>比べている類似作${PEERS.length}本と選び方 ›</button>`:''}`;tdef.classList.add('on');
+    const r=el.getBoundingClientRect(),w=tdef.offsetWidth,h=tdef.offsetHeight;let x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);tdef.style.left=x+'px';tdef.style.top=y+'px'}
+  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.ly-term');if(t){ev.stopPropagation();ev.preventDefault();if(tdef.classList.contains('on')&&tdef.dataset.k===t.dataset.term+t.textContent){termOff();tdef.dataset.k='';return}termOn(t);tdef.dataset.k=t.dataset.term+t.textContent;return}
+    if(ev.target.closest&&ev.target.closest('#lyTerm [data-peers]')){termOff();return}if(!(ev.target.closest&&ev.target.closest('#lyTerm')))termOff()},true);
+  addEventListener('keydown',ev=>{if(ev.key==='Escape'&&tdef.classList.contains('on')){termOff();ev.stopPropagation();return}const t=ev.target.closest&&ev.target.closest('.ly-term');if(t&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();termOn(t)}},true);
+  addEventListener('scroll',termOff,{passive:true});pnl.addEventListener('scroll',termOff,{passive:true});
+  /* 7 いま使える項目を先に、CASTが始まると加わる項目は最後にまとめる */
+  function laterOf(list,ok,d){if(S.phase>=3)return [];const now=new Set(list.filter(x=>ok(x,d)));const ph=S.phase;let L=[];try{S.phase=3;L=list.filter(x=>!now.has(x)&&ok(x,d))}finally{S.phase=ph}return L}
+  function lyLater(){main.querySelectorAll('.ly-later,.sc-l2').forEach(e=>e.remove());
+    main.querySelectorAll('[id^="it-"] .srcs').forEach(sr=>{const ls=[...sr.querySelectorAll('.sc.l')];if(!ls.length||!sr.querySelector('.sc:not(.l):not(.sc-l)'))return;const lb=document.createElement('span');lb.className='sc-l2';lb.textContent='これから加わる：';sr.appendChild(lb);ls.forEach(x=>sr.appendChild(x))});
+    if(!pgOpen||IX||PMp(S.page))return;const d=S.day,p=S.page;
+    const L=[...new Set(laterOf(ITEMS.filter(it=>it.page===p&&it.t&&!/^ux_/.test(it.id)),avail,d).map(it=>it.t))];
+    const sn=[...main.querySelectorAll('.stg-note')].find(x=>/これから加わります/.test(x.textContent));if(!L.length&&!sn)return;
+    const bx=document.createElement('div');bx.className='ly-later';
+    bx.innerHTML=`<b>CASTが始まると加わる項目</b><p>${sn?esc(sn.textContent.replace('これから加わります','').trim())+' ':''}いまの段階では出していません。上のカードは、いま手元にあるデータだけで出しています。</p>${L.length?`<ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+    if(sn)sn.remove();const ft=main.querySelector('.zf-ft');if(ft)main.insertBefore(bx,ft);else main.appendChild(bx)}
+  {const _aF=applyFocus;applyFocus=function(){_aF();try{lyLater();lyTerms(main)}catch(e){console.error(e)}}}
+  /* 11 全指標の表（並べ替え）とお気に入り：分析の一覧から */
+  var FK='crew_v9_fav',FAV=[];try{FAV=JSON.parse(localStorage.getItem(FK)||'[]').filter(k=>typeof k==='string')}catch(e){}
+  const favSave=()=>{try{localStorage.setItem(FK,JSON.stringify(FAV))}catch(e){}};
+  function favBtn(PM){if(!Array.isArray(FAV)||!curV||IX||PM||curV.k==='home'||curV.k[0]==='_'||!VW[curV.k])return '';const on=FAV.includes(curV.k);
+    return `<button class="pgb-fav ${on?'on':''}" data-lyfav="${curV.k}" aria-pressed="${on}" title="${on?'お気に入りから外す':'分析の一覧の「お気に入り」に入れる'}"><b>${on?'★':'☆'}</b><span>${on?'お気に入り':'お気に入りに入れる'}</span></button>`}
+  addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lyfav]');if(!t)return;ev.stopPropagation();ev.preventDefault();const k=t.dataset.lyfav;FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[k,...FAV].slice(0,20);favSave();draw()},true);
+  let ixMode='q',atSort={k:'g',dir:1};
+  ixEl.querySelector('.ix-s').insertAdjacentHTML('afterbegin',`<div class="ix-tabs" role="tablist"><button data-ixmode="q" role="tab">問いから探す</button><button data-ixmode="tbl" role="tab">全指標の表</button></div>`);
+  function allTable(T,d,q){const PG=PAGES.map(p=>p.k),ks=Object.keys(M).filter(k=>{try{return mAvail(k,d)&&(!q||nz(M[k].n).includes(q))}catch(e){return false}});
+    const rows=ks.map(k=>{const m=M[k],v=at(T,k,d),w=mAvail(k,d-7)?wkChange(T,k,d):null,p=['score','sat','nps'].includes(k)?null:posOf(T,k,d),pg=PAGES.find(x=>x.k===m.pg);
+      return {k,n:m.n,g:pg?pg.n:'',gi:PG.indexOf(m.pg),pg:m.pg,vt:v==null||!isFinite(v)?'—':fmtBy(m.u)(v)+m.u,w:w==null||!isFinite(w)?null:w,p:p==null||!isFinite(p)?null:p,r:RATE.has(k)}});
+    const key={n:'n',g:'gi',w:'w',p:'p'}[atSort.k];rows.sort((a,b)=>{const x=a[key],y=b[key];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;const c=typeof x==='string'?x.localeCompare(y,'ja'):x-y;return c*atSort.dir||a.n.localeCompare(b.n,'ja')});
+    const th=(k,t,r)=>`<th class="${r?'r':''}"><button data-ats="${k}" class="${atSort.k===k?'on':''}">${t}${atSort.k===k?(atSort.dir>0?' ▲':' ▼'):''}</button></th>`;
+    return `<div class="ix-cnt">いま出せる指標 ${rows.length}件｜見出しを押すと並べ替え、行を押すとその指標のカードへ</div><section class="ix-g ly-atw"><div class="tw"><table class="ly-at"><thead><tr>${th('n','指標')}${th('g','ページ')}<th class="r"><span>いまの値</span></th>${th('w','前の週との差',1)}${th('p','類似作の同じ時期での位置',1)}</tr></thead><tbody>${rows.map(r=>`<tr class="click" data-go="${r.pg}" data-hit="${r.k}"><td>${esc(r.n)}</td><td>${esc(r.g)}</td><td class="r num">${r.vt}</td><td class="r num ${r.w==null?'':r.w>=0?'up':'dn'}">${r.w==null?'—':(r.w>=0?'+':'')+f1(r.w)+(r.r?'pt':'%')}</td><td class="r">${r.p==null?'—':TIERS[tierOf(r.p)]}</td></tr>`).join('')}</tbody></table></div></section>`}
+  {const _ix=ixList;ixList=function(){const T=cur(),d=S.day,q=nz(ixQ);
+    ixEl.querySelectorAll('[data-ixmode]').forEach(b=>{const on=b.dataset.ixmode===ixMode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});ixIn.placeholder=ixMode==='tbl'?'指標の名前で絞り込む（例：検索、観たい）':'探す（例：年代、検索、特典）';
+    if(ixMode==='tbl'){ixL.innerHTML=allTable(T,d,q);return}
+    _ix();if(q)return;
+    const fv=FAV.map(k=>VW[k]).filter(v=>v&&vOK(v,d)),RW=v=>`<button class="ix-r" data-zv="${v.k}"><span><b>${esc(subN(v,d))}</b><small>${RN[FAMROW[v.f]]||''}｜${esc(vT(v,d))}</small></span><i aria-hidden="true">›</i></button>`;
+    ixL.insertAdjacentHTML('afterbegin',fv.length?`<section class="ix-g ly-fav"><div class="ix-gh"><b>お気に入り</b></div>${fv.map(RW).join('')}</section>`:`<div class="ly-favh">よく見る分析は、開いたときの右上の「☆ お気に入りに入れる」で、ここに並べられます。</div>`);
+    const lt=laterOf(V.filter(v=>subMain(v)&&v.f!=='ch'),vOK,d);
+    if(lt.length)ixL.insertAdjacentHTML('beforeend',`<section class="ix-g ly-ixlater"><div class="ix-gh"><b>CASTが始まると加わる分析</b></div><p>いまは開けません。劇場の観客アンケート（CAST）の回答が貯まると、ここから開けるようになります。</p><ul>${lt.map(v=>`<li>${RN[FAMROW[v.f]]||''}：${esc(subN(v,d))}</li>`).join('')}</ul></section>`);
+    lyTerms(ixL)}}
+  ixEl.addEventListener('click',ev=>{const m=ev.target.closest('[data-ixmode]');if(m){ixMode=m.dataset.ixmode;ixList();pnl.scrollTop=0;return}
+    const s=ev.target.closest('[data-ats]');if(s){const k=s.dataset.ats;atSort=atSort.k===k?{k,dir:-atSort.dir}:{k,dir:k==='w'||k==='p'?-1:1};ixList();return}
+  });
+  /* 12 報告書の表を、表計算に貼れる形でコピー */
+  function rpTSV(el){const pg=el.querySelector('.rp-page');if(!pg)return '';const cl=x=>x.innerText.replace(/\s*\n\s*/g,' ').replace(/\t/g,' ').trim(),out=[];
+    const h1=pg.querySelector('.rp-head h1'),hp=pg.querySelector('.rp-head p');if(h1)out.push(cl(h1));if(hp)out.push(cl(hp));
+    pg.querySelectorAll('.rp-sec').forEach(sec=>{const ts=sec.querySelectorAll('table'),kp=sec.querySelectorAll('.kpi');if(!ts.length&&!kp.length)return;const h=sec.querySelector('h2');out.push('');if(h)out.push(cl(h));
+      kp.forEach(k=>{const a=k.querySelector('.k'),b=k.querySelector('.v'),c=k.querySelector('.s');out.push([a?cl(a):'',b?cl(b):'',c?cl(c):''].join('\t'))});
+      ts.forEach(t=>t.querySelectorAll('tr').forEach(tr=>out.push([...tr.children].map(cl).join('\t'))))});
+    return out.join('\n')}
+  function rpCopy(btn){const el=$('#rpt'),tx=el?rpTSV(el):'';if(!tx)return;const done=ok=>{btn.textContent=ok?'コピーしました（表計算に貼り付けられます）':'コピーできませんでした';setTimeout(()=>{btn.textContent='表をコピー'},2400)};
+    const fb=()=>{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();done(ok)}catch(e){done(false)}};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tx).then(()=>done(true),fb);else fb()}
+  function rpAddCopy(el){const bar=el&&el.querySelector('.rp-bar');if(!bar||bar.querySelector('#rpCopy'))return;const b=document.createElement('button');b.className='btn';b.id='rpCopy';b.type='button';b.textContent='表をコピー';b.title='報告書の表を、表計算（Excel・Googleスプレッドシート）にそのまま貼れる形でコピーします';b.onclick=()=>rpCopy(b);
+    const x=bar.querySelector('#rpClose');if(x)bar.insertBefore(b,x);else bar.appendChild(b)}
+  document.addEventListener('crew:report',e=>{try{rpAddCopy(e.detail&&e.detail.el||$('#rpt'))}catch(er){console.error(er)}});
   let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
