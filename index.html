@@ -6505,12 +6505,16 @@ body.pg-open .tlb-rl small.tlb-cv em{font-size:11px}
 body.pg-open .sx-src{display:none}
 .ly-same{font-size:11.5px;line-height:1.55;color:#6b5418;background:#f8f0dd;border-radius:10px;padding:6px 11px;margin:0 0 6px}
 #panel .ly-same{margin:0 0 12px}
-.jl-card .jl-v.ly-samev{font-size:11px;color:#8a929a;font-weight:600;align-self:center}
+.jl-card .jl-v.ly-samev{grid-column:2/-1;white-space:normal;font-size:11px;color:#8a929a;font-weight:600;align-self:center;background:none}
+.jl-card .jl-h .jl-n{flex-wrap:wrap;row-gap:3px}
+@media(max-width:900px){.jl-card .jl-v.ly-samev{grid-column:1/-1;text-align:left;padding:2px 0}}
 .tll-i.dim{opacity:.45}
 .sx-role{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:#646d76;white-space:nowrap}
 .sx-role select{font:inherit;font-size:12px;font-weight:700;color:#2b2f33;border:0;border-radius:999px;padding:5px 26px 5px 11px;-webkit-appearance:none;appearance:none;cursor:pointer;background:#f1f0eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23646d76' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
 .sx-role+.sx-all{margin-left:0}
 .sx-c.me{background:#eef3f9}
+@media(min-width:901px){body:not(.pg-open) .sx-g.me4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1360px){body:not(.pg-open) .sx-g.me4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sx-me{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .tc-v.ly-noad{font-size:18px}.tc-v.ly-noad small{font-size:11px}
 .ix-tabs{display:flex;gap:4px;margin:0 0 10px;background:#f1f0eb;border-radius:999px;padding:3px;width:max-content;max-width:100%}
@@ -6795,7 +6799,7 @@ body.pg-open .sx-src{display:none}
     if(td.length){const li=td[0];c.push(`<button class="sx-c" data-zv="todo"><span class="sx-k">${_ic('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>')}今日の注意点とやること</span><span class="sx-t"><i class="sx-dot ${li.className}"></i>${esc(tdT(li))}</span><span class="sx-b">${esc(tdB(li))}</span>${td.length>1?`<span class="sx-more">ほか ${td.length-1}件</span>`:''}</button>`)}
     if(ai.length){const n=(S.role&&S.role!=='p'&&ai.find(x=>x.dataset.rv===S.role))||ai[0],sr=n.querySelector('.ai-src');c.push(`<button class="sx-c ai" data-zv="ai"><span class="sx-k"><i class="sx-ai">AI</i>AIの気づき</span><span class="sx-t">${esc(tx(n.querySelector('b')))}</span><span class="sx-b">${esc(aiB(n))}</span>${sr?`<span class="sx-src"><em>もとにした数字</em>${esc(sr.dataset.src||'')}</span>`:''}${ai.length>1?`<span class="sx-more">ほか ${ai.length-1}件</span>`:''}</button>`)}
     {const me=roleCard(q,tx);if(me)c.unshift(me)}
-    sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}${roleSel()}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
+    sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}${roleSel()}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g ${c.length===4?'me4':''}">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
   /* スマホの下メニュー：今日・施策・反響・観客・興収・比較（タイムラインの段の順） */
   function mobNav(){if(!mob())return;const tb=$('#tabs');if(!tb)return;const pos=tb.querySelector('.tab[data-page="pos"]');if(pos)tb.appendChild(pos)}
   /* 帯を押す：その日を基準日にして、押した段の小窓を開く。ドラッグは青い印だけ動かす */
@@ -6953,7 +6957,7 @@ body.pg-open .sx-src{display:none}
   document.addEventListener('click',ev=>{const t=ev.target.closest('[data-lyrpt]');if(!t)return;ev.preventDefault();ev.stopPropagation();closePop();openReport()},true);
   /* ===== 想定調査（2026-12-20）の「すぐ直せる」12件 ===== */
   function roleLane(){const r=S.role;return r&&r!=='p'&&Object.values(LN_RV).includes(r)?r:null}
-  function sameDayOf(T){const o={},by={};T.ev.filter(e=>!isAd(e)).forEach(e=>{(by[e.d]=by[e.d]||[]).push(e)});
+  function sameDayOf(T){const o={},by={};T.ev.forEach(e=>{(by[e.d]=by[e.d]||[]).push(e)});
     Object.values(by).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>x.id-y.id);a.forEach((e,i)=>o[e.id]={k:i,all:a})});return o}
   /* 3 AIの気づき：もとにした数字を1行 */
   function aiSrc(T,d,x){try{const t=x.t||'',P0=PAST[0],u=k=>M[k]&&M[k].u||'';
@@ -6995,6 +6999,8 @@ body.pg-open .sx-src{display:none}
   function roleCard(q,tx){const r=S.role,ro=ROLES.find(x=>x.k===r);if(!ro)return '';const tc=q(`#it-h_team .tc[data-xrv="${r}"]`);if(!tc)return '';
     const st=tc.querySelector('.tc-st'),pl=st&&st.querySelector('.xt'),sm=st&&st.querySelector('small'),v=tc.querySelector('.tc-v'),k=tc.querySelector('.tc-k'),ks=k&&k.querySelector('small');
     return `<button class="sx-c me" data-zv="ch_${r}"><span class="sx-k"><i class="sx-me" style="background:${ro.c}"></i>あなたの担当<small>${esc(ro.n)}</small></span><b class="sx-v">${v?v.innerHTML:''}</b><span class="sx-s">${pl?`<span class="${pl.className}">${esc(tx(pl))}</span>`:''}<span>${esc(k?k.childNodes[0].textContent.trim():'')}${ks?'（'+esc(tx(ks))+'）':''}</span></span>${sm?`<span class="sx-b">${esc(tx(sm))}</span>`:''}</button>`}
+  try{const o=JSON.parse(localStorage.getItem('crew_v8_x')||'{}');if(o.role&&ROLE_OPT.some(r=>r[0]===o.role))S.role=o.role}catch(e){}
+  {const it=ITEMS.find(x=>x.id==='t_head');if(it){const f0=it.fn;it.fn=function(){const o=f0.apply(this,arguments);if(o&&typeof o.d==='string')o.d=o.d.replace('上部の「見る人」','今日の結論の「見る人」');return o}}}
   sum.addEventListener('change',ev=>{const s=ev.target.closest('[data-lyrole]');if(!s)return;S.role=s.value;try{xSave()}catch(e){}render()});
   /* 8 むずかしい言葉：押すと短い説明 */
   const TDEF={band:['類似作の真ん中の半分','類似作を数字の小さい順に並べ、下と上の4分の1ずつを除いた、真ん中の半分が入る幅です（帯の灰色の部分）。この幅に入っていれば「類似作並み」です。',1],
@@ -7049,8 +7055,8 @@ body.pg-open .sx-src{display:none}
     _ix();if(q)return;
     const fv=FAV.map(k=>VW[k]).filter(v=>v&&vOK(v,d)),RW=v=>`<button class="ix-r" data-zv="${v.k}"><span><b>${esc(subN(v,d))}</b><small>${RN[FAMROW[v.f]]||''}｜${esc(vT(v,d))}</small></span><i aria-hidden="true">›</i></button>`;
     ixL.insertAdjacentHTML('afterbegin',fv.length?`<section class="ix-g ly-fav"><div class="ix-gh"><b>お気に入り</b></div>${fv.map(RW).join('')}</section>`:`<div class="ly-favh">よく見る分析は、開いたときの右上の「☆ お気に入りに入れる」で、ここに並べられます。</div>`);
-    const lt=laterOf(V.filter(v=>subMain(v)&&v.f!=='ch'),vOK,d);
-    if(lt.length)ixL.insertAdjacentHTML('beforeend',`<section class="ix-g ly-ixlater"><div class="ix-gh"><b>CASTが始まると加わる分析</b></div><p>いまは開けません。劇場の観客アンケート（CAST）の回答が貯まると、ここから開けるようになります。</p><ul>${lt.map(v=>`<li>${RN[FAMROW[v.f]]||''}：${esc(subN(v,d))}</li>`).join('')}</ul></section>`);
+    const PN=k=>(PAGES.find(p=>p.k===k)||{}).n||'',lt=laterOf(ITEMS.filter(it=>it.page!=='plan'&&it.page!=='home'&&it.t&&!/^ux_/.test(it.id)),avail,d);
+    if(lt.length)ixL.insertAdjacentHTML('beforeend',`<section class="ix-g ly-ixlater"><div class="ix-gh"><b>CASTが始まると加わる分析</b></div><p>いまは開けません。劇場の観客アンケート（CAST）の回答が貯まると、ここから見られるようになります。</p><ul>${lt.map(it=>`<li>${esc(PN(it.page))}：${esc(it.t)}</li>`).join('')}</ul></section>`);
     lyTerms(ixL)}}
   ixEl.addEventListener('click',ev=>{const m=ev.target.closest('[data-ixmode]');if(m){ixMode=m.dataset.ixmode;ixList();pnl.scrollTop=0;return}
     const s=ev.target.closest('[data-ats]');if(s){const k=s.dataset.ats;atSort=atSort.k===k?{k,dir:-atSort.dir}:{k,dir:k==='w'||k==='p'?-1:1};ixList();return}
