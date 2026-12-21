@@ -618,9 +618,9 @@ details.deep>.grid{margin-top:16px}
   .datebox,.top #btnSearch,.internal{display:none}
   body.m-date .datebox{display:flex;width:100%;justify-content:space-between}
   body.m-date .datebox input[type=range]{flex:1;width:auto}
-  body.m-more .top #btnSearch,body.m-more .top #btnRpt,body.m-more .top #btnPeers{display:inline-flex}
+  body.m-more .top #btnSearch,body.m-more .top #btnRpt,body.m-more .top #btnPeers,body.m-more .top #btnFw{display:inline-flex}
   .more-box,body.m-more .more-box,.more-btns{display:contents}
-  .top #btnRpt,.top #btnPeers,.top #swNote,.top #acctChip{display:none}
+  .top #btnRpt,.top #btnPeers,.top #btnFw,.top #swNote,.top #acctChip{display:none}
   body.m-more .top #acctChip:not([hidden]){display:inline-flex;order:3}
   body.m-more .top #swNote{display:inline-flex;padding:4px 6px;order:3;margin-left:0}
   body.m-more .internal{display:flex;width:100%}
@@ -1812,6 +1812,10 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 @media(max-width:900px){.oth-l{display:none!important}}
 .rp-bar .rp-aud{flex:none;min-width:0}.rp-bar .rp-d{order:9;flex-basis:100%;min-width:0;font-size:11.5px}.rp-bar .rp-sp{flex:1;min-width:0}.rp-n{font-size:11px;color:#8a929a;margin:4px 0 0}
 .art-seg{flex-wrap:wrap!important;row-gap:2px;border-radius:14px!important}
+#vaBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;max-width:min(760px,calc(100vw - 24px));background:#26302e;color:#f3f6f5;border-radius:14px;padding:10px 14px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#vaBar[hidden]{display:none}#vaBar b{font-size:13px}#vaBar span{flex:1;min-width:200px;color:rgba(255,255,255,.75)}
+@media(max-width:900px){#vaBar{bottom:76px}}
+.rp-bar #vaTitle{max-width:220px}
 </style>
 <style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
@@ -1837,6 +1841,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
       <button id="btnPeers" class="btn" data-peers title="比べている類似作の説明と、選び直し"></button>
       <button id="btnRpt" class="btn">報告書・CSV</button>
       <button id="btnSearch" class="btn">指標を検索<kbd>⌘K</kbd></button>
+      <button id="btnFw" class="btn" data-fw>見える範囲</button>
       </div>
     <div class="internal">
       <select id="selAcct" class="acct-sel" aria-label="見ているアカウント" hidden></select>
@@ -1996,7 +2001,7 @@ document.addEventListener('change',ev=>{if(ev.target.id!=='ownSel')return;const 
 const SIMILAR=REAL?REAL.similar:['春を待つ手紙','あの日の約束','君と見た海','夜明けのランナー','ひだまりの食卓','最後の放課後','風の通り道','まちかどの奇跡','青のフォトグラフ','はじまりの歌','小さな灯台','雨上がりの二人','白い自転車','約束の丘'];
 /* 類似作：はじめの14本（PEER_DEF）から外す・候補（PEER_ADD）から足す。PEERS の中身を作品ごとの選び方に合わせて入れ替える */
 PEERS.forEach((p,i)=>{p.ttl=i<12?SIMILAR[i]:PAST[i-12].name;Object.defineProperty(p,'own',{get:()=>i>=12&&PAST[i-12].dist===cur().dist,configurable:true});p.yr=i>=12?PAST[i-12].yr:REAL?2025:2023+(i*2)%3});
-const PEER_DEF=[...PEERS],PEER_MIN=5,PEER_BAND_MIN=8,PEER_REF_MIN=5,FX_MIN=3;
+const PEER_DEF=[...PEERS],PEER_OTH=4,PEER_IND=3,PEER_MIN=5,PEER_BAND_MIN=8,PEER_REF_MIN=5,FX_MIN=3;
 const peerFew=()=>PEERS.length<PEER_REF_MIN?2:PEERS.length<PEER_BAND_MIN?1:0,refTx=()=>peerFew()===2?'（参考値）':'';
 function fewNote(){const f=peerFew();if(!f)return '';return `<details class="few-d" ${S.fewOpen?'open':''}><summary><b>類似作 ${PEERS.length}本</b>${f===2?'比較は参考値です':'グラフの幅は出していません'}</summary><div class="few-note"><b>類似作が${PEERS.length}本です</b><span>${f===2?`${PEER_REF_MIN}本未満のため、類似作との比較はすべて参考値です（1本の入れ替えで大きく変わります）。`:''}${PEER_BAND_MIN}本未満のため、グラフの「類似作の幅」は出さず、中央値の線だけにしています。</span><button class="fx-re" data-peers>作品を選び直す</button></div></details>`}
 const PEER_ADD=[['白い自転車','公開が4年前',2022],['約束の丘','公開規模が条件より大きい',2024],['海辺の郵便局','ジャンルが少し違う',2025],['十七歳の地図帳','公開規模が条件より小さい',2024],['月曜日のパレード','ジャンルが少し違う',2023],['坂の上の写真館','公開が4年前',2022]].map((x,i)=>{const q=build({k:'x'+i,name:'',today:37,seed:300+i*17,power:.6+i*.13,q:.25+i*.11});q.full=true;q.ttl=REAL&&REAL.add[i]||x[0];q.why=x[1];q.yr=x[2];q.add=true;return q});
@@ -2011,6 +2016,9 @@ const SIM0=PEER_DEF.slice(0,12).map(p=>[p.ttl,p.yr]);
 function simNames(){if(!REAL||!REAL.simBy)return;const T=cur(),L=REAL.simBy[(T.name||'').replace(/（過去作）$/,'')]||SIM0;PEER_DEF.slice(0,12).forEach((p,i)=>{if(L[i]){p.ttl=L[i][0];p.yr=L[i][1]}})}
 let PEER_KEY=PEER_DEF.map(p=>p.k).join();
 function peerSel(){const o=(S.peerSel||{})[S.title]||{};return {off:(o.off||[]).slice(),add:(o.add||[]).slice()}}
+/* 類似作の中央値は、自社以外が4本以上（うち資本関係のない会社が3本以上）のときだけ出す。外すと割れる作品は外せない */
+const peerRule=()=>{const o=PEERS.filter(p=>!p.own),ind=o.filter(p=>!p.rel);return {oth:o.length,ind:ind.length,ok:o.length>=PEER_OTH&&ind.length>=PEER_IND}};
+const canX=p=>{if(!p||PEERS.length<=PEER_MIN)return false;if(p.own)return true;const r=peerRule();return r.oth-1>=PEER_OTH&&(p.rel||r.ind-1>=PEER_IND)};
 const peerChanged=()=>{const o=peerSel();return o.off.length+o.add.length>0};
 function syncPeers(){simNames();const o=peerSel(),L=[...PEER_DEF.filter(p=>!o.off.includes(p.k)),...PEER_POOL.filter(p=>o.add.includes(p.k))],key=L.map(p=>p.k).join();if(key===PEER_KEY)return;PEER_KEY=key;PEERS.length=0;PEERS.push(...L);
   [_ar,_cal,_cr,_cx,_mb,_mg,_pa,_pc,_pe,_rp,_sp,_tg].forEach(c=>Object.keys(c).forEach(k=>delete c[k]))}
@@ -3431,8 +3439,8 @@ I('acts','a_answer','施策の答え合わせ',12,[2],(T,d)=>{const c=castRoutes
   const wk=Array.from({length:c.W+1},(_,w)=>w);
   return {d:`観に来た人 ${fN(castResp(T,d))}人の回答から。${relLbl(d)}まで`,h:`<div class="note" style="margin:0 0 12px;font-size:12.5px">話題の量やClip!は「エンゲージメント」です。ここでは、その先の「実際に観に来た人」が、どこで知り、何がいちばんのきっかけだったかを、施策の種類と費用に並べます。</div>
    <ul class="todo" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:14px">
-    <li class="${own.one>own.cost?'good':''}"><b>公式の発信</b>公式サイト・公式SNSをいちばんのきっかけに挙げた観客は${f1(own.one)}%。この種類の施策の費用は全体の${f1(own.cost)}%。</li>
-    <li class="${tv.one<tv.cost/2?'warn':''}"><b>テレビ</b>テレビをいちばんのきっかけに挙げた観客は${f1(tv.one)}%。TVスポットの費用は全体の${f1(tv.cost)}%。<small style="display:block;color:var(--sub)">番組での紹介を含む数字です。</small></li>
+    <li><b>公式の発信</b>公式サイト・公式SNSで知った観客は${f1(own.know)}%（いくつでも）、いちばんのきっかけに挙げた人は${f1(own.one)}%。この種類の施策の費用は全体の${f1(own.cost)}%。</li>
+    <li><b>テレビ</b>テレビで知った観客は${f1(tv.know)}%（いくつでも）、いちばんのきっかけに挙げた人は${f1(tv.one)}%。TVスポットの費用は全体の${f1(tv.cost)}%。<small style="display:block;color:var(--sub)">番組での紹介を含む数字です。テレビは「知るきっかけ」として効くことが多く、「いちばんのきっかけ」だけを費用と比べると小さく見えます。</small></li>
     <li><b>施策の外から来た人</b>家族・友人から聞いて知った観客は${f1(wom.know)}%、いちばんのきっかけに挙げた人は${f1(wom.one)}%。</li></ul>
    <div class="sub-h">どこで知り、何がいちばんのきっかけだったか</div>
    <div class="tw"><table class="ans"><tr><th>観客が答えた経路</th><th>施策の種類との対応</th><th>知ったきっかけ<small>（あてはまるものすべて）</small></th><th>いちばんのきっかけ<small>（1つだけ）</small></th><th>費用の割合</th></tr>
@@ -4131,17 +4139,17 @@ function openPeers(){const T=cur(),lo=Math.round(T.screens*0.7/10)*10,hi=Math.ro
   $('#panel').innerHTML=`<button class="pn-x" aria-label="閉じる">×</button><span class="chip neu">比べている類似作</span><h2>類似作 ${PEERS.length}本の選び方</h2>
     <div class="kpis" style="margin:12px 0">${kpi('類似作',PEERS.length,'本',`うち自社の過去作 ${own}本`)}${kpi('配給会社',5,'社','自社を含む')}</div>
     <div class="sub-h">選んだ条件</div><table class="ex-t"><tr><td>作品の種類</td><td>${T.kind}</td></tr><tr><td>ジャンル</td><td>${T.genre}</td></tr><tr><td>公開規模</td><td>${lo}〜${hi}スクリーン（この作品の±30%）</td></tr><tr><td>公開時期</td><td>直近3年</td></tr></table>
-    <div class="sub-h">比べている作品（${PEERS.length}本）</div><div class="pe-ts">${PEERS.map(p=>`<span class="pe-t${p.own?' own':''}">${p.ttl}<i>${p.yr}年${p.own?'・自社':''}${p.add?'・追加':''}</i><button data-peerx="${p.k}" aria-label="${p.ttl}を外す" ${lock?'disabled':''}>×</button></span>`).join('')}</div>
-    <div class="note">×を押すと、その作品を比較から外します。画面の数字は、すぐに選び直した作品で計算し直します。${lock?`比較には${PEER_MIN}本以上が必要なため、これ以上は外せません。`:''}</div>
+    <div class="sub-h">比べている作品（${PEERS.length}本）</div><div class="pe-ts">${PEERS.map(p=>`<span class="pe-t${p.own?' own':''}">${p.ttl}<i>${p.yr}年${p.own?'・自社':''}${p.add?'・追加':''}</i><button data-peerx="${p.k}" aria-label="${p.ttl}を外す" ${canX(p)?'':'disabled'}>×</button></span>`).join('')}</div>
+    <div class="note">×を押すと、その作品を比較から外します。画面の数字は、すぐに選び直した作品で計算し直します。${lock?`比較には${PEER_MIN}本以上が必要なため、これ以上は外せません。`:''}</div>${(r=>`<div class="note">ほかの会社の作品 ${r.oth}本（うち資本関係のない会社 ${r.ind}本）。${r.ok?'中央値を出す条件を満たしています。':'中央値を出す条件を満たしていません。'}外すと条件を割る作品は、×を押せません。</div>`)(peerRule())}
     <div class="note"><b>本数の目安は${PEER_BAND_MIN}本以上です。</b>${PEER_BAND_MIN}本未満では、グラフの「類似作の幅」を出さず中央値の線だけにします。${PEER_MIN<PEER_REF_MIN?`${PEER_REF_MIN}本未満では、類似作との比較をすべて参考値として扱います。`:''}施策ごとの比較は、類似作の実施が${FX_MIN}本未満の施策には数字と▲＝▼の判定を出しません。</div>
     ${offL.length?`<div class="sub-h">外した作品</div><div class="pe-ts">${offL.map(p=>`<span class="pe-t alt">${p.ttl}<i>${p.yr}年</i><button data-peera="${p.k}">戻す</button></span>`).join('')}</div>`:''}
     ${cand.length?`<div class="sub-h">追加できる候補</div><div class="pe-ts">${cand.map(p=>`<span class="pe-t alt">${p.ttl}<i>${p.yr}年｜${p.why}</i><button data-peera="${p.k}">＋追加</button></span>`).join('')}</div><div class="note">候補は、選んだ条件にあと少しで合わなかった作品です。</div>`:''}
     <div class="sub-h">ほかの作品を探して追加</div><input id="peerQ" class="pe-q" placeholder="作品名の一部を入れてください" value="${esc(S.peerQ||'')}" autocomplete="off"><div class="pe-ts" id="peerRes" style="margin-top:8px">${peerRes()}</div><div class="note">条件から離れた作品も足せます。ただし、離れているほど比べる意味は薄れます。足した作品には「追加」の印が付きます。</div>
     ${peerChanged()?'<div style="margin-top:10px"><button class="btn" data-peerreset>はじめの選び方に戻す</button></div>':''}
-    <div class="pe-rule"><b>守っている決まり</b><ul><li>作品名は、上の一覧のとおりお見せします。</li><li>ほかの会社の作品の数字は、公開されている興収をのぞき、個別には出しません。使うのは、類似作全体の真ん中（中央値）と幅だけです。</li><li>類似作は${PEER_MIN}本より少なくはできません。${PEER_BAND_MIN}本未満のときは、幅を出さず中央値だけにします。</li><li>条件はどの作品にも同じ決まりで当てはめ、特定の会社や作品に有利な選び方はしません。</li><li>自社の過去作は、作品名を出して比べられます。</li></ul></div>`;
+    <div class="pe-rule"><b>守っている決まり</b><ul><li>作品名は、上の一覧のとおりお見せします。</li><li>ほかの会社の作品の数字は、公開されている興収をのぞき、個別には出しません。使うのは、類似作全体の真ん中（中央値）と幅だけです。</li><li>ほかの会社の作品が${PEER_OTH}本以上（うち資本関係のない会社が${PEER_IND}本以上）そろわないと、中央値は出しません。1社の数字が透けて見えないようにするためです。</li><li>類似作は${PEER_MIN}本より少なくはできません。${PEER_BAND_MIN}本未満のときは、幅を出さず中央値だけにします。</li><li>条件はどの作品にも同じ決まりで当てはめ、特定の会社や作品に有利な選び方はしません。</li><li>自社の過去作は、作品名を出して比べられます。</li></ul></div>`;
   document.body.classList.add('pn');$('.pn-x').onclick=closePanel}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-peerx],[data-peera],[data-peerreset]');if(!t)return;ev.stopPropagation();const D=t.dataset,o=peerSel();S.peerSel=S.peerSel||{};
-  if('peerreset' in D)delete S.peerSel[S.title];else{if(D.peerx){if(PEERS.length<=PEER_MIN)return;if(o.add.includes(D.peerx))o.add=o.add.filter(k=>k!==D.peerx);else o.off.push(D.peerx)}else if(o.off.includes(D.peera))o.off=o.off.filter(k=>k!==D.peera);else o.add.push(D.peera);S.peerSel[S.title]=o}
+  if('peerreset' in D)delete S.peerSel[S.title];else{if(D.peerx){if(!canX(PEERS.find(x=>x.k===D.peerx)))return;if(o.add.includes(D.peerx))o.add=o.add.filter(k=>k!==D.peerx);else o.off.push(D.peerx)}else if(o.off.includes(D.peera))o.off=o.off.filter(k=>k!==D.peera);else o.add.push(D.peera);S.peerSel[S.title]=o}
   const y=$('#panel').scrollTop;render();openPeers();$('#panel').scrollTop=y},true);
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-peers]');if(!t)return;ev.stopPropagation();openPeers()},true);
 
@@ -4322,7 +4330,7 @@ function render(){acctFix();syncPeers();const T=cur(),d=S.day;
   if(S.page!=='plan'&&!visiblePages(d).some(p=>p.k===S.page))S.page='home';
   const PM=S.page==='plan'||S.page==='check';document.body.classList.toggle('plan-mode',PM);document.body.classList.toggle('pg-check',S.page==='check');$('#btnPlan').innerHTML=PM?'← ダッシュボードに戻る':`${TAB_IC.plan}宣伝設計`;$('#btnPlan').setAttribute('aria-pressed',PM);
   $('#btnPeers').innerHTML=`比べる類似作 <b class="num">${PEERS.length}</b>本${refTx()}${peerChanged()?'<small>選び直し済み</small>':''}`;
-  $('#selTitle').innerHTML=titleOpts();{const ac=$('#acctChip'),sa=$('#selAcct'),multi=DISTS.length>1;ac.hidden=!multi;sa.hidden=!multi;if(multi){ac.textContent=S.acct==='all'?'ガイエ｜全社の作品':distN(S.acct)+' のアカウント';sa.innerHTML=[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');sa.value=S.acct}}
+  $('#selTitle').innerHTML=titleOpts();{const ac=$('#acctChip'),sa=$('#selAcct'),multi=DISTS.length>1;ac.hidden=!multi;sa.hidden=!multi;if(multi){ac.textContent=S.va==='ag'?'見本の宣伝会社のアカウント':S.acct==='all'?'ガイエ｜全社の作品':distN(S.acct)+' のアカウント';sa.innerHTML=[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');sa.value=S.acct}}
   $('#selTitle').value=S.title;$('#selPo').innerHTML=poster(T,{fit:'slice'});$('#phaseChip').textContent=relLbl(d);$('#dateLbl').innerHTML=md(dateOf(T,d))+(d>T.today?'<em class="fut">この先は見本の数字</em>':'');$('#dateLbl').title=d>T.today?'この先は見本の数字':'';$('#acctChip').title=$('#acctChip').textContent.trim()||'見える範囲（配給会社ごとの仕切り）';
   const dy=$('#day');dy.min=-70;dy.max=D1;dy.value=d;
   document.body.classList.toggle('quiet',!!S.quiet);$('#swNote').setAttribute('aria-checked',!S.quiet);$$('#segPhase button').forEach(b=>b.classList.toggle('on',+b.dataset.p===S.phase));$('#segKarte button').classList.toggle('on',!!S.karte);
@@ -4348,22 +4356,39 @@ function setPage(p,hit){if(MG[hit]){if(MG[hit][1])S[MG[hit][1]]=hit;hit=MG[hit][
 function acctFix(){const ok=k=>k==='all'||DISTS.some(x=>x.k===k);if(DISTS.length<2||!ok(S.acct))S.acct='all';if(DISTS.length<2)return;const td=TT[S.title].dist;if(S.client&&S.acct==='all')S.acct=td;if(S.acct!=='all'&&td!==S.acct)S.acct=td;
   S.cmpSet=S.cmpSet.filter(k=>{const X=ownGet(k);return X&&X.dist===td})}
 function titleOpts(){const op=t=>`<option value="${t.k}">${t.name}</option>`,g=(l,a)=>a.length?`<optgroup label="${l}">${a.map(op).join('')}</optgroup>`:'';
+  if(S.va==='ag'){const a=agT();return g('招待された作品',TITLE_DEFS.filter(t=>a.includes(t.k)))}
   if(DISTS.length>1&&S.acct==='all')return DISTS.map(x=>g(x.n,TITLE_DEFS.filter(t=>t.dist===x.k).concat(PAST.filter(t=>t.dist===x.k).map(t=>({k:t.k,name:t.name+'（過去作）'}))))).join('');
   const v=t=>S.acct==='all'||t.dist===S.acct;return g('公開前・公開中',TITLE_DEFS.filter(v))+g('過去作',PAST.filter(v))}
 function setAcct(k){S.acct=k;if(k!=='all'&&TT[S.title].dist!==k){const t=TITLE_DEFS.find(t=>t.dist===k);if(t){S.title=t.k;S.day=TT[t.k].today;S.openEv=null}}closePanel();render()}
 /* 見える範囲（配給会社ごとの仕切り）の説明 */
-function openFw(){const all=S.acct==='all',me=all?null:S.acct,T=cur(),L=TITLE_DEFS.concat(PAST.map(p=>({k:p.k,name:p.name+'（過去作）',dist:p.dist}))),see=t=>all||t.dist===me,oth=L.filter(t=>!see(t)).length;
-  const rows=[['作品ごとの数字（施策・エンゲージメント・観客・素材・見通し）','すべて見られます','見られません'],['宣伝設計と、その検証','自社の作品だけで使えます','見られません'],['類似作との比較','—','「類似作の中央値と幅」の計算にだけ入ります。1本ずつの数字は出ません'],['公開されている興収','見られます','見られます（公開されている数字のため）'],['自社の数字が、ほかの会社からどう見えるか','—','ほかの会社の画面でも、中央値と幅の一部としてだけ使われます。作品名つきの数字は出ません']];
+function openFw(){document.body.classList.remove('m-more');const all=S.acct==='all',me=all?null:S.acct,T=cur(),L=TITLE_DEFS.concat(PAST.map(p=>({k:p.k,name:p.name+'（過去作）',dist:p.dist}))),see=t=>all||t.dist===me,oth=L.filter(t=>!see(t)).length;
+  const rows=[['作品ごとの数字（施策・エンゲージメント・観客・素材・見通し）','すべて見られます','見られません'],['宣伝設計と、その検証','自社の作品だけで使えます','見られません'],['宣伝会社が入れたデータ（施策の記録など）','その宣伝会社と配給会社だけが見られます','見られません'],['類似作との比較','—',`「類似作の中央値と幅」の計算にだけ入ります。1本ずつの数字は出ません。ほかの会社の作品が${PEER_OTH}本以上（うち資本関係のない会社が${PEER_IND}本以上）そろわないと、中央値も出しません`],['公開されている興収','見られます','見られます（公開されている数字のため）'],['自社の数字が、ほかの会社からどう見えるか','—','ほかの会社の画面でも、中央値と幅の一部としてだけ使われます。作品名つきの数字は出ません']];
+  const who=[['配給会社','自社の作品','すべて（施策・反響・観客・見通し・目標・費用）'],['宣伝会社','配給会社が作品ごとに招待した作品','配給会社が決めた範囲。費用・目標を見せるかは配給会社が決めます。宣伝会社が入れたデータは、その宣伝会社と配給会社だけが見ます'],['興行会社','上映する作品','劇場向けの1枚と同じ範囲（期待の大きさ・類似作の中央値・話題・宣伝の予定）。目標・費用は見られません'],['運営（ガイエ）','全作品。ただし、仕組みの保守と集計の確認のためだけ','見た記録を残します。親会社を含め、どの会社にも作品ごとの数字は渡しません。ガイエの宣伝チームは運営と担当者を分け、ほかの会社の数字は見ません']];
   $('#panel').innerHTML=`<button class="pn-x" aria-label="閉じる">×</button><span class="chip neu">${all?'運営（ガイエ）の表示':distN(me)+' のアカウント'}</span><h2>見える範囲</h2>
-    <p class="note">作品のデータは、配給会社ごとに仕切られています。自社の作品だけを開けます。</p>
+    <p class="note">作品のデータは、配給会社ごとに仕切られています。見る人ごとの決まりは次のとおりです。</p>
+    <div class="tw"><table class="fw-t"><tr><th>見る人</th><th>開ける作品</th><th>見られるもの</th></tr>${who.map(r=>`<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+    <div class="sub-h">見え方を試す（見本）</div><div class="fm-b" style="margin-top:0"><button class="btn ${S.va==='ag'?'pri':''}" data-va="ag">宣伝会社として見る</button><button class="btn ${S.va==='ex'?'pri':''}" data-va="ex">興行会社として見る</button>${S.va?'<button class="btn" data-vaoff>見え方を戻す</button>':''}</div>
     ${S.client?'':`<div class="sub-h">アカウントを切り替えて確かめる</div><div class="fm-b" style="margin-top:0">${[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<button class="btn ${S.acct===k?'pri':''}" data-fwacct="${k}">${n}</button>`).join('')}</div>`}
     <div class="sub-h">${all?'運営（ガイエ）から開ける作品':'このアカウントから開ける作品'}</div>
     <div class="tw"><table class="fw-t"><tr><th>作品</th><th>配給</th><th>開けるか</th></tr>${L.filter(t=>S.client?see(t):true).map(t=>`<tr class="${see(t)?'':'fw-no'}"><td>${t.name}</td><td>${distN(t.dist)}</td><td>${see(t)?'<span class="tone good">開ける</span>':'<span class="tone neu">開けない</span>'}</td></tr>`).join('')}${S.client&&oth?`<tr class="fw-no"><td colspan="2">ほかの配給会社の作品 ${oth}本（作品名は表示しません）</td><td><span class="tone neu">開けない</span></td></tr>`:''}</table></div>
     <div class="sub-h">データの種類ごとの決まり</div>
     <div class="tw"><table class="fw-t"><tr><th>データ</th><th>自社の作品</th><th>ほかの会社の作品</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
-    <div class="note">運営（ガイエ）は、全作品を見られます。配給会社の画面には、アカウントの切り替えは出ません。</div>`;
+    <div class="note">配給会社の画面には、アカウントの切り替えは出ません。</div>`;
   $('#panel').scrollTop=0;document.body.classList.add('pn');$('.pn-x').onclick=closePanel}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-fw],[data-fwacct]');if(!t)return;ev.stopPropagation();if(t.dataset.fwacct){setAcct(t.dataset.fwacct);openFw()}else openFw()},true);
+/* 見え方を試す（見本）：宣伝会社＝招待された作品だけ／興行会社＝上映する作品の劇場向けの1枚だけ */
+S.va=null;
+const agT=()=>{const d0=TITLE_DEFS[0].dist;return TITLE_DEFS.filter(t=>t.dist===d0).slice(0,2).map(t=>t.k)};
+function vaBar(){let b=$('#vaBar');if(!b){b=document.createElement('div');b.id='vaBar';document.body.appendChild(b)}
+  b.hidden=S.va!=='ag';if(S.va==='ag')b.innerHTML=`<b>宣伝会社の見え方（見本）</b><span>配給会社に招待された${agT().length}作品だけを開けます。費用・目標を見せるかは配給会社が決めます。</span><button class="btn" data-vaoff>見え方を戻す</button>`}
+function openExView(k){const T=TT[k]||cur(),L=TITLE_DEFS;let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
+  el.innerHTML=`<div class="rp-bar"><b>興行会社の見え方（見本）</b><select id="vaTitle" class="sel" aria-label="上映する作品">${L.map(t=>`<option value="${t.k}" ${t.k===T.k?'selected':''}>${t.name}</option>`).join('')}</select><span class="rp-d">上映する作品の、劇場向けの1枚だけを見られます。目標・費用・施策ごとの数字は見られません。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" data-vaoff>見え方を戻す</button></div>${rpTheater(T,T.today)}`;
+  document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#vaTitle').onchange=e=>openExView(e.target.value)}
+function setVa(v){S.va=v;closePanel();
+  if(v==='ag'){const a=agT();if(!a.includes(S.title)){S.title=a[0];S.day=TT[a[0]].today;S.openEv=null}document.body.classList.remove('rp-on');render();vaBar()}
+  else if(v==='ex'){vaBar();openExView(S.title)}
+  else{document.body.classList.remove('rp-on');render();vaBar()}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-va],[data-vaoff]');if(!t)return;ev.preventDefault();ev.stopPropagation();setVa(t.dataset.va||null)},true);
 function setTitle(k){S.openEv=null;S.title=k;S.day=TT[k].today;render()}
 
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-page],[data-go],[data-ev],[data-rg],[data-layer],[data-p],[data-ck],[data-sim],[data-jev],[data-jl],[data-jsec],[data-jm],[data-jw],[data-jv],[data-cs],[data-fk],[data-mv],[data-jo]');if(!t)return;
@@ -5682,8 +5707,8 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
   sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-oth"><div class="ms-l">ほかの画面</div>${OTH.map(o=>othA(o,'oth-a')).join('')}</div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
   const close=()=>{document.body.classList.remove('m-more');const b=$('#mMore');if(b)b.setAttribute('aria-expanded',false)};
   dim.onclick=close;sh.querySelector('.ms-x').onclick=close;
-  window.addEventListener('click',ev=>{if(ev.target.closest('#mSheet')&&ev.target.closest('[data-mode],#btnPeers,#btnRpt,#btnSearch,#btnClient'))setTimeout(close,0)},true);
-  const MV=[['btnPeers','.ms-list'],['btnRpt','.ms-list'],['btnSearch','.ms-list'],['swNote','.ms-sw'],['acctChip','.ms-int']],AN=new Map();
+  window.addEventListener('click',ev=>{if(ev.target.closest('#mSheet')&&ev.target.closest('[data-mode],#btnPeers,#btnRpt,#btnSearch,#btnFw,#btnClient'))setTimeout(close,0)},true);
+  const MV=[['btnPeers','.ms-list'],['btnRpt','.ms-list'],['btnSearch','.ms-list'],['btnFw','.ms-list'],['swNote','.ms-sw'],['acctChip','.ms-int']],AN=new Map();
   const nodes=()=>MV.map(([id,slot])=>[$('#'+id),slot]).concat([[document.querySelector('.internal'),'.ms-int']]).filter(x=>x[0]);
   const place=()=>{nodes().forEach(([el,slot])=>{if(!AN.has(el)){const c=document.createComment('m');el.parentNode.insertBefore(c,el);AN.set(el,c)}
       if(mob()){const box=sh.querySelector(slot);if(el.parentNode!==box)box.appendChild(el)}else{const c=AN.get(el);if(el.parentNode!==c.parentNode||el.previousSibling!==c)c.parentNode.insertBefore(el,c.nextSibling)}});
@@ -6949,7 +6974,7 @@ body.pg-open .sx-src{display:none}
       const tg=!q&&more>0?`<button class="ix-m" data-ixm="${g.k}" aria-expanded="${!!ixMore[g.k]}">${ixMore[g.k]?'たたむ':g.chips?`この担当をくわしく見る（${vs.length}件）`:`ほか ${more}件を見る`}</button>`:'';
       return `<section class="ix-g"><div class="ix-gh">${IXI[g.k]||''}<b>${g.n}</b>${q?'':ixStat(g.k,T,d)}</div>${chips}${vs.slice(0,lim).map(([v,h])=>row(v,h.h)).join('')}${tg}</section>`}).join('');
     const oth=OTH.filter(o=>!q||nz(o[0]+o[1]).includes(q));
-    ixL.innerHTML=(q&&n?`<div class="ix-cnt">「${esc(ixQ)}」に当たる分析　${n}件</div>`:'')+(html||`<div class="ix-empty">「${esc(ixQ)}」に当たる分析はありません。短い言葉や、別の言い方で探してください。</div>`)+(oth.length?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>')}<b>ほかの画面で見る</b></div>${oth.map(o=>othA(o,'ix-r')).join('')}</section>`:'')}
+    ixL.innerHTML=(q&&n?`<div class="ix-cnt">「${esc(ixQ)}」に当たる分析　${n}件</div>`:'')+(html||`<div class="ix-empty">「${esc(ixQ)}」に当たる分析はありません。短い言葉や、別の言い方で探してください。</div>`)+(oth.length?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>')}<b>ほかの画面で見る</b></div>${oth.map(o=>othA(o,'ix-r')).join('')}</section>`:'')+(!q||nz('見える範囲データの決まり誰が見られるか').includes(q)?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')}<b>データの決まり</b></div><button class="ix-r" data-fw><span><b>見える範囲</b><small>誰が、どの作品のどのデータを見られるか</small></span><i aria-hidden="true">›</i></button></section>`:'')}
   function openIx(back){closePop();if(PMp(S.page))setPage('home');
     if(!back){if(pgOpen&&!IX&&curV){vStack.push(curV.k);if(vStack.length>12)vStack.shift()}ixQ='';ixIn.value=''}
     openPg();IX=true;curV=null;showAll=false;document.body.classList.add('ix-open');main.classList.remove('zf','zf-all');ixList();draw();sizeChk();pnl.scrollTop=back?ixY:0}
