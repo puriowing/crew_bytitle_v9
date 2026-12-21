@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="CREW作品v9">
-<title>CREW 作品ダッシュボード（詳細）</title>
+<title>CREW 作品宣伝ダッシュボード</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1822,7 +1822,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand">CREW<span>作品ダッシュボード（詳細）</span></div>
+    <div class="brand">CREW<span>作品宣伝ダッシュボード</span></div>
     <span id="selPo" class="sel-po"></span><select id="selTitle" class="sel" aria-label="作品"></select>
     <button id="acctChip" class="chip acct-chip" data-fw hidden title="見える範囲（配給会社ごとの仕切り）"></button>
     <div class="datebox">
@@ -4171,7 +4171,7 @@ function reportHTML(T,d){const a=d-6,b=d,pv=d-7,sc=scoreOf(T,d),[tc,tl]=toneOf(s
     <div class="rp-foot">データ：${[...new Set(ITEMS.flatMap(x=>SRC_USE[x.id]||x.need))].filter(k=>srcPhase(k)<=S.phase&&(typeof k!=='number'||has(k))).map(k=>provName(k)).join('／')}｜${md(dateOf(T,d))} 6:00 時点｜類似作 ${PEERS.length}本${refTx()}（作品名・個別の数字は出していません）</div></div>`}
 /* 報告書：相手（社内／委員会／劇場）を選んで1枚にする。CSVで日ごとの数字も出せる */
 const OTH=[['劇場ごとに見る','劇場ダッシュボード：劇場・地域・上映回ごとの動き','crew_bytheater','crew_bytheater_v1.html'],
-  ['全作品を並べる','作品ダッシュボード（サマリー）：上映中・公開予定の作品を週ごとに並べて見る','crew_alltitles','crew_alltitles_v4.html'],
+  ['全作品を並べる','作品サマリーダッシュボード：上映中・公開予定の作品を週ごとに並べて見る','crew_alltitles','crew_alltitles_v4.html'],
   ['市場全体を見る','市場ダッシュボード：映画市場全体の動き','crew_summary','crew_dashboard_v5.html']];
 const othHref=o=>/github\.io$/.test(location.hostname)?`../${o[2]}/`:o[3];
 const othA=(o,c)=>`<a class="${c}" href="${othHref(o)}" target="_blank" rel="noopener"><span><b>${o[0]}</b><small>${o[1]}</small></span><i aria-hidden="true">↗</i></a>`;
