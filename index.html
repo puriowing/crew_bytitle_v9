@@ -1811,6 +1811,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 .ms-oth .oth-a{color:#2b2f33;padding:8px 4px}.ms-oth .oth-a small,.ms-oth .oth-a i{color:#8a929a}.ms-oth .oth-a:hover{background:#f1f0eb}
 @media(max-width:900px){.oth-l{display:none!important}}
 .rp-bar .rp-aud{flex:none;min-width:0}.rp-bar .rp-d{order:9;flex-basis:100%;min-width:0;font-size:11.5px}.rp-bar .rp-sp{flex:1;min-width:0}.rp-n{font-size:11px;color:#8a929a;margin:4px 0 0}
+.art-seg{flex-wrap:wrap!important;row-gap:2px;border-radius:14px!important}
 </style>
 <style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
@@ -4686,7 +4687,7 @@ const LEDGER={
   cinema:[['予告を流した作品・館数・期間','n','劇場営業の管理表','どの作品の前で、どれだけ流れたか'],['その作品の動員','o','興収の実績（既存）','推定の接触者数'],['ポスター・チラシ・サイネージの掲出','n','劇場営業の管理表','劇場での露出の量'],['予告を観た人のエンゲージメント','q','鑑賞後アンケート（CAST）で「予告を観たか」を聞く','予告の効き方（観たい率の差）']],
   digital:[['媒体・メニュー・キャンペーン別の実績','o','データポータル（広告）','媒体ごとの効率（表示・再生・完全再生・クリック）'],['クリエイティブ別の実績','o','データポータル（広告）','どの素材が効いたか'],['性別・年代別','o','データポータル（広告）','狙いの層に届いているか'],['目標の単価（CPM・CPV・CPC）','n','出稿計画から','目標とのずれ'],['ブランドリフト（認知・観たい率の上昇）','n','媒体のリフト調査','広告が気持ちを動かしたか']],
   sns:[['X・Instagram・TikTok・YouTubeの公式','o','データポータル（SNS公式）','媒体ごとのフォロワー・表示・エンゲージメント'],['投稿の種類（予告・キャスト・場面写真など）','n','投稿にタグを付ける','どの種類の投稿が効くか'],['投稿の時間帯','o','各媒体の投稿日時','効く時間帯'],['インフルエンサー・タイアップの投稿','n','依頼先の一覧と投稿URL','外部の投稿の効き方']],
-  pub:[['記事の自動取得（媒体・日付・見出し）','q','公開記事の自動取得（サンプルの前提）','解禁ごとの記事の量'],['媒体ごとの推定PV','n','媒体の公表値・推定ツール','記事の届いた量'],['リリースの配信一覧','n','パブ担当の配信記録','配信から記事化までの割合'],['Yahoo!ニュースへの転載','q','記事の自動取得で判定','大きく広がった記事']],
+  pub:[['記事の自動取得（媒体・日付・見出し・リンク）','q','公開記事の自動取得（サンプルの前提）','記事の一覧と、解禁ごとの記事の量'],['媒体ごとの推定PV','n','媒体の公表値・推定ツール','記事の届いた量'],['リリースの配信一覧','n','パブ担当の配信記録','配信から記事化までの割合'],['Yahoo!ニュースへの転載','q','記事の自動取得で判定','大きく広がった記事']],
   site:[['セッション・流入元・閲覧ページ','o','データポータル（公式サイト／GA4）','どこから来て、どこを見たか'],['チケットページ・劇場予約サイトへの遷移','n','GA4でクリックを計測','チケットに近い行動（前売りの手前）'],['前売り券（ムビチケ）・座席予約','n','販売・予約のデータ','公開前に興収を読む、いちばん強い数字'],['ユーザー属性','o','データポータル（GA4）','サイトに来ている層']]};
 function roleBreak(T,d,rk){const o=xd(T);
   if(rk==='budget'){const rows=Object.keys(o.spR).map(k=>{const v=o.spR[k].slice(0,d-D0+1).reduce((a,b)=>a+b,0),pl=o.plan[k],r=roleOf(k);return {k,n:k==='ev'?'イベント・その他':r.n,c:k==='ev'?'#1f7a4d':r.c,v,pl}}),tv=sumA(rows.map(x=>x.v)),tp=sumA(rows.map(x=>x.pl));
@@ -4707,7 +4708,7 @@ function roleBreak(T,d,rk){const o=xd(T);
   if(rk==='pub'){const A=o.arts.filter(a=>a.d<=d),by={};A.forEach(a=>{const x=by[a.m]=by[a.m]||{n:0,pv:0,yh:0};x.n++;x.pv+=a.pv;if(a.yh)x.yh++});
     const evA=T.ev.filter(e=>e.d<=d).map(e=>({e,n:A.filter(a=>a.ev===e.id).length,pv:sumA(A.filter(a=>a.ev===e.id).map(a=>a.pv))})).filter(x=>x.n).sort((a,b)=>b.pv-a.pv).slice(0,6);
     return {d:`${relLbl(d)}までに出た記事`,h:`<div class="two"><div><div class="sub-h">媒体ごと</div>${xtw(`<tr><th>媒体</th><th class="r">記事</th><th class="r">推定PV</th><th class="r">Yahoo!転載</th></tr>${Object.entries(by).sort((a,b)=>b[1].pv-a[1].pv).map(([m,x])=>`<tr><td>${m}</td><td class="r num">${x.n}</td><td class="r num">${fN(x.pv)}</td><td class="r num">${x.yh}</td></tr>`).join('')}`)}</div>
-      <div><div class="sub-h">記事を多く生んだ情報（推定PVの順）</div>${xtw(`<tr><th>日</th><th>情報</th><th class="r">記事</th><th class="r">推定PV</th></tr>${evA.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${x.e.label}</td><td class="r num">${x.n}</td><td class="r num">${fN(x.pv)}</td></tr>`).join('')}`)}<div class="sub-h">記事数（週ごと）</div>${wkBars(T,'art',d,'#0e7490','本')}</div></div>`}}
+      <div><div class="sub-h">記事を多く生んだ情報（推定PVの順）</div>${xtw(`<tr><th>日</th><th>情報</th><th class="r">記事</th><th class="r">推定PV</th></tr>${evA.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${x.e.label}</td><td class="r num">${x.n}</td><td class="r num">${fN(x.pv)}</td></tr>`).join('')}`)}<div class="sub-h">記事数（週ごと）</div>${wkBars(T,'art',d,'#0e7490','本')}</div></div><div class="note">1本ずつの記事は、下の「記事の一覧」にあります。</div>`}}
   if(rk==='site'){const i=d-D0,sum=k=>sumA(o.src[k].slice(Math.max(0,i-6),i+1)),tot=sumA(o.SRC.map(sum));
     return {d:'どこから来て、チケットまで進んだか（直近7日）',h:`<div class="two"><div><div class="sub-h">流入元</div>${stack(o.SRC.map((k,j)=>({l:k,v:sum(k),c:['#45aec5','#1b3a5b','#b06a12','#0e7490','#8a929a'][j]})))}${xtw(`<tr><th>流入元</th><th class="r">セッション</th><th class="r">割合</th><th class="r">前週比</th></tr>${o.SRC.map(k=>{const v=sum(k),p=sumA(o.src[k].slice(Math.max(0,i-13),Math.max(0,i-6)));return `<tr><td>${k}</td><td class="r num">${fN(v)}</td><td class="r num">${Math.round(v/tot*100)}%</td><td class="r num">${p?pctTx(v/p-1):'—'}</td></tr>`}).join('')}`)}</div>
       <div><div class="sub-h">チケットに近づく流れ</div>${bars([{l:'セッション',v:tot,c:COL.self},{l:'作品ページを2ページ以上',v:tot*.46,c:COL.self},{l:'チケットページ',v:xsum(T,'tk',d-6,d),c:COL.self},{l:'劇場予約サイトへ（要計測）',v:xsum(T,'tk',d-6,d)*.38,c:'#c9c3b6'}])}<div class="note">チケットページへの遷移率 ${f1(xsum(T,'tk',d-6,d)/tot*100)}%（類似作の中央値 ${f1(med(PEERS.map(p=>xsum(p,'tk',d-6,d)/(xsum(p,'ses',d-6,d)||1)))*100)}%）。劇場予約サイトへのクリックは、GA4での計測を足すと実数になります。</div></div></div>`}}
@@ -5810,6 +5811,21 @@ function mdList(T,d){const m=mdOf(T),u=S.mdU==='s'?'S':'N',ft=S.mdT;
 I('team','t_tvm','放送の一覧（CM・パブ）',12,[],(T,d)=>mdList(T,d),{hide:()=>S.rv!=='tv'});
 {const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='t_tvm'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.id==='t_break')+1,0,it)}
 
+/* 記事の一覧（パブ・WEB）：1本ずつ。本番は記事の自動取得で見出しとリンクが入る */
+Object.assign(S,{artAll:false,artM:'all'});
+function artList(T,d){const o=xd(T),wd='日月火水木金土',A=o.arts.filter(a=>a.d<=d).map((a,i)=>({...a,i,sh:Math.round(a.pv*(.002+((a.pv*7+i*13)%97)/97*.006))})),ms=[...new Set(A.map(a=>a.m))].map(m=>[m,A.filter(a=>a.m===m).length]).sort((x,y)=>(x[0]==='その他')-(y[0]==='その他')||y[1]-x[1]).map(x=>x[0]),fm=S.artM!=='all'&&ms.includes(S.artM)?S.artM:'all';
+  const L=A.filter(a=>fm==='all'||a.m===fm).sort((a,b)=>b.d-a.d||b.pv-a.pv),show=S.artAll?L:L.slice(0,15);
+  if(!A.length)return {d:'1本ずつの記事',h:`<div class="empty">${relLbl(d)}までに出た記事はありません。</div>`};
+  const ev=id=>T.ev.find(e=>e.id===id),yh=L.filter(a=>a.yh).length;
+  return {d:`${relLbl(d)}までに出た記事 ${nC(A.length)}本（新しい順）`,h:`<div class="kpis" style="margin-bottom:10px">${kpi('記事',nC(L.length),'本',fm==='all'?'すべての媒体':fm)}${kpi('推定PV',fN(sumA(L.map(a=>a.pv))),'回','記事が読まれた回数の推定')}${kpi('Yahoo!転載',yh,'本','大きく広がった記事')}</div>
+    <div class="md-bar"><span class="seg art-seg">${[['all','すべて']].concat(ms.map(m=>[m,m])).map(([k,l])=>`<button class="${k===fm?'on':''}" data-artm="${esc(k)}">${esc(l)}</button>`).join('')}</span></div>
+    ${xtw(`<tr><th>掲載日</th><th>媒体</th><th>記事のもとになった情報</th><th class="r">推定PV</th><th class="r">SNSでの共有（推定）</th><th>Yahoo!転載</th></tr>${show.map(a=>{const dt=dateOf(T,a.d),e=ev(a.ev);return `<tr><td class="nw">${md(dt)}（${wd[dt.getDay()]}）</td><td class="nw">${esc(a.m)}</td><td>${e?esc(e.label):'—'}${e&&e.d!==a.d?`<small>${md(dateOf(T,e.d))}の情報</small>`:''}</td><td class="r num">${fN(a.pv)}</td><td class="r num">${fN(a.sh)}</td><td>${a.yh?'あり':''}</td></tr>`}).join('')}`)}
+    ${L.length>15?`<div class="fm-b"><button class="btn" data-artall>${S.artAll?'新しい15本だけにする':`すべて見る（${nC(L.length)}本）`}</button></div>`:''}
+    <div class="note">見本のデータです。本番では、公開された記事を自動で集め、見出しと記事へのリンクが入ります。推定PVは媒体の公表値と推定ツールから、SNSでの共有は記事のURLが投稿された数から出します。</div>`}}
+I('team','t_arts','記事の一覧（パブ・WEB）',12,[6],(T,d)=>artList(T,d),{hide:()=>S.rv!=='pub'});
+{const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='t_arts'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.id==='t_break')+1,0,it)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-artm],[data-artall]');if(!t)return;if(t.dataset.artall!=null)S.artAll=!S.artAll;else{S.artM=t.dataset.artm;S.artAll=false}render()});
+
 /* ---------- 取り込み：読み方 ---------- */
 const mdNorm=s=>String(s??'').normalize('NFKC').replace(/[−‐-―－]/g,'-').replace(/\s+/g,' ').trim();
 const mdNum=s=>{const t=mdNorm(s).replace(/[,\s]/g,'');if(t===''||t==='-')return 0;const n=Number(t);return isFinite(n)?n:null};
@@ -6485,8 +6501,10 @@ body.pg-open .tlb-rl small.tlb-cv em{font-size:11px}
 @media(min-width:901px) and (max-width:1180px){body.lyA:not(.pg-open) .tlb-rl .ic{display:none}}
 @media(max-width:900px){
   .tlb-rl small.tlb-cv,.tlb-rl.sm small.tlb-cv,body.pg-open .tlb-rl small.tlb-cv{display:none}
-  .tlb-rl small.tlb-mv,body.pg-open .tlb-rl small.tlb-mv{display:block;font:800 9.5px/1.2 Nunito,'Noto Sans JP',sans-serif;color:#646d76;white-space:normal;margin-top:1px;word-break:keep-all}
+  .tlb-rl small.tlb-mv,.tlb-rl.sm small.tlb-mv,body.pg-open .tlb-rl small.tlb-mv,body.pg-open .tlb-rl.sm small.tlb-mv{display:block;font:800 9.5px/1.2 Nunito,'Noto Sans JP',sans-serif;color:#646d76;white-space:normal;margin-top:1px;word-break:keep-all}
   .tlb-rl.on small.tlb-mv{color:#2f5a55}
+  .mn-lg .tlb-lg{flex-wrap:wrap;justify-content:center;min-width:0;max-width:100%;row-gap:5px}
+  .mn-lg .tlb-lg .tlb-lgp{font-size:10.5px;padding:2px 9px}
 }
 .tlb-lg .tlb-lgp{all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--accent2);background:#f1f7f5;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .tlb-lg .tlb-lgp:hover{background:#e4f0ec}
@@ -6543,6 +6561,7 @@ body.pg-open .sx-src{display:none}
 #pgBar .pgb-fav{all:unset;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 13px 6px 11px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--rule2);font-size:12.5px;font-weight:700;color:#646d76;white-space:nowrap}
 #pgBar .pgb-fav.on{color:#9a6a12;background:#fbf3df;box-shadow:none}
 #pgBar .pgb-fav b{font-size:14px;line-height:1}
+@media(max-width:900px){.ly-at th:nth-child(2),.ly-at td:nth-child(2){display:none}.ly-at{font-size:12px}.ly-at th{white-space:normal}.ly-at th button,.ly-at th span,.ly-at td{padding:6px 5px}}
 @media(max-width:900px){#pgBar .pgb-fav span{display:none}#pgBar .pgb-fav{padding:7px 9px}}
 </style>
 <script id="lyA-js">
@@ -6583,7 +6602,7 @@ body.pg-open .sx-src{display:none}
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
-  ROLES.forEach(r=>vd('ch_'+r.k,'ch','team',r.n,r.n+'の動き',['t_trend','t_break','t_tvm','t_posts'],{rv:r.k,c0:r.c}));
+  ROLES.forEach(r=>vd('ch_'+r.k,'ch','team',r.n,r.n+'の動き',['t_trend','t_break','t_tvm','t_arts','t_posts'],{rv:r.k,c0:r.c}));
   vd('ch_link','chx','team','ほかの担当とのつながり','この担当の動きは、どの担当の施策から来たか',['t_link']);
   vd('ch_attr','chx','team','届いた人の属性','この担当で届いた人・反応した人は誰か',['t_attr']);
   vd('ch_acct','chx','team','公式SNSアカウント','公式SNSアカウントとフォロワー',['m_list','m_add','m_side'],{rvOnly:'sns'});
