@@ -1801,6 +1801,16 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 #dlNote button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer;padding:2px 6px}
 .card.dl-hit{outline:3px solid #2d5f96;outline-offset:3px;transition:outline-color .4s}
 @media(min-width:1181px){.top .brand{display:flex;flex-direction:column;line-height:1.15}.top .brand span{margin-left:0;margin-top:2px;font-size:10px;letter-spacing:0}}
+.fc-two{display:block;margin-top:3px;color:#4a5057}.fc-two b{font-weight:800;color:var(--ink)}
+.pcond{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#f7f6f2;border:1px solid #ece9e2;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:#4a5057}
+.pcond span{flex:1;min-width:200px}.pcond .btn{padding:4px 12px;font-size:12px}
+.oth-l{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.oth-l>small{font-size:11px;color:rgba(255,255,255,.62);font-weight:700}
+.oth-a{display:flex;align-items:center;gap:8px;text-decoration:none;color:#f3f6f5;padding:6px 8px;border-radius:10px}
+.oth-a:hover{background:rgba(255,255,255,.08)}.oth-a span{flex:1}.oth-a b{display:block;font-size:13px}.oth-a small{display:block;font-size:11px;color:rgba(255,255,255,.62)}.oth-a i{font-style:normal;color:rgba(255,255,255,.62)}
+.ms-oth .oth-a{color:#2b2f33;padding:8px 4px}.ms-oth .oth-a small,.ms-oth .oth-a i{color:#8a929a}.ms-oth .oth-a:hover{background:#f1f0eb}
+@media(max-width:900px){.oth-l{display:none!important}}
+.rp-bar .rp-aud{flex:none;min-width:0}.rp-bar .rp-d{order:9;flex-basis:100%;min-width:0;font-size:11.5px}.rp-bar .rp-sp{flex:1;min-width:0}.rp-n{font-size:11px;color:#8a929a;margin:4px 0 0}
 </style>
 <style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
@@ -1824,7 +1834,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
     <div class="more-box" id="moreBox">
       <div class="more-btns">
       <button id="btnPeers" class="btn" data-peers title="比べている類似作の説明と、選び直し"></button>
-      <button id="btnRpt" class="btn">週の報告書</button>
+      <button id="btnRpt" class="btn">報告書・CSV</button>
       <button id="btnSearch" class="btn">指標を検索<kbd>⌘K</kbd></button>
       </div>
     <div class="internal">
@@ -2753,7 +2763,7 @@ I('outlook','o_type','ヒットの型',6,[4],(T,d)=>{const w=womOf(T,d),cs=has(2
 const peerSc=p=>p.screens||(p._sc=p._sc||Math.round(clamp(150+sumR(p,'gross',0,2)*1e4/1.6e6,120,420)/5)*5);
 /* スクリーン数・上映回数は、上映スケジュールが出そろう公開3日前ごろに確定する */
 const scFixed=d=>d>=-3,scAbout=T=>Math.round(T.screens/10)*10;
-I('outlook','o_similar','類似作の実績',6,[],(T,d)=>({d:'同じ系統・同じ規模の作品。この作品の予測ではありません',h:`<div class="tw"><table><tr><th>作品</th><th class="r">初週のスクリーン数</th><th class="r">初週末</th><th class="r">最終</th><th class="r">初動比率</th></tr>${PEERS.slice(0,8).map((p,i)=>{const o=sumR(p,'gross',0,2)*1e4;return `<tr><td>${p.ttl}</td><td class="r num">${peerSc(p)}</td><td class="r">${fN(o)}円</td><td class="r">${fN(p.final)}円</td><td class="r">${f1(o/p.final*100)}%</td></tr>`}).join('')}</table></div><div class="note">初動比率＝最終のうち、初週末で稼いだ割合（小さいほど長く伸びた作品）。中央値は 初動比率 ${f1(med(fwrPeers()))}%・初週のスクリーン数 ${Math.round(med(PEERS.map(peerSc)))}（この作品は ${scFixed(d)?T.screens:'約'+scAbout(T)+'・予定'}）・初週末 ${fN(med(PEERS.map(p=>sumR(p,'gross',0,2)*1e4)))}円・最終 ${fN(med(PEERS.map(p=>p.final)))}円。${d>=2||has(1)?`この作品の見通しは、最終の中央値の ${f2((d>=2?finalFc(T,d).mid:preFc(T,d).mid)/med(PEERS.map(p=>p.final)))}倍。`:''}</div>`}),{any:[3,6]});
+I('outlook','o_similar','類似作の実績',6,[],(T,d)=>({d:'同じ系統・同じ規模の作品。この作品の予測ではありません',h:`<div class="pcond"><span>選んだ条件：${esc(T.kind)}・${esc(T.genre)}｜公開規模 ${Math.round(T.screens*0.7/10)*10}〜${Math.round(T.screens*1.3/10)*10}スクリーン｜直近3年｜${PEERS.length}本</span><button class="btn" data-peers>選び直す ›</button></div><div class="tw"><table><tr><th>作品</th><th class="r">初週のスクリーン数</th><th class="r">初週末</th><th class="r">最終</th><th class="r">初動比率</th></tr>${PEERS.slice(0,8).map((p,i)=>{const o=sumR(p,'gross',0,2)*1e4;return `<tr><td>${p.ttl}</td><td class="r num">${peerSc(p)}</td><td class="r">${fN(o)}円</td><td class="r">${fN(p.final)}円</td><td class="r">${f1(o/p.final*100)}%</td></tr>`}).join('')}</table></div><div class="note">初動比率＝最終のうち、初週末で稼いだ割合（小さいほど長く伸びた作品）。中央値は 初動比率 ${f1(med(fwrPeers()))}%・初週のスクリーン数 ${Math.round(med(PEERS.map(peerSc)))}（この作品は ${scFixed(d)?T.screens:'約'+scAbout(T)+'・予定'}）・初週末 ${fN(med(PEERS.map(p=>sumR(p,'gross',0,2)*1e4)))}円・最終 ${fN(med(PEERS.map(p=>p.final)))}円。${d>=2||has(1)?`この作品の見通しは、最終の中央値の ${f2((d>=2?finalFc(T,d).mid:preFc(T,d).mid)/med(PEERS.map(p=>p.final)))}倍。`:''}</div>`}),{any:[3,6]});
 I('outlook','o_supply','公開の規模と席',6,[],(T,d)=>{const up=unitPrice(T,Math.min(d,6)),cap=T.screens*4.2*150*7,adm=d>=6?sumR(T,'gross',0,6)*1e4/up:null,cs=has(2)&&d>=0,o=cs?cq(T,d):null,miss=cs?o.seat[1]+o.seat[2]:0,missM=cs?cqMed(x=>x.seat[1]+x.seat[2],d):0;
   if(!scFixed(d))return {d:'初週7日間',h:`<div class="note boost"><b>まだ確定していません。</b>スクリーン数・上映回数・席の数は、上映スケジュールが出そろう公開3日前ごろに確定します。いまは予定の数字だけを出しています。</div><div class="kpis">${kpi('スクリーン数（予定）','約'+scAbout(T),'','配給の計画から')}${kpi('1日の上映回数','—','','公開3日前ごろに出ます')}${kpi('用意される席','—','','公開3日前ごろに出ます')}</div>`};
   return {d:'初週7日間',h:`<div class="kpis">${kpi('スクリーン数',T.screens,'')}${kpi('1日の上映回数',fN(T.screens*4.2),'回')}${kpi('用意される席',fN(cap),'席')}${kpi('席の埋まり具合',adm?f1(adm/cap*100):'—',adm?'%':'',adm?`平均単価 ${fN(up)}円で人数に換算`:'初週が終わると出ます')}</div>
@@ -4148,10 +4158,58 @@ function reportHTML(T,d){const a=d-6,b=d,pv=d-7,sc=scoreOf(T,d),[tc,tl]=toneOf(s
     <div class="rp-sec"><h2>4　注意点とやること</h2>${rk.length?`<p class="rp-warn">炎上リスク：${rk.map(x=>`「${esc(x.e.label)}」${x.o.risk.lv}（${x.o.risk.score}）${x.o.risk.sc?'　'+x.o.risk.sc.topic:''}`).join('、')}</p>`:''}${tdh}</div>
     <div class="rp-sec"><h2>5　来週の予定</h2>${nx.length?`<ul>${nx.map(e=>`<li>${md(dateOf(T,e.d))}　${esc(e.label)}（${CH[e.ch].n}${e.cost?`・費用 ${fN(e.cost*1e4)}円`:''}）</li>`).join('')}</ul>`:'<p>来週の施策の予定はありません。</p>'}</div>
     <div class="rp-foot">データ：${[...new Set(ITEMS.flatMap(x=>SRC_USE[x.id]||x.need))].filter(k=>srcPhase(k)<=S.phase&&(typeof k!=='number'||has(k))).map(k=>provName(k)).join('／')}｜${md(dateOf(T,d))} 6:00 時点｜類似作 ${PEERS.length}本${refTx()}（作品名・個別の数字は出していません）</div></div>`}
-function openReport(){const T=cur(),d=S.day;let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
-  el.innerHTML=`<div class="rp-bar"><b>週の報告書</b><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、社内の報告にそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpClose">閉じる</button></div>${reportHTML(T,d)}`;
-  document.body.classList.add('rp-on');$('#rpPrint').onclick=()=>window.print();$('#rpClose').onclick=()=>document.body.classList.remove('rp-on')}
-$('#btnRpt').onclick=openReport;
+/* 報告書：相手（社内／委員会／劇場）を選んで1枚にする。CSVで日ごとの数字も出せる */
+const OTH=[['劇場ごとに見る','劇場ダッシュボード：劇場・地域・上映回ごとの動き','crew_bytheater','crew_bytheater_v1.html'],
+  ['全作品を並べる','作品ダッシュボード（サマリー）：上映中・公開予定の作品を週ごとに並べて見る','crew_alltitles','crew_alltitles_v4.html'],
+  ['市場全体を見る','市場ダッシュボード：映画市場全体の動き','crew_summary','crew_dashboard_v5.html']];
+const othHref=o=>/github\.io$/.test(location.hostname)?`../${o[2]}/`:o[3];
+const othA=(o,c)=>`<a class="${c}" href="${othHref(o)}" target="_blank" rel="noopener"><span><b>${o[0]}</b><small>${o[1]}</small></span><i aria-hidden="true">↗</i></a>`;
+/* 初週末の興収 ÷ 初動比率：公開前は類似作の中央値、公開3日目からは実績 */
+function twoNow(T,d){try{const rs=fwrPeers();if(!rs||!rs.length)return null;
+  if(d>=2){const o3=cumGross(T,2),f=fcAt(T,d).gross;return f?{w:o3,r:o3/f*100,act:1}:null}
+  if(!moneyOK(d))return null;const m=qt(rs,.5),f=fcAt(T,d).gross;return isFinite(f)?{w:f*m/100,r:m,act:0}:null}catch(e){return null}}
+const twoTx=tw=>`初週末 <b>${fN(tw.w)}円</b>${tw.act?'（実績）':''} ÷ 初動比率 <b>${f1(tw.r)}%</b>`;
+const wk7=(T,k,x)=>RATE.has(k)?avgR(T,k,x-6,x):sumR(T,k,x-6,x);
+const wkCh=(T,k,d)=>{const v=wk7(T,k,d),w=wk7(T,k,d-7);if(v==null||w==null)return '—';return RATE.has(k)?(v-w>=0?'+':'')+f1(v-w)+'pt':w?((v/w-1)>=0?'+':'')+f1((v/w-1)*100)+'%':'—'};
+const mRows=(T,d,ks)=>`<table class="ex-t"><tr><th>指標</th><th class="r">直近7日</th><th class="r">前週比</th><th class="r">類似作の中で</th></tr>${ks.map(k=>{const v=wk7(T,k,d);return `<tr><td>${M[k].n}</td><td class="r num">${v==null?'—':RATE.has(k)?f1(v):fN(v)}${M[k].u}</td><td class="r num">${wkCh(T,k,d)}</td><td class="r">${TIERS[tierOf(posOf(T,k,d))]}</td></tr>`}).join('')}</table>`;
+const rpHead=(T,lb,sub)=>`<div class="rp-head"><span class="rp-po">${poster(T,{fit:'slice'})}</span><div><small>${lb}</small><h1>${T.name}</h1><p>${sub}</p></div></div>`;
+const evLine=(T,e)=>`${md(dateOf(T,e.d))}（${relLbl(e.d)}）　${esc(e.label)}（${CH[e.ch].n}）`;
+function rpBoard(T,d){const ks=['aware','intent','buzz','search','clip','sat'].filter(k=>mAvail(k,d)).slice(0,5),tw=twoNow(T,d),k1=[];
+  if(moneyOK(d)){const F=fcAt(T,d),Fp=d-7>=D0?fcAt(T,d-7):null;k1.push(kpi('最終興収の見込み',fN(F.gross),'円','幅 '+fN(F.lo)+'円〜'+fN(F.hi)+'円'));
+    if(T.goal)k1.push(kpi('目標に対して',Math.round(F.gross/T.goal*100),'%','目標 '+fN(T.goal)+'円'));if(Fp&&Fp.gross)k1.push(kpi('前週の時点から',((F.gross/Fp.gross-1)>=0?'+':'')+f1((F.gross/Fp.gross-1)*100),'%','見込みの変化'))}
+  if(d>=0)k1.push(kpi('累計興収',fN(cumGross(T,d)),'円',relLbl(d)+'まで'));
+  const top=T.ev.filter(e=>e.d<=d-2&&e.d>=d-27).map(e=>({e,f:liftOf(T,e,'buzz')})).filter(x=>x.f!=null&&isFinite(x.f)).sort((a,b)=>b.f-a.f).slice(0,3),nx=T.ev.filter(e=>e.d>d&&e.d<=d+7).sort((a,b)=>a.d-b.d);
+  return `<div class="rp-page">${rpHead(T,'製作委員会への報告',`${md(dateOf(T,d-6))}〜${md(dateOf(T,d))}（${relLbl(d)}）｜公開 ${md(dateOf(T,0))}｜${T.kind}・${T.genre}`)}
+    <div class="rp-sec"><h2>1　興収の見込み</h2>${k1.length?`<div class="kpis">${k1.join('')}</div>`:''}${tw?`<p>${twoTx(tw)}${tw.act?'':'（初動比率は類似作の中央値）'}</p>`:moneyOK(d)?'':'<p>金額の見込みは、初週末（公開3日目）の後から出します。</p>'}</div>
+    <div class="rp-sec"><h2>2　関心の動き（直近7日）</h2>${ks.length?mRows(T,d,ks):'<p>この時点で出せる数字はありません。</p>'}</div>
+    <div class="rp-sec"><h2>3　効いた施策（直近4週）</h2>${top.length?`<table class="ex-t"><tr><th>日付</th><th>施策</th><th class="r">話題の伸び</th></tr>${top.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${esc(x.e.label)}<small>${CH[x.e.ch].n}</small></td><td class="r num">×${x.f.toFixed(1)}</td></tr>`).join('')}</table><p class="rp-n">話題の伸び＝実施後3日と直前5日の話題の量の比</p>`:'<p>比べられる施策はまだありません。</p>'}</div>
+    <div class="rp-sec"><h2>4　来週の予定</h2>${nx.length?`<ul>${nx.map(e=>`<li>${evLine(T,e)}</li>`).join('')}</ul>`:'<p>来週の施策の予定はありません。</p>'}</div>
+    <div class="rp-foot">${md(dateOf(T,d))} 6:00 時点の数字｜類似作 ${PEERS.length}本との比較（類似作の作品名・個別の数字は出していません）</div></div>`}
+function rpTheater(T,d){const ks=['aware','intent','buzz','search','clip'].filter(k=>mAvail(k,d)),scx=scFixed(d)?T.screens+'スクリーン':'約'+scAbout(T)+'スクリーン（予定）',o3=p=>sumR(p,'gross',0,2)*1e4;
+  const tp=mAvail('buzz',d)?tpData(T,d).slice(0,5):[],nx=T.ev.filter(e=>e.d>d&&e.d<=Math.max(d+21,7)).sort((a,b)=>a.d-b.d);
+  const post=d>=0?`<div class="rp-sec"><h2>公開後の動き</h2><div class="kpis">${kpi('累計興収',fN(cumGross(T,d)),'円',relLbl(d)+'まで')}${d>=7?kpi('直近7日の興収',fN(sumR(T,'gross',d-6,d)*1e4),'円','前週比 '+wkCh(T,'gross',d)):''}${has(2)&&at(T,'sat',d)!=null?kpi('満足度',f1(at(T,'sat',d)),'%','観た人の回答'):''}</div></div>`:'';
+  const qa=f=>{const v=PEERS.map(f);return [qt(v,.5),qt(v,.25),qt(v,.75)]},sc=qa(peerSc),w=qa(o3),fl=qa(p=>p.final),r=qa(p=>o3(p)/p.final*100),rg=(x,g)=>`真ん中の半分は ${g(x[1])}〜${g(x[2])}`;
+  return `<div class="rp-page">${rpHead(T,'作品のご案内（劇場向け）',`公開 ${md(dateOf(T,0))}｜${T.kind}・${T.genre}｜${scx}｜配給 ${esc(distN(T.dist))}`)}${post}
+    <div class="rp-sec"><h2>期待の大きさ（直近7日）</h2>${ks.length?mRows(T,d,ks):'<p>この時点で出せる数字はありません。</p>'}</div>
+    <div class="rp-sec"><h2>類似作 ${PEERS.length}本の実績</h2><div class="kpis">${kpi('初週のスクリーン数',Math.round(sc[0]),'',rg(sc,v=>Math.round(v)))}${kpi('初週末の興収',fN(w[0]),'円',rg(w,v=>fN(v)+'円'))}${kpi('最終興収',fN(fl[0]),'円',rg(fl,v=>fN(v)+'円'))}${kpi('初動比率',f1(r[0]),'%',rg(r,v=>f1(v)+'%'))}</div><p class="rp-n">いずれも中央値。類似作は、種類・ジャンル・公開規模（±30%）・直近3年で選んだ作品です（作品名・個別の数字は出していません）。</p></div>
+    ${tp.length?`<div class="rp-sec"><h2>話題になっていること（直近7日）</h2><table class="ex-t"><tr><th>話題</th><th class="r">割合</th><th class="r">好意的な声</th></tr>${tp.map(t=>`<tr><td>${esc(t.n)}</td><td class="r num">${f1(t.sh)}%</td><td class="r num">${Math.round(t.pos)}%</td></tr>`).join('')}</table></div>`:''}
+    <div class="rp-sec"><h2>これからの宣伝</h2>${nx.length?`<ul>${nx.map(e=>`<li>${evLine(T,e)}</li>`).join('')}</ul>`:'<p>予定はありません。</p>'}</div>
+    <div class="rp-foot">${md(dateOf(T,d))} 6:00 時点の数字</div></div>`}
+function dailyCSV(){const T=cur(),d=S.day,ks=['buzz','search','oeng','clip','aware','intent','sent','sat'].filter(k=>M[k]&&mAvail(k,d)),dz=x=>{const t=dateOf(T,x),z=t instanceof Date?t:new Date(t);return z.getFullYear()+'/'+(z.getMonth()+1)+'/'+z.getDate()};
+  const rows=[['日付','公開からの日数','施策',...ks.map(k=>M[k].n+(M[k].u?`（${M[k].u}）`:'')),'興収（円）','累計興収（円）','最終興収の見込み（円）']];
+  for(let x=D0;x<=Math.min(d,D1);x++){const g=at(T,'gross',x);rows.push([dz(x),x,T.ev.filter(e=>e.d===x).map(e=>e.label).join(' / '),...ks.map(k=>{const v=at(T,k,x);return v==null||!isFinite(v)?'':RATE.has(k)?Math.round(v*10)/10:Math.round(v)}),x>=0&&g!=null?Math.round(g*1e4):'',x>=0?Math.round(cumGross(T,x)):'',moneyOK(x)?Math.round(fcAt(T,x).gross):''])}
+  const q=c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`${T.name}_日ごとの数字_${md(dateOf(T,d)).replace('/','月')}日時点.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+let rptAud='in';
+const RPA=[['in','社内向け','社内の報告用。目標・費用を含みます。'],['board','委員会向け','製作委員会用。費用は載せません。'],['th','劇場向け','興行会社に渡す用。目標・費用は載せません。']];
+function openReport(a){if(typeof a==='string')rptAud=a;const T=cur(),d=S.day,A=RPA.find(x=>x[0]===rptAud);let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
+  document.body.classList.remove('m-more');
+  el.innerHTML=`<div class="rp-bar"><b>報告書</b><span class="seg rp-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-rpaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpCsv">日ごとの数字（CSV）</button><button class="btn" id="rpClose">閉じる</button></div>${rptAud==='in'?reportHTML(T,d):rptAud==='board'?rpBoard(T,d):rpTheater(T,d)}`;
+  document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpCsv').onclick=dailyCSV;$('#rpClose').onclick=()=>document.body.classList.remove('rp-on');
+  el.querySelectorAll('[data-rpaud]').forEach(b=>b.onclick=()=>openReport(b.dataset.rpaud));
+  document.dispatchEvent(new CustomEvent('crew:report',{detail:{el,aud:rptAud}}))}
+$('#btnRpt').onclick=()=>openReport();
+$('#moreBox .more-btns').insertAdjacentHTML('afterend',`<div class="oth-l"><small>ほかの画面</small>${OTH.map(o=>othA(o,'oth-a')).join('')}</div>`);
 /* 施策ごとの報告書：サイドのパネルと同じ中身を、1枚の資料にする */
 function openEvReport(id){const T=cur(),d=S.day,e=T.ev.find(x=>x.id===id);if(!e)return;const c=CH[e.ch],done=e.d<=d,k=magKeys()[0],o=done&&!isAd(e)&&k?absUp(T,e,k,d):null,j=o?fxJudge(o,peerFx(e.ty,k)):null,ef=!isAd(e)&&e.d+2<=d?evEff(T,e,d):null;
   let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
@@ -5190,7 +5248,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-crx],[da
   <div class="fc-top"><div class="fc-main"><span class="fc-k">興収の見込み<small>${f.pre?'最終':'最終（累計＋この先）'}</small></span><span class="fc-v num">${fN(f.gross)}<small>円</small></span>
     <span class="fc-g"><b class="num">${Math.round(p*100)}</b><small>%</small><span>目標 ${fN(T.goal)}円 に対して</span>${pill(c,t)}</span>${pctB(p,'100%')}${wow('gross')}
     <div class="fc-mini">${mini('gross',T.goal,'#c2603f','円',[wk('lo'),wk('hi')])}</div>
-    <span class="fc-s">幅 ${fN(f.lo)}〜${fN(f.hi)}円${f.pre?'':`｜いまの累計 ${fN(cumGross(T,d))}円`}</span></div>
+    <span class="fc-s">幅 ${fN(f.lo)}〜${fN(f.hi)}円${f.pre?'':`｜いまの累計 ${fN(cumGross(T,d))}円`}</span>${(tw=>tw?`<span class="fc-s fc-two">${twoTx(tw)}${tw.act?'':'（初動比率は類似作の中央値）'}</span>`:'')(twoNow(T,d))}</div>
   <div class="fc-chain">${stage.map(card).join('')}</div></div>
   <details class="fc-how"><summary>毎週の数字を表で見る</summary>${xtw(`<tr><th>時点</th>${['推定宣伝リーチ','推定意欲人数','推定動員数','推定単価','興収の見込み'].map((n,i)=>`<th class="r">${n}<small style="display:block;font-weight:400">目標 ${fN([nd.reach,nd.intent,nd.adm,nd.price,T.goal][i])}${['人','人','人','円','円'][i]}</small></th>`).join('')}</tr>${rows}`,'x-nw')}</details>
   <details class="fc-how"><summary>単価と見込みの作り方</summary><div class="two" style="margin-top:10px"><div>${xtw(`<tr><th>券種・年齢層</th><th class="r">料金</th><th class="r">割合</th></tr>${PRICE_SEG.map((s,i)=>`<tr><td>${s[0]}</td><td class="r num">${fN(s[1])}円</td><td class="r num">${Math.round(pr.mix[i]*100)}%</td></tr>`).join('')}<tr><td>割引（サービスデー・会員・ムビチケ）</td><td></td><td class="r num">−${Math.round(pr.disc*100)}%</td></tr><tr><td>ラージフォーマット（IMAX・Dolby・4DXなど）</td><td class="r num">+${pr.lfAdd}円</td><td class="r num">${Math.round(pr.lf*100)}%</td></tr><tr><td><b>推定単価</b></td><td class="r num"><b>${fN(pr.v)}円</b></td><td class="r">計画 ${fN(pr.plan)}円</td></tr>`)}</div>
@@ -5618,7 +5676,7 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
 /* v8.26 スマホ：「…」は縦のメニュー（画面の切り替えもここ）／評判ページの表と帯をスマホ向けに */
 {const mob=()=>matchMedia('(max-width:900px)').matches;
   const dim=document.createElement('div');dim.id='mDim';const sh=document.createElement('div');sh.id='mSheet';document.body.append(dim,sh);
-  sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
+  sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-oth"><div class="ms-l">ほかの画面</div>${OTH.map(o=>othA(o,'oth-a')).join('')}</div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
   const close=()=>{document.body.classList.remove('m-more');const b=$('#mMore');if(b)b.setAttribute('aria-expanded',false)};
   dim.onclick=close;sh.querySelector('.ms-x').onclick=close;
   window.addEventListener('click',ev=>{if(ev.target.closest('#mSheet')&&ev.target.closest('[data-mode],#btnPeers,#btnRpt,#btnSearch,#btnClient'))setTimeout(close,0)},true);
@@ -6147,15 +6205,7 @@ body.lyA #tlSum{display:block;padding:0 22px 28px}
 .sx-back:hover{background:#e2eeeb}
 .sx-two{display:block;font-size:12px;color:#4a5057;margin-top:2px}.sx-two b{font-weight:800;color:#2b2f33}
 body.pg-open .sx-two{font-size:11.5px}
-.ly-pcond{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#f7f6f2;border:1px solid #ece9e2;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:#4a5057}
-.ly-pcond span{flex:1;min-width:200px}.ly-pcond .btn{padding:4px 12px;font-size:12px}
 .ix-oth a.ix-r{text-decoration:none;color:inherit}.ix-oth a.ix-r i{font-style:normal}
-.ly-oth{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #ece9e2}
-.ms-oth .ly-oa{padding:8px 4px}#moreBox .ly-oth{border-top-color:rgba(255,255,255,.14)}#moreBox .ly-oth>small,#moreBox .ly-oa small,#moreBox .ly-oa i{color:rgba(255,255,255,.62)}#moreBox .ly-oa{color:#f3f6f5}#moreBox .ly-oa:hover{background:rgba(255,255,255,.08)}@media(max-width:900px){.ly-oth{display:none!important}}
-.ly-oth>small{font-size:11px;color:#8a929a;font-weight:700}
-.ly-oa{display:flex;align-items:center;gap:8px;text-decoration:none;color:#2b2f33;padding:6px 8px;border-radius:10px}
-.ly-oa:hover{background:#f1f0eb}.ly-oa span{flex:1}.ly-oa b{display:block;font-size:13px}.ly-oa small{display:block;font-size:11px;color:#8a929a}.ly-oa i{font-style:normal;color:#8a929a}
-.rp-bar .ly-aud{flex:none;min-width:0}.rp-bar .rp-d{order:9;flex-basis:100%;min-width:0;font-size:11.5px}.rp-bar .rp-sp{flex:1}.rp-n{font-size:11px;color:#8a929a;margin:4px 0 0}
 
 .sx-h>b,.sx-d{white-space:nowrap}
 .sx-all{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--accent2);padding:5px 13px;border-radius:999px;background:#f1f7f5;white-space:nowrap}
@@ -6606,7 +6656,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     /* 見出しの行：宣伝設計／効果測定、今日のまとめ、作品比較 */
     if(md0.parentNode&&md0.parentNode.classList.contains('tlb-head'))md0.remove();
     band.querySelector('.tlb-head').innerHTML=`<button class="tlb-pb ${po()&&curV&&curV.k==='home'?'on':''}" data-zv="home">${TAB_IC.home}今日のまとめ</button><button class="tlb-pb ${po()&&curV&&curV.f==='pos'?'on':''}" data-zv="pos">${_ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10"/>')}作品比較</button><button class="tlb-pb ${po()&&IX?'on':''}" data-ix>${IXIC}分析の一覧</button>${mob()?'':`<button class="tlb-pb" data-lyrpt>${_ic('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>')}報告書</button>`}
-      ${LEG}<span class="tlb-hint"></span>${mob()?'':rngIn(T,L,H)+zCtl()}`;
+      ${LEG()}<span class="tlb-hint"></span>${mob()?'':rngIn(T,L,H)+zCtl()}`;
     md0.innerHTML=modeSw(PM);if(mob()){const ti=$('.top-in'),mm=$('#mMore');if(ti&&mm&&(md0.parentNode!==ti||md0.nextSibling!==mm))ti.insertBefore(md0,mm)}else if(innerWidth<=1180)band.querySelector('.tlb-head').prepend(md0);else if(md0.parentNode!==sw.parentNode)sw.parentNode.insertBefore(md0,sw);
     /* 段の名前（メニュー） */
     const cap={cr:{cap:'公開した素材',val:''},acts:{cap:'解禁・広告など',val:''},rx:rd.rx,aud:rd.aud,bo:rd.bo};
@@ -6616,7 +6666,7 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     /* 段の中身 */
     const rows=ROWS.filter(r=>g[r.k]).map(r=>`<div class="tlb-row ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px"></div>`).join('');
     let wk='';if(ax){for(let x=-7;x>=L;x-=7)if(x<=H)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`;for(let x=7;x<=H;x+=7)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`}
-    const ay=g.acts[0],ah=g.acts[1],step=(ah-10)/4,rvOn=S.page==='team'?S.rv:null;
+    const ay=g.acts[0],ah=g.acts[1],step=(ah-10)/4,rvOn=S.page==='team'?S.rv:roleLane();
     const lanes=ah>=36?LN.map((k,i)=>`<i class="tlb-lane" style="top:${ay+5+i*step}px"></i>`).join(''):'';
     let evl='';if(step>=17&&!(po()&&!mob())){const vis=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H);LN.forEach(ch=>{const ln=vis.filter(e=>e.ch===ch).sort((a,b)=>a.d-b.d),y=ay+5+Math.max(0,LN.indexOf(ch))*step;
       ln.forEach((e,i)=>{const len=e.len||1,x0=(len>1?X(Math.min(e.d+len-1,H)):X(Math.max(e.d,L)))/100*W+(len>1?6:9),nx=ln[i+1],x1=nx?X(Math.max(nx.d,L))/100*W-10:W-6,av=Math.min(190,x1-x0);
@@ -6654,12 +6704,13 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
   function evList(T,d,L,H){const ev=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H).sort((a,b)=>b.d-a.d);
     const ph=n=>'<div class="tll-i tll-ph" aria-hidden="true"><span class="tll-d">&nbsp;</span><span class="tll-t">&nbsp;<small>&nbsp;</small></span></div>'.repeat(Math.max(0,n)),mph='<span class="tll-more tll-ph" aria-hidden="true">&nbsp;</span>';
     if(!ev.length)return `<div class="tll-h"><b>この期間の施策</b><small>この期間の施策はありません</small></div>${ph(3)}${mph}`;
-    const row=e=>{const f=lift(T,e),fu=e.d>d;return `<button class="tll-i ${fu?'plan':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(e.label)}<small>${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':f!=null?`<em class="${f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
+    const rl=roleLane(),sd=sameDayOf(T);
+    const row=e=>{const f=lift(T,e),fu=e.d>d,sm=sd[e.id];return `<button class="tll-i ${fu?'plan':''} ${rl&&LN_RV[e.ch]!==rl?'dim':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(e.label)}<small>${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':sm&&sm.k>0?'<em title="同じ日の施策と合わせた反応です（分けて測れません）">同じ日・合算</em>':f!=null?`<em class="${f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
     const open=list.dataset.open==='1',sh=open?ev:ev.slice(0,3);
     return `<div class="tll-h"><b>この期間の施策</b><small>${ev.length}件｜話題＝実施後3日と直前5日の話題の量の比</small></div>${sh.map(row).join('')}${ph(3-sh.length)}${ev.length>3?`<button class="tll-more" data-tlmore>${open?'たたむ':`ほか ${ev.length-3}件を見る`}</button>`:mph}`}
-  const LEG=`<span class="tlb-lg" title="グラフや点を押すと、その日の数字と行き先。右の札から、くわしいカードへ"><span><i class="lg-b"></i>類似作の真ん中の半分</span><span><i class="lg-m"></i>類似作の中央値</span><span><i class="lg-g"></i>興収の目標</span></span>`;
+  const LEG=()=>`<span class="tlb-lg"><span><i class="lg-b"></i><span class="ly-term" data-term="band" role="button" tabindex="0">類似作の真ん中の半分</span></span><span><i class="lg-m"></i><span class="ly-term" data-term="med" role="button" tabindex="0">類似作の中央値</span></span><span><i class="lg-g"></i>興収の目標</span><button class="tlb-lgp" data-peers title="比べている類似作の作品名と、選び方・選び直し">類似作${PEERS.length}本の選び方 ›</button></span>`;
   function nowStrip(T,d,rd){const it=[['反響',rd.rx.cmp],['観客',rd.aud.cmp],['興収',rd.bo.cmp]].filter(x=>x[1]);
-    return `<div class="mn-now">${it.map(([n,c])=>`<span><small>${n}</small><b class="${c.c}">${c.t}</b></span>`).join('')}</div><div class="mn-lg">${LEG}</div>`}
+    return `<div class="mn-now">${it.map(([n,c])=>`<span><small>${n}</small><b class="${c.c}">${c.t}</b></span>`).join('')}</div><div class="mn-lg">${LEG()}</div>`}
   function rngIn(T,L,H){const dis=zoom()?'':' disabled';return `<span class="tlb-rg"><button class="mn-a" data-tlwk="-1" aria-label="前の週へ" title="前の週へ"${dis}>${_ic('<path d="M15 5l-7 7 7 7"/>')}</button><b>${md(dateOf(T,L))}〜${md(dateOf(T,H))}</b><button class="mn-a" data-tlwk="1" aria-label="次の週へ" title="次の週へ"${dis}>${_ic('<path d="M9 5l7 7-7 7"/>')}</button></span>`}
   function zCtl(){const sp=spanNow(),ic=full?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
     return `<span class="tlb-zc" role="group" aria-label="表示する期間">${[[0,'全期間'],[56,'8週'],[28,'4週'],[14,'2週']].map(([n,t])=>`<button data-tlz="${n}" class="${sp===n?'on':''}" aria-pressed="${sp===n}">${t}</button>`).join('')}</span><button class="tlb-fb" data-tlfull title="${full?'元の大きさに戻す（Esc）':'タイムラインを画面いっぱいに広げる'}">${_ic(ic)}<span>${full?'元に戻す':'拡大'}</span></button>`}
@@ -6674,8 +6725,9 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     const c=[];
     if(fc)c.push(`<button class="sx-c" data-zv="fc"><span class="sx-k">${TAB_IC.outlook||''}興収の見込み<small>${esc(tx(q('#it-h_fc .fc-k small')))}</small></span><b class="sx-v">${fv?fv.innerHTML:''}</b><span class="sx-s">${fx?`<span class="${fx.className}">${esc(tx(fx))}</span>`:''}${fg?`<span>${esc(tx(fg))}%｜${esc(tx(fgs))}</span>`:''}</span>${(tw=>tw?`<span class="sx-two">${twoTx(tw)}</span>`:'')(lyTwo(T,S.day))}</button>`);
     if(td.length){const li=td[0];c.push(`<button class="sx-c" data-zv="todo"><span class="sx-k">${_ic('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>')}今日の注意点とやること</span><span class="sx-t"><i class="sx-dot ${li.className}"></i>${esc(tdT(li))}</span><span class="sx-b">${esc(tdB(li))}</span>${td.length>1?`<span class="sx-more">ほか ${td.length-1}件</span>`:''}</button>`)}
-    if(ai.length){const n=ai[0];c.push(`<button class="sx-c ai" data-zv="ai"><span class="sx-k"><i class="sx-ai">AI</i>AIの気づき</span><span class="sx-t">${esc(tx(n.querySelector('b')))}</span><span class="sx-b">${esc(aiB(n))}</span>${ai.length>1?`<span class="sx-more">ほか ${ai.length-1}件</span>`:''}</button>`)}
-    sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
+    if(ai.length){const n=(S.role&&S.role!=='p'&&ai.find(x=>x.dataset.rv===S.role))||ai[0],sr=n.querySelector('.ai-src');c.push(`<button class="sx-c ai" data-zv="ai"><span class="sx-k"><i class="sx-ai">AI</i>AIの気づき</span><span class="sx-t">${esc(tx(n.querySelector('b')))}</span><span class="sx-b">${esc(aiB(n))}</span>${sr?`<span class="sx-src"><em>もとにした数字</em>${esc(sr.dataset.src||'')}</span>`:''}${ai.length>1?`<span class="sx-more">ほか ${ai.length-1}件</span>`:''}</button>`)}
+    {const me=roleCard(q,tx);if(me)c.unshift(me)}
+    sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}${roleSel()}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
   /* スマホの下メニュー：今日・施策・反響・観客・興収・比較（タイムラインの段の順） */
   function mobNav(){if(!mob())return;const tb=$('#tabs');if(!tb)return;const pos=tb.querySelector('.tab[data-page="pos"]');if(pos)tb.appendChild(pos)}
   /* 帯を押す：その日を基準日にして、押した段の小窓を開く。ドラッグは青い印だけ動かす */
@@ -6828,60 +6880,9 @@ body.lyA [id^=it-ux_].card{padding:10px 4px 0 22px;border-radius:0}
     if(t.dataset.lylv){S.lv=+t.dataset.lylv;closePanel();openV('launch');return}
     if(t.dataset.lysub){if(!t.disabled){openV(t.dataset.lysub,true);pnl.scrollTop=0}return}
     openEvent(+(t.dataset.lyev||t.dataset.lyopen))},true);
-  /* ② ほかの画面への入口・相手を選べる報告書・CSV・類似作の条件・初週末と初動比率 */
-  const OTH=[['劇場ごとに見る','劇場ダッシュボード：劇場・地域・上映回ごとの動き','crew_bytheater','crew_bytheater_v1.html'],
-    ['全作品を並べる','作品ダッシュボード（サマリー）：上映中・公開予定の作品を週ごとに並べて見る','crew_alltitles','crew_alltitles_v4.html'],
-    ['市場全体を見る','市場ダッシュボード：映画市場全体の動き','crew_summary','crew_dashboard_v5.html']];
-  const othHref=o=>/github\.io$/.test(location.hostname)?`../${o[2]}/`:o[3];
-  const othA=(o,c)=>`<a class="${c}" href="${othHref(o)}" target="_blank" rel="noopener"><span><b>${o[0]}</b><small>${o[1]}</small></span><i aria-hidden="true">↗</i></a>`;
-  {const mb=$('#moreBox .more-btns');if(mb)mb.insertAdjacentHTML('afterend',`<div class="ly-oth"><small>ほかの画面</small>${OTH.map(o=>othA(o,'ly-oa')).join('')}</div>`);
-    const mi=document.querySelector('#mSheet .ms-int');if(mi)mi.insertAdjacentHTML('beforebegin',`<div class="ms-sec ms-oth"><div class="ms-l">ほかの画面</div>${OTH.map(o=>othA(o,'ly-oa')).join('')}</div>`)}
-  const lyTwo=(T,d)=>{try{const rs=fwrPeers();if(!rs||!rs.length)return null;
-    if(d>=2){const o3=cumGross(T,2),f=fcAt(T,d).gross;return f?{w:o3,r:o3/f*100,act:1}:null}
-    if(!moneyOK(d))return null;const m=qt(rs,.5),f=fcAt(T,d).gross;return isFinite(f)?{w:f*m/100,r:m,act:0}:null}catch(e){return null}};
-  const twoTx=tw=>`初週末 <b>${fN(tw.w)}円</b>${tw.act?'（実績）':''} ÷ 初動比率 <b>${f1(tw.r)}%</b>`;
-  {const it=ITEMS.find(x=>x.id==='o_similar');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{const lo=Math.round(T.screens*0.7/10)*10,hi=Math.round(T.screens*1.3/10)*10;
-    o.h=`<div class="ly-pcond"><span>選んだ条件：${esc(T.kind)}・${esc(T.genre)}｜公開規模 ${lo}〜${hi}スクリーン｜直近3年｜${PEERS.length}本</span><button class="btn" data-peers>選び直す ›</button></div>`+o.h}catch(e){}return o}}}
-  const wk7=(T,k,x)=>RATE.has(k)?avgR(T,k,x-6,x):sumR(T,k,x-6,x);
-  const wkCh=(T,k,d)=>{const v=wk7(T,k,d),w=wk7(T,k,d-7);if(v==null||w==null)return '—';return RATE.has(k)?(v-w>=0?'+':'')+f1(v-w)+'pt':w?((v/w-1)>=0?'+':'')+f1((v/w-1)*100)+'%':'—'};
-  const mRows=(T,d,ks,num)=>`<table class="ex-t"><tr><th>指標</th>${num?'<th class="r">直近7日</th>':''}<th class="r">前週比</th><th class="r">類似作の中で</th></tr>${ks.map(k=>{const v=wk7(T,k,d);return `<tr><td>${M[k].n}</td>${num?`<td class="r num">${v==null?'—':RATE.has(k)?f1(v):fN(v)}${M[k].u}</td>`:''}<td class="r num">${wkCh(T,k,d)}</td><td class="r">${TIERS[tierOf(posOf(T,k,d))]}</td></tr>`}).join('')}</table>`;
-  const rpHead=(T,d,lb,sub)=>`<div class="rp-head"><span class="rp-po">${poster(T,{fit:'slice'})}</span><div><small>${lb}</small><h1>${T.name}</h1><p>${sub}</p></div></div>`;
-  const evLine=(T,e)=>`${md(dateOf(T,e.d))}（${relLbl(e.d)}）　${esc(e.label)}（${CH[e.ch].n}）`;
-  function lyBoard(T,d){const ks=['aware','intent','buzz','search','clip','sat'].filter(k=>mAvail(k,d)).slice(0,5),tw=lyTwo(T,d),gq=goalOf(T,d);
-    const k1=[];if(moneyOK(d)){const F=fcAt(T,d),Fp=d-7>=D0?fcAt(T,d-7):null;k1.push(kpi('最終興収の見込み',fN(F.gross),'円','幅 '+fN(F.lo)+'円〜'+fN(F.hi)+'円'));
-      if(gq)k1.push(kpi('目標に対して',Math.round(gq.p*100),'%','目標 '+fN(T.goal)+'円'));if(Fp&&Fp.gross)k1.push(kpi('前週の時点から',((F.gross/Fp.gross-1)>=0?'+':'')+f1((F.gross/Fp.gross-1)*100),'%','見込みの変化'))}
-    if(d>=0)k1.push(kpi('累計興収',fN(cumGross(T,d)),'円',relLbl(d)+'まで'));
-    const top=T.ev.filter(e=>e.d<=d-2&&e.d>=d-27).map(e=>({e,f:lift(T,e)})).filter(x=>x.f!=null).sort((a,b)=>b.f-a.f).slice(0,3),nx=T.ev.filter(e=>e.d>d&&e.d<=d+7).sort((a,b)=>a.d-b.d);
-    return `<div class="rp-page">${rpHead(T,d,'製作委員会への報告',`${md(dateOf(T,d-6))}〜${md(dateOf(T,d))}（${relLbl(d)}）｜公開 ${md(dateOf(T,0))}｜${T.kind}・${T.genre}`)}
-      <div class="rp-sec"><h2>1　興収の見込み</h2>${k1.length?`<div class="kpis">${k1.join('')}</div>`:''}${tw?`<p>${twoTx(tw)}${tw.act?'':'（初動比率は類似作の中央値）'}</p>`:moneyOK(d)?'':'<p>金額の見込みは、初週末（公開3日目）の後から出します。</p>'}</div>
-      <div class="rp-sec"><h2>2　関心の動き（直近7日）</h2>${ks.length?mRows(T,d,ks,1):'<p>この時点で出せる数字はありません。</p>'}</div>
-      <div class="rp-sec"><h2>3　効いた施策（直近4週）</h2>${top.length?`<table class="ex-t"><tr><th>日付</th><th>施策</th><th class="r">話題の伸び</th></tr>${top.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${esc(x.e.label)}<small>${CH[x.e.ch].n}</small></td><td class="r num">×${x.f.toFixed(1)}</td></tr>`).join('')}</table><p class="rp-n">話題の伸び＝実施後3日と直前5日の話題の量の比</p>`:'<p>比べられる施策はまだありません。</p>'}</div>
-      <div class="rp-sec"><h2>4　来週の予定</h2>${nx.length?`<ul>${nx.map(e=>`<li>${evLine(T,e)}</li>`).join('')}</ul>`:'<p>来週の施策の予定はありません。</p>'}</div>
-      <div class="rp-foot">${md(dateOf(T,d))} 6:00 時点の数字｜類似作 ${PEERS.length}本との比較（類似作の作品名・個別の数字は出していません）</div></div>`}
-  function lyTheater(T,d){const ks=['aware','intent','buzz','search','clip'].filter(k=>mAvail(k,d)),scx=scFixed(d)?T.screens+'スクリーン':'約'+scAbout(T)+'スクリーン（予定）';
-    const tp=hasS(T,'buzz')?tpData(T,d).slice(0,5):[],nx=T.ev.filter(e=>e.d>d&&e.d<=Math.max(d+21,7)).sort((a,b)=>a.d-b.d);
-    const post=d>=0?`<div class="rp-sec"><h2>公開後の動き</h2><div class="kpis">${kpi('累計興収',fN(cumGross(T,d)),'円',relLbl(d)+'まで')}${d>=7?kpi('直近7日の興収',fN(sumR(T,'gross',d-6,d)*1e4),'円','前週比 '+wkCh(T,'gross',d)):''}${has(2)&&at(T,'sat',d)!=null?kpi('満足度',f1(at(T,'sat',d)),'%','観た人の回答'):''}</div></div>`:'';
-    const o3=p=>sumR(p,'gross',0,2)*1e4;
-    return `<div class="rp-page">${rpHead(T,d,'作品のご案内（劇場向け）',`公開 ${md(dateOf(T,0))}｜${T.kind}・${T.genre}｜${scx}｜配給 ${esc(distN(T.dist))}`)}${post}
-      <div class="rp-sec"><h2>期待の大きさ（直近7日）</h2>${ks.length?mRows(T,d,ks,1):'<p>この時点で出せる数字はありません。</p>'}</div>
-      <div class="rp-sec"><h2>類似作 ${PEERS.length}本の実績</h2>${(()=>{const qa=(f,c)=>{const v=PEERS.map(f);return [qt(v,.5),qt(v,.25),qt(v,.75)]},sc=qa(peerSc),w=qa(o3),fl=qa(p=>p.final),r=qa(p=>o3(p)/p.final*100),rg=(x,g)=>`真ん中の半分は ${g(x[1])}〜${g(x[2])}`;
-        return `<div class="kpis">${kpi('初週のスクリーン数',Math.round(sc[0]),'',rg(sc,v=>Math.round(v)))}${kpi('初週末の興収',fN(w[0]),'円',rg(w,v=>fN(v)+'円'))}${kpi('最終興収',fN(fl[0]),'円',rg(fl,v=>fN(v)+'円'))}${kpi('初動比率',f1(r[0]),'%',rg(r,v=>f1(v)+'%'))}</div>`})()}<p class="rp-n">いずれも中央値。類似作は、種類・ジャンル・公開規模（±30%）・直近3年で選んだ作品です（作品名・個別の数字は出していません）。</p></div>
-      ${tp.length?`<div class="rp-sec"><h2>話題になっていること（直近7日）</h2><table class="ex-t"><tr><th>話題</th><th class="r">割合</th><th class="r">好意的な声</th></tr>${tp.map(t=>`<tr><td>${esc(t.n)}</td><td class="r num">${f1(t.sh)}%</td><td class="r num">${Math.round(t.pos)}%</td></tr>`).join('')}</table></div>`:''}
-      <div class="rp-sec"><h2>これからの宣伝</h2>${nx.length?`<ul>${nx.map(e=>`<li>${evLine(T,e)}</li>`).join('')}</ul>`:'<p>予定はありません。</p>'}</div>
-      <div class="rp-foot">${md(dateOf(T,d))} 6:00 時点の数字</div></div>`}
-  function lyCSV(){const T=cur(),d=S.day,ks=['buzz','search','oeng','clip','aware','intent','sent','sat'].filter(k=>M[k]&&mAvail(k,d)),dz=x=>{const t=dateOf(T,x),z=t instanceof Date?t:new Date(t);return z.getFullYear()+'/'+(z.getMonth()+1)+'/'+z.getDate()};
-    const rows=[['日付','公開からの日数','施策',...ks.map(k=>M[k].n+(M[k].u?`（${M[k].u}）`:'')),'興収（円）','累計興収（円）','最終興収の見込み（円）']];
-    for(let x=D0;x<=Math.min(d,D1);x++){const g=at(T,'gross',x);rows.push([dz(x),x,T.ev.filter(e=>e.d===x).map(e=>e.label).join(' / '),...ks.map(k=>{const v=at(T,k,x);return v==null||!isFinite(v)?'':RATE.has(k)?Math.round(v*10)/10:Math.round(v)}),x>=0&&g!=null?Math.round(g*1e4):'',x>=0?Math.round(cumGross(T,x)):'',moneyOK(x)?Math.round(fcAt(T,x).gross):''])}
-    const q=c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`${T.name}_日ごとの数字_${md(dateOf(T,d)).replace('/','月')}日時点.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
-  let rptAud='in';
-  const RPA=[['in','社内向け','社内の報告用。目標・費用を含みます。'],['board','委員会向け','製作委員会用。費用は載せません。'],['th','劇場向け','興行会社に渡す用。目標・費用は載せません。']];
-  function lyOpenRpt(a){if(a)rptAud=a;const T=cur(),d=S.day,A=RPA.find(x=>x[0]===rptAud);let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
-    el.innerHTML=`<div class="rp-bar"><b>報告書</b><span class="seg ly-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-lyaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpCsv">日ごとの数字（CSV）</button><button class="btn" id="rpClose">閉じる</button></div>${rptAud==='in'?reportHTML(T,d):rptAud==='board'?lyBoard(T,d):lyTheater(T,d)}`;
-    document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpCsv').onclick=lyCSV;$('#rpClose').onclick=()=>document.body.classList.remove('rp-on');
-    el.querySelectorAll('[data-lyaud]').forEach(b=>b.onclick=()=>lyOpenRpt(b.dataset.lyaud))}
-  {const br=$('#btnRpt');if(br){br.textContent='報告書・CSV';br.onclick=()=>{document.body.classList.remove('m-more');lyOpenRpt()}}}
-  document.addEventListener('click',ev=>{const t=ev.target.closest('[data-lyrpt]');if(!t)return;ev.preventDefault();ev.stopPropagation();closePop();lyOpenRpt()},true);
+  /* ②の本体（ほかの画面・相手を選べる報告書・CSV・類似作の条件・初週末と初動比率）はv8側。ここは帯の「報告書」だけ */
+  const lyTwo=twoNow;
+  document.addEventListener('click',ev=>{const t=ev.target.closest('[data-lyrpt]');if(!t)return;ev.preventDefault();ev.stopPropagation();closePop();openReport()},true);
   let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
     const key=[S.title,S.day,S.acct].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
