@@ -5616,11 +5616,11 @@ Object.assign(SRC_USE,{o_similar:['B','S',3,6],o_ovl:[4,2,'B','S']});
   const wk=(X,i)=>sumR(X,'gross',i*7,i*7+2)*1e4,nw=Math.max(Math.floor((D1-2)/7)+1,1);
   const rows=Array.from({length:nw},(_,i)=>{const on=i*7+2<=d,v=on?wk(T,i):null,pv=on&&i?wk(T,i-1):null,st=seatsWk(T,i),up=unitPrice(T,Math.min(i*7+2,Math.max(d,0))),bv=wk(B,i),bp=i?wk(B,i-1):null;
     const r=v&&pv?v/pv:null,br=bp?bv/bp:null;
-    return `<tr class="${on&&(i+1)*7+2>d?'cur':''}"><td>${i+1}週目</td><td class="r num">${on?`<b>${fN(v)}</b>円`:'—'}</td><td class="r num">${r?`<span style="color:${br&&r>=br?'var(--goodtx)':br?'var(--badtx)':'inherit'}">${Math.round(r*100)}%</span>`:'—'}</td><td class="r num">${on?fN(st)+'席':'—'}</td><td class="r num">${on?fN(Math.round(v/st))+'円':'—'}</td><td class="r num">${on?f1(clamp(v/up/st*100,0,100))+'%':'—'}</td><td class="r num bm-c">${fN(bv)}円</td><td class="r num bm-c">${br?Math.round(br*100)+'%':'—'}</td></tr>`}).join('');
+    return `<tr class="${on&&(i+1)*7+2>d?'cur':''}"><td>${i+1}週目</td><td class="r num">${on?`<b>${fN(v)}</b>円`:'—'}</td><td class="r num">${r?`<span style="color:${br&&r>=br?'var(--goodtx)':br?'var(--badtx)':'inherit'}">${Math.round(r*100)}%</span>`:'—'}</td><td class="r num bm-c">${fN(bv)}円</td><td class="r num bm-c">${br?Math.round(br*100)+'%':'—'}</td></tr>`}).join('');
   const a3=has(2)&&d>=0?`<div class="note">宣伝と内容が「ちがった」と感じた人 <b class="num">${f1(cqDiff(cq(T,d)))}%</b>（類似作の中央値 ${f1(cqMed(cqDiff,d))}%）。多いほど、2週目以降に落ちやすい傾向があります。</div>`:'';
-  const tbl=`<div class="sub-h" style="margin-top:14px">週末ごとの興収と動き<small>金・土・日の3日間｜前週比の色＝ベンチマークより落ち方が小さい（緑）・大きい（赤）</small></div>
-    ${xtw(`<tr><th rowspan="2">週末</th><th colspan="5" class="sl-g">この作品</th><th colspan="2" class="sl-g">ベンチマーク（${B.ttl}）</th></tr><tr><th class="r">興収</th><th class="r">前週比</th><th class="r">用意された席</th><th class="r">1席あたりの興収</th><th class="r">席の埋まり具合</th><th class="r">興収</th><th class="r">前週比</th></tr>${rows}`,'x-nw sl-t wk-t')}
-    <div class="note">1席あたりの興収＝週末3日間の興収÷用意された席の数。席の埋まり具合は、興収を平均単価で人数に直して席の数で割ったもの。席が減っても1席あたりが保てていれば、上映回数を維持する材料になります。</div>${a3}`;
+  const tbl=`<div class="sub-h" style="margin-top:14px">週末ごとの興収と前週比<small>金・土・日の3日間｜前週比の色＝ベンチマークより落ち方が小さい（緑）・大きい（赤）</small></div>
+    ${xtw(`<tr><th rowspan="2">週末</th><th colspan="2" class="sl-g">この作品</th><th colspan="2" class="sl-g">ベンチマーク（${B.ttl}）</th></tr><tr><th class="r">興収</th><th class="r">前週比</th><th class="r">興収</th><th class="r">前週比</th></tr>${rows}`,'x-nw sl-t wk-t')}
+    <div class="note">上映回数・席の埋まり具合・その週の競合と宣伝は「週ごとの成績表」に並べています。</div>`;
   let h=o.h.replace(/<div><div class="sub-h">週末ごとの興収と前週比<\/div>[\s\S]*?<\/table><\/div><\/div>/,'').replace('<div class="bm-2">','<div class="bm-2 one">');
   const k=h.lastIndexOf('<div class="note">ベンチマークは');h=k>=0?h.slice(0,k)+tbl+h.slice(k):h+tbl;
   return {d:o.d,h}}}}
@@ -6095,6 +6095,96 @@ document.head.insertAdjacentHTML('beforeend',`<style id="v835-css">
 @media (max-width:820px){.gl-sc{margin:6px 4px 4px}.gl-m{font-size:10.5px}.gl-hm .btn{margin-left:0}}
 </style>`);
 
+/* ===== v8.36 週ごとの成績表（2026-12-22）：1行＝1週。興収と、その週の上映・競合・宣伝を並べ、落ち方が動いた週に「同じ週に起きていたこと」を添える（原因は断定しない） ===== */
+const gl11Win=i=>[7*i-4,7*i+2];
+const gl11Shows=(T,i)=>Math.round(T.screens*4.2*3*[1,.96,.84,.7,.58,.48][Math.min(i,5)]*(i>5?Math.pow(.82,i-5):1));
+function gl11Rel(T){const cs=comps(T),r=R(T,113),ex=['はるかな航路','真夜中の図書館','鋼鉄の騎士団','風のとおり道','ひだまりの家族'];
+  const L=[[0,cs[0].n,cs[0].sc],[0,cs[1].n,cs[1].sc],[7,cs[2].n,cs[2].sc],[14,'小さな灯台',190],[21,'雨上がりの二人',240]];
+  ex.forEach((n,k)=>L.push([28+7*k,n,Math.round(150+r()*240)]));return L}
+function gl11Rows(T,d){const md=mdOf(T),x=xd(T),S7=(a,w)=>{let s=0;for(let t=Math.max(w[0],D0);t<=Math.min(w[1],D1);t++)s+=a[t-D0]||0;return s},rel=gl11Rel(T),o=[];
+  for(let i=0;7*i+2<=d;i++){const w=gl11Win(i),v=sumR(T,'gross',7*i,7*i+2)*1e4,pv=i?sumR(T,'gross',7*i-7,7*i-5)*1e4:null,r=pv?v/pv:null,
+      rp=i?PEERS.filter(p=>gl10W(p,i-1)>0).map(p=>gl10W(p,i)/gl10W(p,i-1)):[],m=rp.length?med(rp):null,sh=gl11Shows(T,i),st=seatsWk(T,i),up=unitPrice(T,Math.min(7*i+2,d));
+    o.push({i,v,r,m,n:rp.length,gap:r!=null&&m!=null?r-m:null,sh,shR:i?sh/gl11Shows(T,i-1):null,st,fill:clamp(v/up/st*100,0,100),per:v/st,
+      rel:rel.filter(z=>z[0]===7*i),sp:S7(x.spend,w),cm:S7(md.cmN,w),pb:S7(md.pbN,w),ev:T.ev.filter(e=>e.d>=w[0]&&e.d<=w[1]).sort((a,b)=>a.d-b.d)})}
+  o.forEach((z,k)=>{const p=o[k-1];z.spR=p&&p.sp>0?z.sp/p.sp:null;z.tvP=p?p.cm+p.pb:null});return o}
+const gl11Pc=v=>Math.round(v*100)+'%',gl11Sg=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'pt',gl11Cl=g=>g==null?'':g>=.03?'good':g<=-.03?'bad':'neu';
+function gl11Hint(z){const f=[];
+  if(z.shR!=null&&z.shR<.92)f.push(`上映回数が前週の${gl11Pc(z.shR)}`);
+  z.rel.filter(x=>x[2]>=200).forEach(x=>f.push(`「${escT(x[1])}」（${x[2]}スクリーン）が公開`));
+  if(z.spR!=null&&(z.spR<.7||z.spR>1.3))f.push(`宣伝費が前週の${gl11Pc(z.spR)}`);
+  const tv=z.cm+z.pb;if(z.tvP!=null&&Math.abs(tv-z.tvP)>=3)f.push(`TVの露出が${tv}本（前週${z.tvP}本）`);
+  f.push(z.ev.length?`打ち手：${z.ev.slice(0,2).map(e=>'「'+escT(e.label)+'」').join('・')}${z.ev.length>2?` ほか${z.ev.length-2}件`:''}`:'打ち手なし');
+  return f}
+{const it=ITEMS.find(x=>x.id==='o_legs');
+ if(it){Object.assign(it,{t:'週ごとの成績表',w:12,when:'post',hide:d=>d<2,fn:(T,d)=>{const rows=gl11Rows(T,d);
+  if(!rows.length)return {d:'',h:'<div class="empty">初週末の後から出ます。</div>'};
+  const mx=Math.max(...rows.map(z=>z.v),1),W=rows.filter(z=>z.gap!=null),wo=W.slice().sort((a,b)=>a.gap-b.gap)[0],be=W.slice().sort((a,b)=>b.gap-a.gap)[0],pn=W.length?W[W.length-1].n:PEERS.length;
+  const ln=(z,tone,lb)=>`<div class="wr-ld"><span class="tone ${tone}">${lb}</span><div><b>${z.i+1}週目の週末</b>（前週比 ${gl11Pc(z.r)}、類似作より <b class="num">${gl11Sg(z.gap)}</b>）<br><span class="wr-ld-s">同じ週に起きていたこと：${gl11Hint(z).join('／')}</span></div></div>`;
+  const ls=[];if(wo&&wo.gap<=-.03)ls.push(ln(wo,'bad','落ち方が速かった週'));if(be&&be.gap>=.03&&be!==wo)ls.push(ln(be,'good','落ち方がゆるやかだった週'));
+  const lead=`<div class="note boost wr-lead" style="margin-top:0">${W.length?(ls.length?ls.join(''):'各週の落ち方は、類似作と比べて大きな差はありません（±3pt以内）。'):'2週目の週末の後から、類似作と比べた落ち方が出ます。'}${ls.length?'<small class="wr-ld-n">どれが効いたかは、この表だけでは決められません。振り返りの考察の材料にしてください。</small>':''}</div>`;
+  const rc=z=>z===wo&&wo.gap<=-.03?'wr-bad':z===be&&be.gap>=.03?'wr-good':'';
+  const relH=z=>z.rel.length?z.rel.map(x=>`<span class="wr-rel${x[2]>=300?' big':''}">${escT(x[1])}<small>${x[2]}スクリーン</small></span>`).join(''):'<span class="wa-no">—</span>';
+  const evH=z=>z.ev.length?z.ev.slice(0,3).map(e=>`<span class="wa-ev"><i class="cdot" style="background:${CH[e.ch].c}"></i>${escT(e.label)}</span>`).join('')+(z.ev.length>3?`<small>ほか${z.ev.length-3}件</small>`:''):'<span class="wa-no">なし</span>';
+  const tb=`<div class="tw wr-tw"><table class="wr-t"><tr><th>週末</th><th class="r">週末の興収</th><th class="r">前週比<small>類似作との差</small></th><th class="r">上映回数<small>前週比</small></th><th class="r">席の埋まり具合<small>1席あたりの興収</small></th><th>その週に公開された作品</th><th class="r">宣伝費<small>前週比</small></th><th class="r">TVの露出<small>CM・パブ</small></th><th>打ち手</th></tr>
+    ${rows.map(z=>`<tr class="${rc(z)}"><td class="nw"><b>${z.i+1}週目</b><small>${md(dateOf(T,7*z.i))}〜</small></td>
+      <td class="r"><b class="num">${fN(z.v)}</b>円<span class="wr-bar"><i style="width:${(z.v/mx*100).toFixed(1)}%"></i></span></td>
+      <td class="r">${z.r!=null?`<b class="num">${gl11Pc(z.r)}</b>${z.gap!=null?`<small class="wr-g ${gl11Cl(z.gap)}">${gl11Sg(z.gap)}</small>`:''}`:'—'}</td>
+      <td class="r"><span class="num">${fN(z.sh)}</span>回<small>${z.shR!=null?gl11Pc(z.shR):'—'}</small></td>
+      <td class="r"><span class="num">${f1(z.fill)}</span>%<small>${fN(Math.round(z.per))}円</small></td>
+      <td>${relH(z)}</td>
+      <td class="r"><span class="num">${fN(z.sp)}</span>円<small>${z.spR!=null?gl11Pc(z.spR):'—'}</small></td>
+      <td class="r"><span class="num">${z.cm+z.pb}</span>本<small>CM ${z.cm}・パブ ${z.pb}</small></td>
+      <td class="wr-ev">${evH(z)}</td></tr>`).join('')}</table></div>`;
+  const mb=`<div class="wr-m">${rows.map(z=>`<div class="wr-c ${rc(z)}"><div class="wr-ch"><b>${z.i+1}週目の週末</b><small>${md(dateOf(T,7*z.i))}〜</small>${z.r!=null?`<span class="wr-g ${gl11Cl(z.gap)}">前週比 ${gl11Pc(z.r)}${z.gap!=null?`（${gl11Sg(z.gap)}）`:''}</span>`:''}</div>
+      <div class="wr-kv"><span>興収 <b class="num">${fN(z.v)}円</b></span><span>上映 <b class="num">${fN(z.sh)}回</b>${z.shR!=null?`（${gl11Pc(z.shR)}）`:''}</span><span>席の埋まり <b class="num">${f1(z.fill)}%</b></span><span>宣伝費 <b class="num">${fN(z.sp)}円</b></span><span>TV <b class="num">${z.cm+z.pb}本</b></span></div>
+      ${z.rel.length?`<div class="wr-cl"><em>公開</em><span class="wr-cv">${relH(z)}</span></div>`:''}<div class="wr-cl"><em>打ち手</em><span class="wr-cv">${evH(z)}</span></div></div>`).join('')}</div>`;
+  const a3=has(2)?`<div class="note">宣伝と内容が「ちがった」と感じた人 <b class="num">${f1(cqDiff(cq(T,d)))}%</b>（類似作の中央値 ${f1(cqMed(cqDiff,d))}%）。多いほど、2週目以降に落ちやすい傾向があります。</div>`:'';
+  return {d:`${relLbl(d)}の時点｜1行＝1週。興収と、その週の上映・競合・宣伝を並べる`,h:`${lead}${tb}${mb}
+    <div class="note">週末＝金〜日の3日間。宣伝費・TVの露出・打ち手は、その週末までの7日間。類似作との差＝この作品の前週比から、類似作（${pn}本）の同じ週の前週比の中央値を引いたもの。上映回数・席は上映スケジュールから、TVの露出はMデータから（いまは見本）。1席あたりの興収＝週末の興収÷用意された席。</div>${a3}
+    <button class="btn" data-go="outlook" data-hit="o_wkact">打ち手ごとの効き目を見る ›</button>`}}});
+  const i=ITEMS.indexOf(it);ITEMS.splice(i,1);const j=ITEMS.findIndex(x=>x.id==='o_wkact');ITEMS.splice(j<0?ITEMS.length:j+1,0,it)}
+ SRC_USE.o_legs=['B','S','P','T',6,2];
+ Object.assign(ALIAS,{"週ごとの成績表":"o_legs","週末ごとの動き":"o_legs","上映回数の推移":"o_legs","週ごとの宣伝費":"o_legs","その週に公開された作品":"o_legs","席の埋まり具合（週ごと）":"o_legs"});
+ document.head.insertAdjacentHTML('beforeend',`<style id="v836-css">
+  .wr-t{width:100%;border-collapse:collapse;font-size:13px}
+  .wr-t th{font-size:11.5px;font-weight:600;color:var(--sub);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e8e4dc);vertical-align:bottom;white-space:nowrap}
+  .wr-t th.r,.wr-t td.r{text-align:right}
+  .wr-t th small{display:block;font-weight:400;font-size:10.5px}
+  .wr-t td{padding:9px 8px;border-bottom:1px solid var(--line,#efebe4);vertical-align:top;line-height:1.45}
+  .wr-t td small{display:block;font-size:11px;color:var(--sub)}
+  .wr-t td.nw{white-space:nowrap}
+  .wr-t td.r{white-space:nowrap}
+  .wr-t td.wr-ev{min-width:190px}
+  .wr-rel{max-width:240px}
+  .wr-t tr.wr-bad td{background:#fbf1f0}.wr-t tr.wr-good td{background:#eef3f9}
+  .wr-bar{display:block;height:4px;border-radius:2px;background:#eceae5;margin-top:5px;min-width:70px}
+  .wr-bar i{display:block;height:100%;border-radius:2px;background:${COL.self};opacity:.55}
+  .wr-g.good{color:var(--goodtx)}.wr-g.bad{color:var(--badtx)}.wr-g.neu{color:var(--sub)}
+  small.wr-g{font-weight:700}
+  .wr-rel{display:block;font-size:12.5px}.wr-rel small{display:inline-block!important;margin-left:4px;white-space:nowrap}
+  .wr-rel.big{font-weight:700}
+  .wr-t td.wr-ev .wa-ev{display:block;font-size:12.5px}
+  .wr-lead{display:flex;flex-direction:column;gap:8px}
+  .wr-ld{display:flex;gap:10px;align-items:flex-start}
+  .wr-ld .tone{flex:none;white-space:nowrap}
+  .wr-ld-s{font-size:12.5px;color:#5b5f63}
+  .wr-ld-n{display:block;color:var(--sub);font-size:11.5px}
+  .wr-m{display:none}
+  .wr-c{padding:10px 0;border-bottom:1px solid var(--line,#e8e4dc)}
+  .wr-c.wr-bad{background:#fbf1f0;margin:0 -8px;padding:10px 8px}.wr-c.wr-good{background:#eef3f9;margin:0 -8px;padding:10px 8px}
+  .wr-ch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .wr-ch small{color:var(--sub);font-size:11.5px}
+  .wr-ch .wr-g{margin-left:auto;font-weight:700;font-size:12.5px}
+  .wr-kv{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px}
+  .wr-cl{font-size:12.5px;margin-top:4px;display:flex;gap:8px;align-items:flex-start}
+  .wr-cl em{font-style:normal;color:var(--sub);flex:none;font-size:11.5px;padding-top:1px}
+  .wr-cv{flex:1;min-width:0}.wr-cv small{display:inline;margin-left:4px;color:var(--sub)}
+  .wr-cl .wr-rel{display:inline;margin-right:10px}.wr-cl .wa-ev{display:inline-flex;margin-right:8px}
+  #it-o_legs{container-type:inline-size}
+  @container (max-width:800px){.wr-tw{display:none}.wr-m{display:block}}
+  @media (max-width:600px){.wr-tw{display:none}.wr-m{display:block}.wr-ld{flex-direction:column;gap:4px}}
+ </style>`);
+}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;deepLink();render();deepAfter();
 </script>
 <style id="lyA-css">
@@ -6763,6 +6853,7 @@ body.pg-open .sx-src{display:none}
   vd('want_why','want','interest','観たい理由と本気度','どのくらい本気で、なぜ観たいか',d=>pre(d)?['u_pre2','i_pillars','i_notwant']:['i_conv','i_pillars','i_notwant','u_pre2']);
   vd('bo','bo','outlook','見通し',d=>pre(d)?'興収はどこまで伸びそうか':'興収はどこまで伸びるか',d=>pre(d)?['o_two','o_money']:['o_final','o_long','o_bench'],{x:['pos']});
   vd('bo_goal','bo','outlook','目標まで','目標に届くか。この先、どんな落ち方なら届くか',['o_goal'],{x:['bo_act','bo']});
+  vd('bo_week','bo','outlook','週ごとの成績表','週ごとに、興収と上映・競合・宣伝を並べる',['o_legs'],{x:['bo_act','bo_goal']});
   vd('bo_act','bo','outlook','打ち手と週末の落ち方','公開後の打ち手で、週末の落ち方は変わったか',['o_wkact'],{x:['acts','bo_goal']});
   vd('bo_sim','bo','outlook','類似作の実績','類似作は、どこまで伸びたか',['o_similar','o_simsat']);
   vd('bo_supply','bo','outlook','公開の規模と競合','公開の規模と、同じ時期の競合',['o_supply','o_comp','o_ovl']);
@@ -6846,7 +6937,7 @@ body.pg-open .sx-src{display:none}
       if(!geo().cr)dz(`${TAB_IC.creative||TAB_IC.deliver||''}素材 ${crList(T).filter(c=>c.d<=d).length}点`,'cr','lg cr','どの素材が、どれだけ反応を集めたか（素材の一覧もここから）')}
     if(k==='rx'){dz('話題の中身','rx_topic');dz('検索','rx_search');dz('評判','repute');dz('類似作と比べる','pos')}
     if(k==='aud'){dz(pre(d)?'観たい人':'観に来た人','aud');dz('観たい率','want');dz('ほかに観ている作品','aud_other')}
-    if(k==='bo'){if(vOK(VW.bo_goal,d)){dz('目標まで','bo_goal');dz('打ち手の効き目','bo_act');dz('類似作の実績','bo_sim')}else{dz('類似作の実績','bo_sim');dz('規模と競合','bo_supply');dz('見通しの根拠','bo_how')}}
+    if(k==='bo'){if(vOK(VW.bo_goal,d)){dz('目標まで','bo_goal');dz('週ごとの成績表','bo_week');dz('打ち手の効き目','bo_act');dz('類似作の実績','bo_sim')}else{dz('類似作の実績','bo_sim');dz('規模と競合','bo_supply');dz('見通しの根拠','bo_how')}}
     return o.join('')}
   /* 押した日の小窓：その日の数字と、行き先 */
   const gl=(t,a)=>`<button ${a}>${t}</button>`;
