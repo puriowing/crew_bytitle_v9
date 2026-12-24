@@ -429,19 +429,15 @@ button.sq:hover{background:#fbfaf7}
 .jl-now{position:absolute;left:-5px;right:0;top:50%;border-top:2px solid var(--accent)}
 .jl-row.now .jl-w{border-left:1px solid var(--rule2)}
 .jl-nowt{font-size:12px;font-weight:700;color:var(--accent2)}
-.st3w{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.st3{text-align:left;border:1px solid var(--rule);border-radius:12px;padding:10px 14px;background:#fff;display:grid;gap:3px;align-content:start;width:100%}
-.st3 small{font-size:11.5px;color:var(--sub);font-weight:600}.st3>b{font-size:14.5px}.st3>span{font-size:12.5px;color:var(--ink2)}button.st3:hover{border-color:var(--accent-line);background:#fcfdfc}
 .strip{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 .strip-s{font-size:30px;line-height:1;color:var(--accent2)}
 .strip-t{flex:1;min-width:200px;font-size:13px}
-#it-a_today{padding:12px 20px}#it-a_today .card-h{display:none}
 .srcs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin:-6px 0 12px;font-size:10.5px;line-height:1.6}
 .sc-l{color:var(--sub-weak);margin-right:2px}
 .sc{border:1px solid #c5cfe3;background:#eef2f9;color:#33487a;border-radius:6px;padding:0 7px;white-space:nowrap;font-weight:600}
 .sc.c{border-color:var(--rule2);background:var(--neufill);color:var(--ink2)}
 .sc.l{background:transparent;border-style:dashed;color:var(--sub-weak);font-weight:400}
 .sc.l i{font-style:normal;margin-left:5px;font-size:10px}
-#it-a_today .srcs{margin:6px 0 0}
 .sc.k2{background:#fdeedd;border-color:#eec39a;color:#8a4b12}
 .fut{font-style:normal;font-family:'Noto Sans JP',sans-serif;font-size:10.5px;font-weight:600;color:var(--warntx);background:var(--warnfill);border:1px solid var(--warnln);border-radius:999px;padding:0 8px;margin-left:8px;white-space:nowrap}
 .stg-note{border:1px dashed #d9d5c9;border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:12.5px;line-height:1.7;color:var(--sub)}
@@ -2305,13 +2301,6 @@ function journal(T,d){if(S.jw!=='mag'&&!mAvail(S.jw,d))S.jw='mag';S.cmp='none';
   return `${hchart}<div class="jl" style="--nc:${ck.length}">
    <div class="jl-row head"><div class="jl-d"></div><div class="jl-c"><div class="jl-h hdr"><span class="jl-hn">数字は、施策を実施した日からの3日間の合計。小さい数字は、平均の3日分。色つきは、平均の1.5倍以上。広告は、出稿量やターゲティングで結果が変わるため、数字の列には並べません</span>${ck.map(k=>`<span class="jl-v"><i class="cdot" style="background:${M[k].c}"></i>${M[k].n}</span>`).join('')}</div></div></div>
    ${body}</div>`}
-I('acts','a_today','施策の要点',12,[],(T,d)=>{const k=magKeys()[0],dn=T.ev.filter(e=>e.d<=d&&!isAd(e)).sort((p,q)=>q.d-p.d),nx=T.ev.filter(e=>e.d>d).sort((p,q)=>p.d-q.d)[0];
-  const X=e=>{const o=k?absUp(T,e,k,d):null;return {e,o,x:o&&o.base>0?o.tot/o.base:null,j:o?fxJudge(o,peerFx(e.ty,k)):null}},jt=j=>j?` <em class="fx-j ${j.c}">${JDG[j.c][0]} ${JDG[j.c][1]}</em>`:'';
-  const last=dn[0]&&X(dn[0]),best=dn.map(X).filter(r=>r.x!=null).sort((a,b)=>b.x-a.x)[0];
-  const cell=(h,e,body)=>e?`<button class="st3" data-ev="${e.id}"><small>${h}</small><b>${esc(e.label)}</b><span>${body}</span></button>`:`<div class="st3"><small>${h}</small><b>—</b><span>${body}</span></div>`;
-  return {d:'',h:`<div class="st3w">${cell('いちばん新しい施策',last&&last.e,last?`${d===last.e.d?'今日':(d-last.e.d)+'日前'}｜${last.o?`${M[k].n} ${absTx(last.o.tot,k)}${jt(last.j)}`:'エンゲージメントは実施から3日後に出ます'}`:'まだ実施した施策がありません')}
-    ${cell('ここまでで、いちばんエンゲージメントが大きかった施策',best&&best.e,best?`${M[k].n}が平均の${fxX(best.x)}${jt(best.j)}`:'エンゲージメントが出そろうと表示されます')}
-    ${cell('次の施策',nx,nx?`${nx.d-d}日後｜${md(dateOf(T,nx.d))}`:'この先の施策の予定はありません')}</div>`}},{any:[3,6]});
 const evMax=X=>X.k===S.title?S.day:X.full?D1:X.today;
 /* 施策の登録：記事などから自動で取得したものは、そのまま登録する。宣伝担当は自分でも入力でき、どれも一覧から外せる */
 const ALL_TYPES=EV_TYPES.concat(['メディア露出','タイアップ','その他']),TYPE_CH={};EV_TYPES.forEach((t,i)=>TYPE_CH[t]=EV_TPL[i][1]);Object.assign(TYPE_CH,{'メディア露出':'PR','タイアップ':'PR','その他':'OWNED'});
@@ -3471,7 +3460,7 @@ I('acts','a_bonus','入場者特典の効き',12,[2],(T,d)=>{const W=Math.max(0,
 const SRC_NAME={1:'KARTE',2:'CAST',3:'SNS計測',4:'レビュー',5:'検索',6:'宣伝データ',B:'興収実績',S:'上映スケジュール',N:'公開記事'};
 const SRC_USE={
   h_verdict:[3,6,5,4,1],h_todo:[3,6,4,1,2,'N'],h_nums:[3,6,5,4,1,2],h_voice:[3,4,2],h_alert:[4,3],h_tl:[3,6,5,4,1,2],
-  a_today:[3,6,5,4,1],a_log:[3,6,'N',5,4,1],a_tl:[3,6,5,4,1,2],a_rank:[3,6,'N',5,4,1],a_ch:[3,6,'N',5,4,1],a_plan:[6,'N'],a_week:[3,6,5,4,1],
+  a_log:[3,6,'N',5,4,1],a_tl:[3,6,5,4,1,2],a_rank:[3,6,'N',5,4,1],a_ch:[3,6,'N',5,4,1],a_plan:[6,'N'],a_week:[3,6,5,4,1],
   a_score:[3,6,5,4],a_decomp:[3,6,5,4],a_axes:[3,6,5,4],a_flow:[6,3,1,'B',2],
   d_sum:[6,3],d_gloss:[],
   i_buzz:[3,5,6],i_search:[5,6],i_clip:[4,6],i_aware:[1,6],i_sat:[2,1],
@@ -3908,7 +3897,6 @@ I('acts','a_cum','宣伝の量とエンゲージメントの累計',12,[],(T,d)=
     <div class="sub-h">数の指標（累計）</div><div class="tw"><table class="ex-t cm-t"><tr><th>指標</th><th class="r">この作品の累計</th><th class="r">類似作の中央値</th><th>類似作との比</th><th class="r">順位</th></tr>${rows.join('')}</table></div>
     ${rr.length?`<div class="sub-h">率の指標（${md(dateOf(T,d))}時点の値）</div><div class="tw"><table class="ex-t cm-t"><tr><th>指標</th><th class="r">この作品</th><th class="r">類似作の中央値</th><th>類似作との差</th><th class="r">順位</th></tr>${rr.join('')}</table></div>`:''}
     <div class="note">類似作は、ジャンル・公開規模が近い${N}本です。比の帯は50%〜150%の範囲で、真ん中の線が100%です。行の色は、緑＝類似作より10%以上上、赤＝10%以上下（率の指標は差が中央値の10%以上）。どの作品も、公開日を基準に同じ時点（${relLbl(d)}）までをそろえて比べています。100%で類似作の真ん中と同じ。率の指標は累計ではなく、その日の値の差です。</div></div>`}},{any:[3,6]});
-(function(){const i=ITEMS.findIndex(x=>x.id==='a_cum'),it=ITEMS.splice(i,1)[0],j=ITEMS.findIndex(x=>x.id==='a_today');ITEMS.splice(j+1,0,it)})();
 SRC_USE.a_cum=[3,6,5,4,1,2,'N'];
 
 /* ================= 施策がどの層に効いたか（性別×年代、ふだん映画館に行く頻度） =================
@@ -4299,7 +4287,7 @@ PAGES.push({k:'repute',n:'評判',q:'どう語られ、どう評価されてい�
   ITEMS.forEach(it=>{if(it.page==='creative'){it.page='deliver';it.grp='mat'}});
   const L={
     home:{top:['h_verdict','h_todo','h_risk','h_bo','h_nums'],deep:['#エンゲージメントスコア','a_score','o_cmpts','#全体を見渡す','h_views','h_all']},
-    acts:{top:['a_today','a_log','a_answer'],deep:['a_bonus','a_seg','o_upside','a_flow']},
+    acts:{top:['a_log','a_answer'],deep:['a_bonus','a_seg','o_upside','a_flow']},
     interest:{top:['i_key','i_buzz','a_cum','i_aware','h_funnel','ux_B'],deep:['i_conv','i_pillars','i_notwant','u_pre2']},
     repute:{top:['r_key','h_alert','i_sent','i_words','i_sat','u_nps','u_wom'],deep:['#観た人の評価','i_score','i_mark','i_topics','i_updown','i_rwords','u_seg','#口コミの広がり','i_wom','u_repeat','#自社のほかの作品と比べる','o_cmpaud']},
     outlook:{top:['o_two','o_pos','o_money','o_final','o_long','o_bench','o_legs','o_similar','h_goal','o_simsat','#公開の規模と競合','o_supply','o_comp','o_ovl','u_rival'],deep:['#興収をくわしく','o_type','o_mult','o_how','u_format','o_curve','#公開の規模と競合をくわしく','o_winlose','o_slate','o_demand']}};
@@ -7324,7 +7312,6 @@ body.pg-open .sx-src{display:none}
   aiBox=function(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
     return `<div class="ai-box"><div class="ai-h"><span class="ai-ic">AI</span><b>データからの気づき</b><small>見本：本番では生成AIが、この画面の数字と施策の記録を読んで書きます</small><button class="btn ai-ask" data-xai="1">AIに聞く</button></div>${L.map(x=>`<div class="ai-n ${x.lv}" data-rv="${x.rl||''}"><b>${x.t}</b><span>${x.b}</span>${x.src?`<small class="ai-src" data-src="${esc(x.src)}"><em>もとにした数字</em>${esc(x.src)}</small>`:''}${x.go?`<button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>見る ›</button>`:''}</div>`).join('')}</div>`};
   /* 4 同じ日の施策：数字は1行にまとめ、分けて測れないと書く */
-  {const it=ITEMS.find(x=>x.id==='a_today');if(it)it.hide=()=>true}
   {const it=ITEMS.find(x=>x.id==='a_log');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{
     const sd=sameDayOf(T),gs=[...new Set(Object.values(sd).map(x=>x.all))].filter(a=>a[0].d<=d);if(!gs.length||!o||!o.h)return o;
     const tp=document.createElement('template');tp.innerHTML=o.h;let n=0;
