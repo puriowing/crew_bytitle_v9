@@ -4803,7 +4803,7 @@ render=function(){_render0();const s=$('#selRole');if(s)s.value=S.role;document.
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-xrv],[data-xm],[data-xc],[data-xlv],[data-xlw],[data-xom],[data-xgo],[data-xai],[data-xq]');if(!t)return;ev.stopPropagation();ev.preventDefault();const ds=t.dataset;
   if(ds.xai){openAI();return}
   if(ds.xq!=null){aiAnswer(+ds.xq);return}
-  if(ds.xrv){S.rv=ds.xrv;xSave();if(S.page!=='team')setPage('team');else render();return}
+  if(ds.xrv){closePanel();S.rv=ds.xrv;xSave();if(S.page!=='team')setPage('team');else render();return}
   if(ds.xgo){closePanel();setPage(ds.xgo);return}
   if(ds.xm)S.xm=ds.xm;if(ds.xc)S.xc=ds.xc;if(ds.xlv)S.lv=+ds.xlv;if(ds.xlw)S.lw=+ds.xlw;if(ds.xom)S.om=ds.xom;render()},true);
 
@@ -4818,7 +4818,7 @@ const AQ=[
 function openAI(){const T=cur(),d=S.day,rl=roleOf(S.role);
   $('#panel').innerHTML=`<button class="pn-x" aria-label="閉じる">×</button><span class="chip neu">AIに聞く（見本）</span><h2 style="margin:10px 0 4px">${T.name}｜${md(dateOf(T,d))}時点</h2><div class="note" style="margin-top:0">見る人：${rl.n}。本番では、生成AIがこの作品の全データ（施策の記録・各担当の数字・類似作）を読んで、根拠の数字とページへのリンクつきで答えます。</div>
   <div class="ai-qs">${AQ.map((x,i)=>`<button class="btn" data-xq="${i}">${x.q}</button>`).join('')}</div><div class="ai-in"><input id="aiQ" placeholder="自由に質問（例：TVの効果は？）"><button class="btn pri" id="aiGo">聞く</button></div><div id="aiA"></div>`;
-  document.body.classList.add('pn');const go=()=>{const q=$('#aiQ').value;const i=/前作|遅れ/.test(q)?1:/施策|効い/.test(q)?2:/担当|目標/.test(q)?3:/広告|配分|デジタル/.test(q)?4:/解禁|イベント|次/.test(q)?5:0;aiAnswer(i,q)};$('#aiGo').onclick=go;$('#aiQ').onkeydown=e=>{if(e.key==='Enter')go()}}
+  $('#panel').scrollTop=0;document.body.classList.add('pn');$('.pn-x').onclick=closePanel;const go=()=>{const q=$('#aiQ').value;const i=/前作|遅れ/.test(q)?1:/施策|効い/.test(q)?2:/担当|目標/.test(q)?3:/広告|配分|デジタル/.test(q)?4:/解禁|イベント|次/.test(q)?5:0;aiAnswer(i,q)};$('#aiGo').onclick=go;$('#aiQ').onkeydown=e=>{if(e.key==='Enter')go()}}
 function aiAnswer(i,q){const T=cur(),d=S.day,x=AQ[i];$('#aiA').insertAdjacentHTML('afterbegin',`<div class="ai-a"><div class="ai-aq">${q?esc(q):x.q}</div><div class="ai-at"><span class="ai-ic sm">AI</span>${x.f(T,d)}</div><button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>根拠のページを見る ›</button></div>`)}
 
 /* ================= アカウント管理：インフルエンサー・公式アカウントの追加と、フォロワーの自動更新 =================
