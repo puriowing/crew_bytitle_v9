@@ -6923,7 +6923,7 @@ body.pg-open .sx-src{display:none}
   const V=[],VW={},vd=(k,f,pg,n,t,c,o)=>{const x=Object.assign({k,f,pg,n,t,c},o||{});V.push(x);VW[k]=x};
   vd('cr','cr','deliver','素材ごとの成績','どの素材が、どれだけ反応を集めたか',['cr_rank','cr_detail'],{x:['acts']});
   vd('cr_wall','cr','deliver','素材の一覧','これまでに出した素材と、これから出す素材',['cr_wall']);
-  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_today','a_log'],{x:['h_ev'],sub:'log',tb:'効き目',ixT:'どれだけ効いたか・誰が反応したか・見込みは当たったか'});
+  vd('acts','acts','acts','施策の記録','どの施策が、どれだけ効いたか',['a_log'],{x:['h_ev'],sub:'log',tb:'効き目',ixT:'どれだけ効いたか・誰が反応したか・見込みは当たったか'});
   vd('acts_ans','acts','acts','施策の答え合わせ','公開前に見込んだ効果は、当たったか',['a_answer'],{sub:'log',tb:'見込みとの差'});
   vd('launch','acts','acts','施策の直後の反応','1つの施策の直後に、どう反応されたか',['l_sel','l_hour','l_off','l_voice','l_attr','l_cmp']);
   vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr'],{x:['aud_eng'],sub:'log',tb:'反応した人'});
@@ -7324,6 +7324,7 @@ body.pg-open .sx-src{display:none}
   aiBox=function(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
     return `<div class="ai-box"><div class="ai-h"><span class="ai-ic">AI</span><b>データからの気づき</b><small>見本：本番では生成AIが、この画面の数字と施策の記録を読んで書きます</small><button class="btn ai-ask" data-xai="1">AIに聞く</button></div>${L.map(x=>`<div class="ai-n ${x.lv}" data-rv="${x.rl||''}"><b>${x.t}</b><span>${x.b}</span>${x.src?`<small class="ai-src" data-src="${esc(x.src)}"><em>もとにした数字</em>${esc(x.src)}</small>`:''}${x.go?`<button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>見る ›</button>`:''}</div>`).join('')}</div>`};
   /* 4 同じ日の施策：数字は1行にまとめ、分けて測れないと書く */
+  {const it=ITEMS.find(x=>x.id==='a_today');if(it)it.hide=()=>true}
   {const it=ITEMS.find(x=>x.id==='a_log');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{
     const sd=sameDayOf(T),gs=[...new Set(Object.values(sd).map(x=>x.all))].filter(a=>a[0].d<=d);if(!gs.length||!o||!o.h)return o;
     const tp=document.createElement('template');tp.innerHTML=o.h;let n=0;
