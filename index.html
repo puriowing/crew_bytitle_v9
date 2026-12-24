@@ -1093,7 +1093,12 @@ body.plan-mode .mode-sw button.on{background:#f3dfae;color:#4a3a10}
 .sc-how table{margin-top:6px}
 #rpt{display:none}
 body.rp-on #rpt{display:block;position:fixed;inset:0;z-index:60;background:rgba(30,30,30,.55);overflow:auto;padding:20px 12px 60px}
-.rp-bar{max-width:820px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fff;border-radius:12px;padding:10px 14px;font-size:12px;color:var(--sub)}
+.rp-top{position:sticky;top:-20px;z-index:3;max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px 12px 0 0;padding:9px 10px 9px 16px;border-bottom:1px solid #e6e3dc}
+.rp-top b{font-size:15px;color:var(--ink);min-width:0}
+.rp-x{all:unset;cursor:pointer;box-sizing:border-box;margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px 0 14px;border-radius:999px;background:#2b2f33;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.rp-x:hover{background:#4a5057}
+.rp-x:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.rp-bar{max-width:820px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fff;border-radius:0 0 12px 12px;padding:10px 14px;font-size:12px;color:var(--sub)}
 .rp-bar b{font-size:14px;color:var(--ink)}.rp-bar span{flex:1;min-width:200px}
 .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
 .rp-page{max-width:820px;margin:0 auto;background:#fff;border-radius:6px;padding:34px 40px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:12.5px}
@@ -1107,7 +1112,7 @@ body.rp-on #rpt{display:block;position:fixed;inset:0;z-index:60;background:rgba(
 .rp-sec ul{margin:0;padding-left:18px}
 .rp-sec .todo{grid-template-columns:1fr 1fr}
 .rp-foot{border-top:1px solid var(--rule);padding-top:8px;font-size:10.5px;color:var(--sub)}
-@media print{body.rp-on>*:not(#rpt){display:none!important}body.rp-on{padding:0!important;background:#fff}body.rp-on #rpt{position:static;background:none;padding:0;overflow:visible}.rp-bar{display:none}.rp-page{box-shadow:none;max-width:none;padding:0}}
+@media print{body.rp-on>*:not(#rpt){display:none!important}body.rp-on{padding:0!important;background:#fff}body.rp-on #rpt{position:static;background:none;padding:0;overflow:visible}.rp-top,.rp-bar{display:none}.rp-page{box-shadow:none;max-width:none;padding:0}}
 @media print{.top,#panel,#scrim,#cmdk{display:none}.card{break-inside:avoid;box-shadow:none}}
 
 /* 宣伝設計：客層の地図 */
@@ -1812,6 +1817,8 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 #vaBar[hidden]{display:none}#vaBar b{font-size:13px}#vaBar span{flex:1;min-width:200px;color:rgba(255,255,255,.75)}
 @media(max-width:900px){#vaBar{bottom:76px}}
 .rp-bar #vaTitle{max-width:220px}
+@media (max-width:640px){.rp-bar .rp-aud{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;border-radius:18px}.rp-bar .rp-sp{display:none}.rp-top{padding:8px 8px 8px 14px}.rp-x{height:42px}}
+@media screen and (max-width:640px){.rp-page{padding:20px 16px}.rp-sec{overflow-x:auto}.rp-sec .ex-t td.r,.rp-sec .ex-t th{white-space:nowrap}.rp-sec .ex-t td:not(.r):nth-child(2){min-width:130px}.rp-sec .todo{grid-template-columns:1fr}}
 </style>
 <style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
@@ -3385,7 +3392,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-finback]
   if(t.dataset.finok!=null){finAll(T,S.day).forEach(f=>{if(!f.tg)F.v[f.id]=finVal(F,f)});F.done=finNow()}else{const k=t.dataset.finback;delete F.v[k];delete F.c[k];if(k==='media'){delete F.c.role;delete F.c.ax}delete F.done}
   finSave();render();window.scrollTo({top:y})},true);
 function openFinReport(){const T=cur();let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
-  el.innerHTML=`<div class="rp-bar"><b>宣伝コンセプト</b><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、資料としてそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" data-findl>ファイルをダウンロード</button><button class="btn" id="rpClose">閉じる</button></div><div class="rp-page cp-page">${conceptDoc(T)}</div>`;
+  el.innerHTML=`<div class="rp-top"><b>宣伝コンセプト</b><button class="rp-x" id="rpClose" title="閉じる（Escキーでも閉じます）"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>閉じる</button></div><div class="rp-bar"><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、資料としてそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" data-findl>ファイルをダウンロード</button></div><div class="rp-page cp-page">${conceptDoc(T)}</div>`;
   document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpClose').onclick=()=>document.body.classList.remove('rp-on')}
 /* SNSの中で、どの媒体が多いか */
 const SNS_N=['X','Instagram','YouTube','TikTok'];
@@ -4203,7 +4210,7 @@ let rptAud='in';
 const RPA=[['in','社内向け','社内の報告用。目標・費用を含みます。'],['board','委員会向け','製作委員会用。費用は載せません。'],['th','劇場向け','興行会社に渡す用。目標・費用は載せません。']];
 function openReport(a){if(typeof a==='string')rptAud=a;const T=cur(),d=S.day,A=RPA.find(x=>x[0]===rptAud);let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
   document.body.classList.remove('m-more');
-  el.innerHTML=`<div class="rp-bar"><b>報告書</b><span class="seg rp-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-rpaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpCsv">日ごとの数字（CSV）</button><button class="btn" id="rpClose">閉じる</button></div>${rptAud==='in'?reportHTML(T,d):rptAud==='board'?rpBoard(T,d):rpTheater(T,d)}`;
+  el.innerHTML=`<div class="rp-top"><b>報告書</b><button class="rp-x" id="rpClose" title="閉じる（Escキーでも閉じます）"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>閉じる</button></div><div class="rp-bar"><span class="seg rp-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-rpaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpCsv">日ごとの数字（CSV）</button></div>${rptAud==='in'?reportHTML(T,d):rptAud==='board'?rpBoard(T,d):rpTheater(T,d)}`;
   document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpCsv').onclick=dailyCSV;$('#rpClose').onclick=()=>document.body.classList.remove('rp-on');
   el.querySelectorAll('[data-rpaud]').forEach(b=>b.onclick=()=>openReport(b.dataset.rpaud));
   document.dispatchEvent(new CustomEvent('crew:report',{detail:{el,aud:rptAud}}))}
@@ -4212,7 +4219,7 @@ $('#moreBox .more-btns').insertAdjacentHTML('afterend',`<div class="oth-l"><smal
 /* 施策ごとの報告書：サイドのパネルと同じ中身を、1枚の資料にする */
 function openEvReport(id){const T=cur(),d=S.day,e=T.ev.find(x=>x.id===id);if(!e)return;const c=CH[e.ch],done=e.d<=d,k=magKeys()[0],o=done&&!isAd(e)&&k?absUp(T,e,k,d):null,j=o?fxJudge(o,peerFx(e.ty,k)):null,ef=!isAd(e)&&e.d+2<=d?evEff(T,e,d):null;
   let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
-  el.innerHTML=`<div class="rp-bar"><b>施策の報告書</b><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、社内の共有にそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rpClose">閉じる</button></div>
+  el.innerHTML=`<div class="rp-top"><b>施策の報告書</b><button class="rp-x" id="rpClose" title="閉じる（Escキーでも閉じます）"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>閉じる</button></div><div class="rp-bar"><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、社内の共有にそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button></div>
    <div class="rp-page rp-ev"><div class="rp-head"><span class="rp-po">${poster(T,{fit:'slice'})}</span><div><small>施策の報告｜${T.name}</small><h1>${esc(e.label)}</h1><p>${c.n}・${e.ty}｜${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,eEnd(e)))+'（'+e.len+'日間）':''}（${relLbl(e.d)}）${e.cost?`｜費用 ${fN(e.cost*1e4)}円`:''}</p></div></div>
    <div class="rp-sec"><h2>まとめ</h2>${!done?'<p>これから実施する施策です。実施の3日後から、エンゲージメントの前後比較が出ます。</p>':`<div class="kpis">${o?kpi('実施から3日間の'+M[k].n,absTx(o.tot,k),'',`平均の3日分 ${fN(o.base)}${M[k].u}`):''}${j?kpi('類似作と比べて',JDG[j.c][0]+' '+{g:'伸びが大きい',m:'同じくらい',b:'伸びが小さい'}[j.c],'',`平均の${fxX(j.x)}／類似作は${fxX(j.px)}`):''}${ef!=null?kpi('効き具合',ef,'','類似作の同じ種類の中の位置（0〜100）'):''}</div>${isAd(e)?'<p>広告は出稿量で結果が変わるため、ほかの施策と同じ3日間の比較はしていません。期間中のエンゲージメントは、下の「くわしい内容」にあります。</p>':!o?'<p>実施から3日たっていないため、集計中です。</p>':''}`}</div>
    <div class="rp-sec rp-body"><h2>くわしい内容</h2>${evDetail(T,e,d)}</div>
@@ -4220,6 +4227,8 @@ function openEvReport(id){const T=cur(),d=S.day,e=T.ev.find(x=>x.id===id);if(!e)
   el.querySelectorAll('details').forEach(x=>x.open=true);closePanel();document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpClose').onclick=()=>document.body.classList.remove('rp-on')}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-evrpt]');if(!t)return;ev.stopPropagation();openEvReport(+t.dataset.evrpt)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('rp-on'))document.body.classList.remove('rp-on')});
+/* 報告書の外側（暗いところ）を押しても閉じる。文字を選んで外で離したときは閉じない */
+{let dn=null;document.addEventListener('pointerdown',e=>{dn=e.target},true);document.addEventListener('click',e=>{const r=$('#rpt');if(r&&e.target===r&&dn===r&&r.querySelector('#rpClose'))document.body.classList.remove('rp-on')})}
 
 /* スマホ幅で表をカードにするため、各セルに列名を持たせる */
 function tblLabels(root){$$('table.ex-list,table.cm-t',root).forEach(tb=>{const hs=[...tb.rows[0].cells].map(c=>c.textContent.trim());
@@ -4370,7 +4379,7 @@ const agT=()=>{const d0=TITLE_DEFS[0].dist;return TITLE_DEFS.filter(t=>t.dist===
 function vaBar(){let b=$('#vaBar');if(!b){b=document.createElement('div');b.id='vaBar';document.body.appendChild(b)}
   b.hidden=S.va!=='ag';if(S.va==='ag')b.innerHTML=`<b>宣伝会社の見え方（見本）</b><span>配給会社に招待された${agT().length}作品だけを開けます。費用・目標を見せるかは配給会社が決めます。</span><button class="btn" data-vaoff>見え方を戻す</button>`}
 function openExView(k){const T=TT[k]||cur(),L=TITLE_DEFS;let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
-  el.innerHTML=`<div class="rp-bar"><b>興行会社の見え方（見本）</b><select id="vaTitle" class="sel" aria-label="上映する作品">${L.map(t=>`<option value="${t.k}" ${t.k===T.k?'selected':''}>${t.name}</option>`).join('')}</select><span class="rp-d">上映する作品の、劇場向けの1枚だけを見られます。目標・費用・施策ごとの数字は見られません。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" data-vaoff>見え方を戻す</button></div>${rpTheater(T,T.today)}`;
+  el.innerHTML=`<div class="rp-top"><b>興行会社の見え方（見本）</b><button class="rp-x" data-vaoff><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>見え方を戻す</button></div><div class="rp-bar"><select id="vaTitle" class="sel" aria-label="上映する作品">${L.map(t=>`<option value="${t.k}" ${t.k===T.k?'selected':''}>${t.name}</option>`).join('')}</select><span class="rp-d">上映する作品の、劇場向けの1枚だけを見られます。目標・費用・施策ごとの数字は見られません。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button></div>${rpTheater(T,T.today)}`;
   document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#vaTitle').onchange=e=>openExView(e.target.value)}
 function setVa(v){S.va=v;closePanel();
   if(v==='ag'){const a=agT();if(!a.includes(S.title)){S.title=a[0];S.day=TT[a[0]].today;S.openEv=null}document.body.classList.remove('rp-on');render();vaBar()}
@@ -6229,7 +6238,7 @@ RPA.push(['rv','公開後の振り返り','公開後検証の会議用の下書�
 {const _or=openReport;openReport=function(a){if(typeof a==='string')rptAud=a;if(rptAud!=='rv')return _or(a);
   const T=cur(),d=S.day,A=RPA.find(x=>x[0]==='rv');let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
   document.body.classList.remove('m-more');
-  el.innerHTML=`<div class="rp-bar"><b>報告書</b><span class="seg rp-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-rpaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rvCopy" title="問い・根拠・書き込みを、文章のままコピーします（ドキュメントやスライドに貼れます）">下書きを文章でコピー</button><button class="btn" id="rvClear">書き込みを消す</button><button class="btn" id="rpClose">閉じる</button></div>${rvReport(T,d)}`;
+  el.innerHTML=`<div class="rp-top"><b>報告書</b><button class="rp-x" id="rpClose" title="閉じる（Escキーでも閉じます）"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>閉じる</button></div><div class="rp-bar"><span class="seg rp-aud">${RPA.map(x=>`<button class="${x[0]===rptAud?'on':''}" data-rpaud="${x[0]}">${x[1]}</button>`).join('')}</span><span class="rp-d">${A[2]}PDFは印刷の画面から保存できます。</span><i class="rp-sp"></i><button class="btn pri" id="rpPrint">印刷・PDFにする</button><button class="btn" id="rvCopy" title="問い・根拠・書き込みを、文章のままコピーします（ドキュメントやスライドに貼れます）">下書きを文章でコピー</button><button class="btn" id="rvClear">書き込みを消す</button></div>${rvReport(T,d)}`;
   document.body.classList.add('rp-on');el.scrollTop=0;$('#rpPrint').onclick=()=>window.print();$('#rpClose').onclick=()=>document.body.classList.remove('rp-on');
   el.querySelectorAll('[data-rpaud]').forEach(b=>b.onclick=()=>openReport(b.dataset.rpaud));
   el.querySelectorAll('[data-rvk]').forEach(b=>b.addEventListener('input',()=>{const o=rvLoad(T),v=b.innerText.replace(/\n{3,}/g,'\n\n').trim();if(v)o[b.dataset.rvk]=v;else delete o[b.dataset.rvk];rvSave(T,o)}));
