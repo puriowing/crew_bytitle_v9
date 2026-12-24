@@ -7235,7 +7235,7 @@ body.pg-open .sx-src{display:none}
   /* 山の近くでは、いちばん高い日に合わせる */
   const pkAt=(ev,R)=>{if(document.body.classList.contains('lyA-plan'))return null;const r=tr.getBoundingClientRect(),L=lo(),H=hi(),px=ev.clientX-r.left;let b=null,bd=R||16;peaksOf(cur()).forEach(p=>{if(p.x<L||p.x>H)return;const q=Math.abs((p.x-L)/(H-L)*r.width-px);if(q<=bd){bd=q;b=p}});return b};
   const pkMark=x=>tr.querySelectorAll('.tlb-pk').forEach(b=>b.classList.toggle('nr',x!=null&&+b.dataset.pk===x));
-  const pick=(v,k)=>{popAt=k?{k,x:v}:null;if(v!==S.day){S.day=v;render()}else draw()};
+  const pick=(v,k)=>{tip.classList.remove('on');popAt=k?{k,x:v}:null;if(v!==S.day){S.day=v;render()}else draw()};
   let drag=null;
   tr.addEventListener('pointerdown',ev=>{if(mob()||ev.button!==0||ev.target.closest('button'))return;drag={v:dayAt(ev),pk:rowAt(ev.clientY)==='rx'?pkAt(ev):null,x0:ev.clientX,y:ev.clientY,mv:false};tr.setPointerCapture(ev.pointerId);tr.classList.remove('hov');tip.classList.remove('on');ev.preventDefault()});
   tr.addEventListener('pointermove',ev=>{if(drag){if(Math.abs(ev.clientX-drag.x0)>4){drag.mv=true;pop.hidden=true}drag.v=dayAt(ev);if(drag.mv){const p=pkAt(ev);drag.pk=p;if(p)drag.v=p.x;movePin(drag.v);pkMark(p&&p.x);if(p)whyTip(p,ev);else tip.classList.remove('on')}return}
