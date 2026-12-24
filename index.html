@@ -1823,7 +1823,7 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
     <button id="acctChip" class="chip acct-chip" data-fw hidden title="見える範囲（配給会社ごとの仕切り）"></button>
     <div class="datebox">
       <span id="phaseChip" class="chip"></span>
-      <input id="day" type="range" aria-label="基準日">
+      <input id="day" type="range" aria-label="表示する日を選ぶ">
       <span id="dateLbl" class="num"></span>
       <button id="btnToday" class="btn" style="padding:3px 10px">今日</button>
     </div>
@@ -2290,14 +2290,14 @@ function journal(T,d){if(S.jw!=='mag'&&!mAvail(S.jw,d))S.jw='mag';S.cmp='none';
   const vv=vals.concat(pvals||[]).filter(v=>v!=null),vmx=niceMax(Math.max(...vv,1e-9)*1.02),vmn=rate?Math.floor(Math.min(...vv)*0.98):0;
   const evs=T.ev.filter(e=>e.d>=a&&e.d<=b&&!isAd(e)).sort((p,q)=>p.d-q.d||p.id-q.id);evs.forEach((e,n)=>no[e.id]=n+1);
   const bands=T.ev.filter(e=>(e.len||1)>1&&e.d<=b&&eEnd(e)>=a).map(e=>{const x0=Math.max(0,(e.d-a)/(b-a)*100),x1=(Math.min(eEnd(e),b)-a)/(b-a)*100;return `<button data-jev="${e.id}" class="hband ${e.d>d?'plan':''}" style="left:${x0}%;width:${Math.max(x1-x0,.5)}%;bottom:${e.ch==='PAID_TV'?9:1}px;background:${CH[e.ch].c}" title="${esc(e.label)}（${e.len}日間）"></button>`}).join('');
-  const over=bands+`<i class="hnow" style="left:${(d-a)/(b-a)*100}%"><span>${d===T.today?'今日':'基準日'}</span></i>`+evs.map(e=>{const v=e.d>d?null:gv(e.d),y=v==null?100:clamp(100-(v-vmn)/((vmx-vmn)||1)*100,0,100);
+  const over=bands+`<i class="hnow" style="left:${(d-a)/(b-a)*100}%"><span>${d===T.today?'今日':'選んだ日'}</span></i>`+evs.map(e=>{const v=e.d>d?null:gv(e.d),y=v==null?100:clamp(100-(v-vmn)/((vmx-vmn)||1)*100,0,100);
     return `<button class="hd ${e.d>d?'plan':''} ${S.openEv===e.id?'on':''}" data-jev="${e.id}" style="left:${(e.d-a)/(b-a)*100}%;top:${y}%;background:${CH[e.ch].c};color:${CH[e.ch].c}" title="${md(dateOf(T,e.d))} ${esc(e.label)}" aria-label="${esc(e.label)}"><b>${no[e.id]}</b></button>`}).join('');
   const hchart=`<div class="jl-chart"><div class="jl-ct"><span><i class="cdot" style="background:${col}"></i>${nm}${cum?'（累計）':''}</span><b class="num">${fm(gv(d))}<small>${un}</small></b>${pcmp&&pvals[d-a]!=null?`<span style="font-size:12px;color:var(--sub)">類似作の中央値 <b class="num" style="color:var(--ink)">${fm(pvals[d-a])}${un}</b></span>`:''}<span class="jl-cs">番号は下の施策と同じです。押すと、その施策が開きます。点線の丸は、これから実施する施策。下の色の帯は広告の期間です（押すと内容が開きます）</span></div>${chart(T,[{n:nm+(cum?'（累計）':''),vals,c:col,fill:true}].concat(pcmp?[{n:'類似作の中央値（公開日をそろえた同じ時期）',vals:pvals,c:COL.cmpLine,dash:true,w:1.6}]:[]),{a,b,u:isMag?'':un,h:200,max:vmx,min:vmn,over})}${cum?'<div class="note" style="margin-top:6px">累計は、公開12週前からの合計です。</div>':''}
     <div class="lg">${Object.values(CH).map(c=>`<span><i class="dot" style="background:${c.c}"></i>${c.n}</span>`).join('')}</div></div>`;
   const row=(cls,dt,body)=>`<div class="jl-row ${cls}"><div class="jl-d">${dt}</div><div class="jl-c">${body}</div></div>`;
-  const asc=S.jo!=='desc',nowA=row('now',`<b class="jl-nowp">${d===T.today?'今日':'基準日'}</b>`,`<span class="jl-nowt">${md(dateOf(T,d))}｜${relLbl(d)}</span><i class="jl-nl"></i>${frows.length?`<button class="jl-sec in" data-jsec="fut" aria-expanded="${oF}"><i>${oF?'－':'＋'}</i>これからの施策 ${nF}件${oF||!nx?'':`<span>次は ${nx.d-d}日後「${nx.label}」</span>`}${oF?'':nwT(nwF)}</button>`:''}`);
+  const asc=S.jo!=='desc',nowA=row('now',`<b class="jl-nowp">${d===T.today?'今日':'選んだ日'}</b>`,`<span class="jl-nowt">${md(dateOf(T,d))}｜${relLbl(d)}</span><i class="jl-nl"></i>${frows.length?`<button class="jl-sec in" data-jsec="fut" aria-expanded="${oF}"><i>${oF?'－':'＋'}</i>これからの施策 ${nF}件${oF||!nx?'':`<span>次は ${nx.d-d}日後「${nx.label}」</span>`}${oF?'':nwT(nwF)}</button>`:''}`);
   const body=asc?sec('past','これまで',oP,oP?'実施した施策。上が古い日':`実施 ${nP}件${nwT(nwP)}`)+(oP?rows.slice().reverse():[]).map(r=>r.ev?row('ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi===0?'<em>公開日</em>':relLbl(r.hi)}</span>`,r.ev.map(card).join('')):row('gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${gapTx(r)}</span>`)).join('')+nowA+(oF?frows.slice().reverse():[]).map(r=>r.ev?row('plan ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi-d}日後${r.hi===0?'｜<em>公開日</em>':''}</span>`,r.ev.map(card).join('')):row('plan gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${fgap(r)}</span>`)).join('')
-    :(frows.length?sec('fut','これから',oF,oF?'予定している施策。数字は、同じ種類の過去の施策での3日間の目安':`予定 ${nF}件｜次は ${nx.d-d}日後「${nx.label}」${nwT(nwF)}`):'')+(oF?frows:[]).map(r=>r.ev?row('plan ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi-d}日後${r.hi===0?'｜<em>公開日</em>':''}</span>`,r.ev.map(card).join('')):row('plan gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${fgap(r)}</span>`)).join('')+row('now',`<b class="jl-nowp">${d===T.today?'今日':'基準日'}</b>`,`<span class="jl-nowt">${md(dateOf(T,d))}｜${relLbl(d)}</span><i class="jl-nl"></i><button class="jl-sec in" data-jsec="past" aria-expanded="${oP}"><i>${oP?'－':'＋'}</i>これまでの施策 ${nP}件${oP?'':nwT(nwP)}</button>`)+(oP?rows:[]).map(r=>r.ev?row('ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi===0?'<em>公開日</em>':relLbl(r.hi)}</span>`,r.ev.map(card).join('')):row('gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${gapTx(r)}</span>`)).join('');
+    :(frows.length?sec('fut','これから',oF,oF?'予定している施策。数字は、同じ種類の過去の施策での3日間の目安':`予定 ${nF}件｜次は ${nx.d-d}日後「${nx.label}」${nwT(nwF)}`):'')+(oF?frows:[]).map(r=>r.ev?row('plan ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi-d}日後${r.hi===0?'｜<em>公開日</em>':''}</span>`,r.ev.map(card).join('')):row('plan gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${fgap(r)}</span>`)).join('')+row('now',`<b class="jl-nowp">${d===T.today?'今日':'選んだ日'}</b>`,`<span class="jl-nowt">${md(dateOf(T,d))}｜${relLbl(d)}</span><i class="jl-nl"></i><button class="jl-sec in" data-jsec="past" aria-expanded="${oP}"><i>${oP?'－':'＋'}</i>これまでの施策 ${nP}件${oP?'':nwT(nwP)}</button>`)+(oP?rows:[]).map(r=>r.ev?row('ev',`<b class="num">${md(dateOf(T,r.hi))}</b><span>${r.hi===0?'<em>公開日</em>':relLbl(r.hi)}</span>`,r.ev.map(card).join('')):row('gap',`<span>${md(dateOf(T,r.lo))}〜</span>`,`<span class="jl-g">${gapTx(r)}</span>`)).join('');
   return `${hchart}<div class="jl" style="--nc:${ck.length}">
    <div class="jl-row head"><div class="jl-d"></div><div class="jl-c"><div class="jl-h hdr"><span class="jl-hn">数字は、施策を実施した日からの3日間の合計。小さい数字は、平均の3日分。色つきは、平均の1.5倍以上。広告は、出稿量やターゲティングで結果が変わるため、数字の列には並べません</span>${ck.map(k=>`<span class="jl-v"><i class="cdot" style="background:${M[k].c}"></i>${M[k].n}</span>`).join('')}</div></div></div>
    ${body}</div>`}
@@ -2448,14 +2448,14 @@ I('acts','a_week','週ごとの振り返り',6,[],(T,d)=>{const ks=['buzz','oeng
 function adAgg(T,d){const spD=sumR(T,'aspD',D0,d),spT=sumR(T,'aspT',D0,d),imp=sumR(T,'aimp',D0,d),clk=sumR(T,'aclk',D0,d),vw=sumR(T,'aview',D0,d),impD=spD/T.cpmD*1000;
   return {sp:spD+spT,spD,spT,imp,impD,clk,vw,cpm:imp?(spD+spT)/imp*1000:null,ctr:impD?clk/impD*100:null,vtr:impD?vw/impD*100:null,cpv:vw?spD/vw:null}}
 I('deliver','d_sum','広告のまとめ',12,[6],(T,d)=>{const a=adAgg(T,d);if(!a.sp)return {d:'',h:'<div class="empty">この日までに広告の出稿はありません。</div>'};
-  return {d:'基準日までの累計',h:`<div class="kpis">${kpi('広告費',fN(a.sp),'円')}${kpi('表示回数',fN(a.imp),'回')}${kpi('1000回表示あたりの費用',fN(a.cpm),'円')}${kpi('クリック率',f2(a.ctr),'%','デジタル広告')}${kpi('動画が最後まで見られた率',f1(a.vtr),'%','デジタル広告')}${kpi('動画1回あたりの費用',f1(a.cpv),'円')}${kpi('届いた人数（推計）',fN(a.imp/3.2),'人')}${has(3)?kpi('話題1件あたりの広告費',fN(a.sp/sumR(T,'buzz',D0,d)),'円'):''}</div>`}});
+  return {d:d===T.today?'今日までの累計':'選んだ日までの累計',h:`<div class="kpis">${kpi('広告費',fN(a.sp),'円')}${kpi('表示回数',fN(a.imp),'回')}${kpi('1000回表示あたりの費用',fN(a.cpm),'円')}${kpi('クリック率',f2(a.ctr),'%','デジタル広告')}${kpi('動画が最後まで見られた率',f1(a.vtr),'%','デジタル広告')}${kpi('動画1回あたりの費用',f1(a.cpv),'円')}${kpi('届いた人数（推計）',fN(a.imp/3.2),'人')}${has(3)?kpi('話題1件あたりの広告費',fN(a.sp/sumR(T,'buzz',D0,d)),'円'):''}</div>`}});
 function mediaRows(T,d){const a=adAgg(T,d),r=R(T,3);const rows=MEDIA.map(m=>{const sp=a.spD*m[1],cpm=m[2]*(0.9+r()*0.2),imp=sp/cpm*1000;return {n:m[0],sp,imp,cpm,ctr:m[3]*(0.85+r()*0.3)*(0.8+T.q*0.4),vtr:m[4]*(0.9+r()*0.2)}});
   if(a.spT)rows.push({n:'TV',sp:a.spT,imp:a.spT/T.cpmT*1000,cpm:T.cpmT,ctr:null,vtr:null});return rows}
 /* 媒体の色は各サービスの色に寄せる（TikTokはXと見分けるため青緑、TVはTV施策の色） */
 const MEDIA_C={YouTube:'#e62117',X:'#16181c',Instagram:'#c13584',TikTok:'#00a6ad',TV:'#9f5463'};
 const MCOL=['#5b6f9c','#a06a86','#b08040','#4a8f6d','#45aec5'],mcol=(n,i)=>MEDIA_C[n]||MCOL[i%MCOL.length];
 I('deliver','d_media','媒体別の効率',7,[6],(T,d)=>{const rows=mediaRows(T,d);if(!sumA(rows.map(r=>r.sp)))return {d:'',h:'<div class="empty">この日までに広告の出稿はありません。</div>'};
-  return {d:'基準日までの累計',h:`${stack(rows.map((r,i)=>({l:r.n,v:r.sp,c:mcol(r.n,i)})))}<div class="note" style="margin-bottom:10px">広告費の配分</div>
+  return {d:d===T.today?'今日までの累計':'選んだ日までの累計',h:`${stack(rows.map((r,i)=>({l:r.n,v:r.sp,c:mcol(r.n,i)})))}<div class="note" style="margin-bottom:10px">広告費の配分</div>
   <div class="tw"><table><tr><th>媒体</th><th class="r">広告費</th><th class="r">表示回数</th><th class="r">1000回あたり</th><th class="r">クリック率</th><th class="r">最後まで見られた率</th></tr>
   ${rows.map((r,i)=>`<tr><td><i class="cdot" style="background:${mcol(r.n,i)}"></i>${r.n}</td><td class="r">${fN(r.sp)}円</td><td class="r">${fN(r.imp)}</td><td class="r">${fN(r.cpm)}円</td><td class="r">${r.ctr==null?'—':f2(r.ctr)+'%'}</td><td class="r">${r.vtr==null?'—':f1(r.vtr)+'%'}</td></tr>`).join('')}</table></div>`}});
 I('deliver','d_trend','広告の表示回数の推移',5,[6],(T,d)=>({d:'1日ごと',h:chart(T,[{n:'広告の表示',vals:slice(T,'aimp',D0,Math.max(d,0),d),c:M.aimp.c,fill:true}],{a:D0,b:Math.max(d,0),u:'回',h:170,marks:T.ev.filter(e=>e.ch.startsWith('PAID')).map(e=>({d:e.d,c:CH[e.ch].c}))})}));
@@ -2479,7 +2479,7 @@ I('deliver','d_owned','公式SNSの伸び',6,[6],(T,d)=>{const i7=sumR(T,'oimp',
   return {d:'表示回数の推移',h:`<div class="kpis" style="margin-bottom:12px">${kpi('フォロワー',fN(fo),'人')}${kpi('直近7日の表示',fN(i7),'回')}${kpi('直近7日のエンゲージメント',fN(e7),'件')}${kpi('エンゲージメント率',f2(e7/i7*100),'%')}</div>
    ${chart(T,[{n:'表示回数',vals:slice(T,'oimp',D0,Math.max(d,0),d),c:M.oimp.c,fill:true}],{a:D0,b:Math.max(d,0),u:'回',h:140,marks:T.ev.filter(e=>e.ch==='OWNED').map(e=>({d:e.d,c:CH.OWNED.c}))})}`}});
 I('deliver','d_plat','公式SNSの媒体別',6,[6],(T,d)=>{const r=R(T,6),i=sumR(T,'oimp',D0,d),sh=dist(r,[40,28,20,12],.4);
-  return {d:'基準日までの累計',h:`<div class="tw"><table><tr><th>媒体</th><th class="r">投稿</th><th class="r">表示回数</th><th class="r">エンゲージメント</th><th class="r">エンゲージメント率</th></tr>${['X','Instagram','TikTok','YouTube'].map((p,k)=>{const im=i*sh[k]/100,er=2+r()*4;return `<tr><td><i class="cdot" style="background:${mcol(p,k)}"></i>${p}</td><td class="r">${Math.round((d-D0)/(2+k))}</td><td class="r">${fN(im)}</td><td class="r">${fN(im*er/100)}</td><td class="r">${f2(er)}%</td></tr>`}).join('')}</table></div>`}});
+  return {d:d===T.today?'今日までの累計':'選んだ日までの累計',h:`<div class="tw"><table><tr><th>媒体</th><th class="r">投稿</th><th class="r">表示回数</th><th class="r">エンゲージメント</th><th class="r">エンゲージメント率</th></tr>${['X','Instagram','TikTok','YouTube'].map((p,k)=>{const im=i*sh[k]/100,er=2+r()*4;return `<tr><td><i class="cdot" style="background:${mcol(p,k)}"></i>${p}</td><td class="r">${Math.round((d-D0)/(2+k))}</td><td class="r">${fN(im)}</td><td class="r">${fN(im*er/100)}</td><td class="r">${f2(er)}%</td></tr>`}).join('')}</table></div>`}});
 I('deliver','d_posts','投稿別のエンゲージメント',6,[6],(T,d)=>({d:'直近7日間・エンゲージメントの大きい順',h:`<div class="tw"><table><tr><th>投稿</th><th>媒体</th><th class="r">表示</th><th class="r">エンゲージメント</th><th class="r">エンゲージメント率</th></tr>${posts(T,d,6).map((p,i)=>`<tr><td><span class="tthumb">${sqImg(T,T.seed*47+i+d,'')}</span>${p.t}</td><td><i class="cdot" style="background:${mcol(p.pf,0)}"></i>${p.pf}</td><td class="r">${fN(p.imp)}</td><td class="r">${fN(p.eng)}</td><td class="r">${f2(p.eng/p.imp*100)}%</td></tr>`).join('')}</table></div>`}));
 I('deliver','d_lift','広告のあとに検索が増えたか',6,[5,6],(T,d)=>{const rows=T.ev.filter(e=>e.ch.startsWith('PAID')&&e.d+2<=d).map(e=>({l:e.label,v:Math.max(0,uplift(T,e,'search',d)),c:CH[e.ch].c}));
   return {d:'出稿開始の前後で、検索がどれだけ増えたか',h:rows.length?bars(rows,{fmt:v=>'+'+f1(v),u:'%'}):'<div class="empty">出稿から3日たつと表示されます。</div>'}});
@@ -3485,7 +3485,7 @@ function castGuide(T,d){const sp=S.phase;S.phase=3;const post=ITEMS.filter(it=>(
   return `<details class="castg int-only" ${S.castOpen?'open':''}><summary><b>CAST（鑑賞後アンケート）の使い道</b><span>公開前は類似作の回答を、公開後はこの作品の回答を使います。${sp<2?'「②CAST開始後」から加わります。':sp<3&&isPre?'公開前の項目は「③蓄積後」から加わります。':isPre?'いまは公開前の表示です。':'いまは公開後の表示です。'}</span></summary>
    <div class="cg-row ${sp===3&&isPre?'cur':''}"><div class="cg-h"><b>公開前</b>類似作を観た人の回答を、手がかりにする<button class="btn" data-day="${preDay}" data-cgp>公開前の表示にする</button></div><div class="cg-c">${chips(pre,preDay,sp===3&&isPre)}</div></div>
    <div class="cg-row ${sp>=2&&!isPre?'cur':''}"><div class="cg-h"><b>公開後</b>この作品を観た人の回答で、確かめる<button class="btn" data-day="2" data-cgp>公開3日目にする</button><button class="btn" data-day="20" data-cgp>公開3週目にする</button></div><div class="cg-c">${chips(post,20,sp>=2&&!isPre)}</div></div>
-   <div class="note">項目を押すと、「③蓄積後」・その時期の表示に切り替えて、その項目へ移動します。基準日は、上のスライダーでも公開後まで動かせます。</div></details>`}
+   <div class="note">項目を押すと、「③蓄積後」・その時期の表示に切り替えて、その項目へ移動します。表示する日は、上のスライダーでも公開後まで動かせます。</div></details>`}
 
 /* ================= ビジュアル素材（ポスター・映像・写真・SNS投稿） =================
    本番は配給会社から受け取った画像・動画のサムネイルを使う。見本では作品ごとに絵を描いている */
@@ -4000,7 +4000,7 @@ SRC_USE.u_age=[2,1,4];SRC_USE.u_freq=[2,1,4];
 function mTrend(T,k,d,marks,h){const b=Math.max(d,0);return chart(T,[{n:'類似作の幅（真ん中の半分）',band:peerBand(k,D0,b),c:'#8a929a'},{n:'この作品',vals:slice(T,k,D0,b,d),c:M[k].c}],{a:D0,b,u:M[k].u,h:h||170,marks})}
 function mWk(T,k,d){const w=wkChange(T,k,d),pos=posOf(T,k,d);return kpi('直近7日の'+M[k].n.replace(/^(広告|公式SNS)の/,''),fN(sumR(T,k,d-6,d)),M[k].u,`${w==null?'':'前の週より '+(w>=0?'+':'')+f1(w)+'%'}${pos!=null?`${w==null?'':'｜'}類似作の同じ時期で ${TIERS[tierOf(pos)]}`:''}`)}
 I('deliver','m_admix','媒体別の出稿量',5,[6],(T,d)=>{const rows=mediaRows(T,d),sp=sumA(rows.map(r=>r.sp));if(!sp)return {d:'',h:'<div class="empty">この日までに広告の出稿はありません。</div>'};
-  return {d:'基準日までの累計',h:`${stack(rows.map((r,i)=>({l:r.n,v:r.sp,c:mcol(r.n,i)})))}<div class="note" style="margin-bottom:10px">広告費の配分</div>
+  return {d:d===T.today?'今日までの累計':'選んだ日までの累計',h:`${stack(rows.map((r,i)=>({l:r.n,v:r.sp,c:mcol(r.n,i)})))}<div class="note" style="margin-bottom:10px">広告費の配分</div>
   <div class="tw"><table><tr><th>媒体</th><th class="r">広告費</th><th class="r">配分</th><th class="r">表示回数</th></tr>
   ${rows.map((r,i)=>`<tr><td><i class="cdot" style="background:${mcol(r.n,i)}"></i>${r.n}</td><td class="r">${fN(r.sp)}円</td><td class="r">${Math.round(r.sp/sp*100)}%</td><td class="r">${fN(r.imp)}</td></tr>`).join('')}</table></div>
   <div class="note">表示単価やクリック率などの効率は、広告のレポート（別のダッシュボード）で確認します。</div>`}});
@@ -4043,8 +4043,8 @@ function planEmpty(T,d){const pre=true,ph=S.phase>=3,pd=Math.min(T.today,-1)<0?M
     <div class="fm-b">${S.client?'':'<button class="btn" data-p="3">「③蓄積後」の表示にする</button>'}<button class="btn" data-planx>効果測定に切り替える</button></div></div>`;
   return `<div class="card plan-empty"><h2>この条件では、宣伝設計は表示できません</h2><ul>
     ${ph?'':S.client?'<li>宣伝設計は、いまご利用のデータの範囲では表示できません。</li>':'<li>宣伝設計は、類似作を劇場で観た人の回答（CAST）を使うため、Phase 3 から使えます。</li>'}
-    ${pre?'':'<li>宣伝設計は、公開前に宣伝を組み立てるための画面です。いまの基準日は公開後です。</li>'}</ul>
-    <div class="fm-b">${pre?'':`<button class="btn" data-plandays="${d<0?d:-30}">基準日を公開30日前にする</button>`}${ph||S.client?'':'<button class="btn" data-p="3">Phase 3 にする</button>'}<button class="btn" data-planx>効果測定に切り替える</button></div></div>`}
+    ${pre?'':'<li>宣伝設計は、公開前に宣伝を組み立てるための画面です。いま選んでいる日は公開後です。</li>'}</ul>
+    <div class="fm-b">${pre?'':`<button class="btn" data-plandays="${d<0?d:-30}">公開30日前の表示に切り替える</button>`}${ph||S.client?'':'<button class="btn" data-p="3">Phase 3 にする</button>'}<button class="btn" data-planx>効果測定に切り替える</button></div></div>`}
 $('#swNote').onclick=()=>{S.quiet=!S.quiet;render()};
 $('#segKarte').onclick=()=>{S.karte=!S.karte;render()};
 $('#btnPlan').onclick=()=>{if(S.page==='plan'||S.page==='check'){setPage(S.prevPage&&S.prevPage!=='check'?S.prevPage:'home')}else{S.prevPage=S.page;setPage('plan')}};
@@ -4226,7 +4226,7 @@ function tblLabels(root){$$('table.ex-list,table.cm-t',root).forEach(tb=>{const 
   [...tb.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{const h=hs[i]||'';c.dataset.l=h;if(/^(施策|指標)$/.test(h))c.classList.add('tc-main');else if(h==='日付')c.classList.add('tc-date')}))})}
 /* ================= 描画 ================= */
 /* ===== 並びの見直し：今日＝朝の1画面／答え合わせを独立／施策は日誌を主役に／動く速さの印 ===== */
-PAGES.push({k:'check',n:'宣伝コンセプトの検証',q:'宣伝コンセプトで決めた狙いは、当たっているか（基準日の時点の数字で確かめます）'});PAGES.sort((a,b)=>PG_ORDER.indexOf(a.k)-PG_ORDER.indexOf(b.k));
+PAGES.push({k:'check',n:'宣伝コンセプトの検証',q:'宣伝コンセプトで決めた狙いは、当たっているか（選んだ日の時点の数字で確かめます）'});PAGES.sort((a,b)=>PG_ORDER.indexOf(a.k)-PG_ORDER.indexOf(b.k));
 const riskNow=(T,d)=>has(3)&&T.ev.some(e=>{if(e.d>d||e.d<d-14)return false;const o=rxOf(T,e,d);return !!(o&&o.risk.lv!=='平常')});
 const alertBad=(T,d)=>d>=0&&has(4)&&at(T,'score',d)-at(T,'score',Math.max(0,d-7))<-0.05;
 I('home','h_bo','興収と動員',12,[],(T,d)=>{const g=x=>at(T,'gross',x)*1e4,v=g(d),pv=d>=1?g(d-1):null,w=d>=7?g(d-7):null,up=unitPrice(T,d),cum=cumGross(T,d);
