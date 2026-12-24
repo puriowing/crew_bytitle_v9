@@ -1624,7 +1624,7 @@ table.wk-t td.bm-c{color:#7a5a6e}
   #mSheet .ms-list kbd{display:none}
   #mSheet .ms-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   #mSheet #swNote{display:inline-flex!important;color:var(--ink);margin:0}
-  #mSheet .acct-b{gap:9px}#mSheet .acct-b svg{color:var(--accent2)}
+  #mSheet .ms-list .acct-b{gap:9px}#mSheet .acct-b svg{color:var(--accent2)}
   #mSheet .internal{display:flex!important;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px}
   #mSheet .internal select{max-width:100%;color:var(--ink);background:#fff;border:1px solid var(--rule2)}
   #mSheet .internal .seg{background:var(--neufill);border-color:var(--rule)}
@@ -1782,6 +1782,7 @@ table.sl-t td.sl-best{background:#eef3f9}
 }
 @media(min-width:901px) and (max-width:1180px){.top .brand span{display:none}}
 @media(min-width:1181px){.top #selTitle{width:clamp(200px,calc(100vw - 980px),340px)}}
+@media(min-width:901px) and (max-width:1000px){.top .datebox input[type=range]{flex-basis:90px;width:90px}}
 @media(min-width:901px){.top .datebox{position:relative}body.plan-mode:not(.pg-check) .top .datebox::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;border-radius:999px;background:rgba(16,40,34,.72);color:#fff;font-size:12px;font-weight:700}}
 /* v8.31 タイトルエリア：公開日・公開規模・いま を3行の表に固定（日によって折り返しが変わらないように） */
 .hero .hero-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;align-items:baseline}
@@ -4358,14 +4359,14 @@ function titleOpts(){const op=t=>`<option value="${t.k}">${t.name}</option>`,g=(
   if(S.va==='ag'){const a=agT();return g('招待された作品',TITLE_DEFS.filter(t=>a.includes(t.k)))}
   if(DISTS.length>1&&S.acct==='all')return DISTS.map(x=>g(x.n,TITLE_DEFS.filter(t=>t.dist===x.k).concat(PAST.filter(t=>t.dist===x.k).map(t=>({k:t.k,name:t.name+'（過去作）'}))))).join('');
   const v=t=>S.acct==='all'||t.dist===S.acct;return g('公開前・公開中',TITLE_DEFS.filter(v))+g('過去作',PAST.filter(v))}
-function setAcct(k){S.acct=k;if(k!=='all'&&TT[S.title].dist!==k){const t=TITLE_DEFS.find(t=>t.dist===k);if(t){S.title=t.k;S.day=TT[t.k].today;S.openEv=null}}closePanel();render()}
+function setAcct(k){if(S.va){S.va=null;vaBar()}S.acct=k;if(k!=='all'&&TT[S.title].dist!==k){const t=TITLE_DEFS.find(t=>t.dist===k);if(t){S.title=t.k;S.day=TT[t.k].today;S.openEv=null}}closePanel();render()}
 /* アカウント：誰として見ているか・開ける作品・見える範囲（配給会社ごとの仕切り） */
-const acName=()=>S.va==='ag'?'見本の宣伝会社':S.acct==='all'?(DISTS.length>1?'ガイエ':DISTS[0]?DISTS[0].n:'ガイエ'):distN(S.acct),acKind=()=>S.va==='ag'?'宣伝会社':S.acct==='all'&&DISTS.length>1?'運営（全社の作品）':'配給会社';
+const acName=()=>S.va==='ag'?'見本の宣伝会社':S.acct==='all'?(DISTS.length>1?'ガイエ':DISTS[0]?DISTS[0].n:'ガイエ'):distN(S.acct),acKind=()=>S.va==='ag'?'宣伝会社':S.acct==='all'&&DISTS.length>1?'運営':'配給会社';
 function openFw(sec){document.body.classList.remove('m-more');const all=S.acct==='all',me=all?null:S.acct,T=cur(),L=TITLE_DEFS.concat(PAST.map(p=>({k:p.k,name:p.name+'（過去作）',dist:p.dist}))),see=t=>S.va==='ag'?agT().includes(t.k):all||t.dist===me,oth=L.filter(t=>!see(t)).length;
   const rows=[['作品ごとの数字（施策・エンゲージメント・観客・素材・見通し）','すべて見られます','見られません'],['宣伝設計と、その検証','自社の作品だけで使えます','見られません'],['宣伝会社が入れたデータ（施策の記録など）','その宣伝会社と配給会社だけが見られます','見られません'],['類似作との比較','—',`「類似作の中央値と幅」の計算にだけ入ります。1本ずつの数字は出ません。ほかの会社の作品が${PEER_OTH}本以上（うち資本関係のない会社が${PEER_IND}本以上）そろわないと、中央値も出しません`],['公開されている興収','見られます','見られます（公開されている数字のため）'],['自社の数字が、ほかの会社からどう見えるか','—','ほかの会社の画面でも、中央値と幅の一部としてだけ使われます。作品名つきの数字は出ません']];
   const who=[['配給会社','自社の作品','すべて（施策・反響・観客・見通し・目標・費用）'],['宣伝会社','配給会社が作品ごとに招待した作品','配給会社が決めた範囲。費用・目標を見せるかは配給会社が決めます。宣伝会社が入れたデータは、その宣伝会社と配給会社だけが見ます'],['興行会社','上映する作品','劇場向けの1枚と同じ範囲（期待の大きさ・類似作の中央値・話題・宣伝の予定）。目標・費用は見られません'],['運営（ガイエ）','全作品。ただし、仕組みの保守と集計の確認のためだけ','見た記録を残します。親会社を含め、どの会社にも作品ごとの数字は渡しません。ガイエの宣伝チームは運営と担当者を分け、ほかの会社の数字は見ません']];
   $('#panel').innerHTML=`<button class="pn-x" aria-label="閉じる">×</button><div class="ac-h"><span class="ac-i">${$('#acctChip svg').outerHTML}</span><div><small>${acKind()}のアカウント</small><h2>${acName()}</h2><small>開ける作品 ${TITLE_DEFS.filter(see).length}本${(n=>n?`（ほかに過去作 ${n}本）`:'')(PAST.filter(see).length)}</small></div></div>
-    ${S.client||DISTS.length<2?'':`<div class="sub-h">アカウントを切り替えて確かめる</div><div class="fm-b" style="margin-top:0">${[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<button class="btn ${S.acct===k?'pri':''}" data-fwacct="${k}">${n}</button>`).join('')}</div><div class="note">切り替えが出るのは、運営（ガイエ）だけです。</div>`}
+    ${S.client||DISTS.length<2?'':`<div class="sub-h">アカウントを切り替えて確かめる</div><div class="fm-b" style="margin-top:0">${[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<button class="btn ${S.acct===k&&!S.va?'pri':''}" data-fwacct="${k}">${n}</button>`).join('')}</div><div class="note">切り替えが出るのは、運営（ガイエ）だけです。</div>`}
     <div class="sub-h">見え方を試す（見本）</div><div class="fm-b" style="margin-top:0"><button class="btn ${S.va==='ag'?'pri':''}" data-va="ag">宣伝会社として見る</button><button class="btn ${S.va==='ex'?'pri':''}" data-va="ex">興行会社として見る</button>${S.va?'<button class="btn" data-vaoff>見え方を戻す</button>':''}</div>
     <h3 class="ac-s" id="fwRule">見える範囲</h3>
     <p class="note">作品のデータは、配給会社ごとに仕切られています。見る人ごとの決まりは次のとおりです。</p>
