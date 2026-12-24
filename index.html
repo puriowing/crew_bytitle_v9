@@ -6448,6 +6448,36 @@ body.lyA-plan #pgPanel{position:static;transform:none;visibility:visible;width:a
 body.lyA-plan #pgBar{top:var(--toph,60px);margin:0 -22px 18px;padding-left:22px;padding-right:22px}
 body.lyA-plan #pgBar .pgb-x{display:none}
 body.lyA-plan #pgPanel .jl-row.head{top:calc(var(--toph,60px) + var(--pbh,52px))}
+.tlb-pk{all:unset;cursor:pointer;position:absolute;z-index:4;width:7px;height:7px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;border:2px solid #c9673f;transition:transform .12s}
+.tlb-pk::after{content:'';position:absolute;inset:-9px;border-radius:50%}
+.tlb-pk:hover,.tlb-pk.nr{transform:scale(1.45)}
+.tlb-pk.aft{opacity:.5}
+.tlb-pk.on{background:var(--pin);border-color:var(--pin);box-shadow:0 0 0 4px rgba(45,95,150,.2);opacity:1}
+.tlb-pk:focus-visible{outline:2px solid var(--pin);outline-offset:3px}
+.tlb-pn{position:absolute;z-index:4;display:inline-flex;gap:4px}
+.tlb-pn button{all:unset;cursor:pointer;height:18px;line-height:18px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(40,52,50,.16);font:700 10.5px/18px 'Zen Maru Gothic',sans-serif;color:#8a4f2c;white-space:nowrap}
+.tlb-pn button:hover{background:#fff;box-shadow:0 3px 9px rgba(40,52,50,.22)}
+.tlb-pn button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.wy-k{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:11.5px;color:#646d76;margin:0 0 8px}
+.wy-k b{font:800 12.5px Nunito,'Noto Sans JP',sans-serif;color:#8a4f2c;background:#fbeee7;border-radius:999px;padding:2px 11px;white-space:nowrap}
+.wy-c{font-size:11px;color:#646d76;margin:0 0 1px}
+.wy-t{font:700 16px/1.5 'Zen Maru Gothic','Noto Sans JP',sans-serif;color:#2b2f33;margin:0 0 9px;text-wrap:pretty}
+.wy-t.none{color:#646d76}
+.wy-r{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid #eceae4;font-size:12.5px;line-height:1.55;color:#2b2f33}
+.wy-r>small{font-size:11px;color:#646d76;line-height:1.75}
+.wy-r .tp-it{padding:3px 6px;margin:0 -6px;width:calc(100% + 12px)}
+.wy-r .tp-it span{white-space:normal;flex:1}
+.wy-r .tp-it::after{content:'›';color:#8a929a;font-size:15px}
+.wy-r b{font-weight:700}
+.wy-r em{font-style:normal;color:#646d76;font-size:11px}
+.wy-n{display:block;font-size:11px;color:#646d76;line-height:1.55}
+.wy-bad{color:#a8402d;font-weight:700}.wy-wn{color:#8a5a12;font-weight:700}
+.wy-g{display:inline-flex;gap:5px;margin-left:auto}
+.tp-go .wy-g button{color:var(--pin);background:#eef3f9;white-space:nowrap;box-shadow:none}
+.tp-go .wy-g button::after{content:none}
+.tp-go .wy-g button:hover{background:#dfe8f3}
+.tp-go .wy-g button:disabled{opacity:.45;cursor:default}
+.tp-why~.tp-mv{margin:9px 0 0}
 .tlb-mk{position:absolute;width:14px;margin-left:-7px;border-radius:7px;background:rgba(45,95,150,.13);box-shadow:inset 0 0 0 1.5px rgba(45,95,150,.35);pointer-events:none;z-index:3}
 /* 押した日の小窓 */
 .tlb-pop{position:absolute;z-index:40;width:312px;background:#fff;border-radius:20px;padding:12px 14px 12px;box-shadow:0 2px 4px rgba(30,40,38,.06),0 16px 40px rgba(30,40,38,.22);--ax:50%}
@@ -6480,7 +6510,7 @@ body.lyA-plan #pgPanel .jl-row.head{top:calc(var(--toph,60px) + var(--pbh,52px))
 .tp-go button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#2f5a55;background:#edf5f3;border-radius:999px;padding:4px 11px}
 .tp-go button::after{content:'→';font-weight:400}
 .tp-go button:hover{background:#dcebe7}
-.tp-go button:last-child{background:none;color:var(--accent2);box-shadow:inset 0 0 0 1px #cfe2dd}
+.tp-go>button:last-of-type:not(:first-child){background:none;color:var(--accent2);box-shadow:inset 0 0 0 1px #cfe2dd}
 /* 詳細ページは横から出すパネル */
 body.lyA{--pnw:min(1120px,max(640px,64vw))}
 #pgPanel{position:fixed;top:var(--toph,60px);right:0;bottom:0;width:var(--pnw);z-index:32;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 0 0 0;box-shadow:-16px 0 44px rgba(30,40,38,.17),-1px 0 0 rgba(40,52,50,.06);transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.3,.7,.2,1),visibility 0s .3s}
@@ -6633,6 +6663,8 @@ body.pg-open .sx-h{flex-wrap:wrap;gap:4px 8px;margin-bottom:9px}
   .tll-more{all:unset;cursor:pointer;display:block;text-align:center;font-size:12px;font-weight:700;color:var(--accent2);padding:8px;margin:4px 0 2px;border-radius:999px;background:#f1f7f5}
   .tlb-pop,.tlb-pop.wide{width:auto;max-width:340px;left:8px!important;right:8px}
   .tp-st.n5,.tp-st.n6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tlb-pk::after{inset:-13px}
+  .tp-go .wy-g button{padding:7px 12px}
   #pgPanel{top:var(--toph,100px);bottom:var(--tabsh,64px);width:100%;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(30,40,38,.16);transform:translateY(105%)}
   #pgBar{padding:9px 10px 9px 14px;gap:6px}
   #pgBar .pgb-l{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -7031,6 +7063,54 @@ body.pg-open .sx-src{display:none}
     return o.join('')}
   /* 押した日の小窓：その日の数字と、行き先 */
   const gl=(t,a)=>`<button ${a}>${t}</button>`;
+  /* 反響の山：直前2週間の中央値の1.4倍以上で、前後3日のうちいちばん高い日 */
+  const PK_MIN=1.4;
+  function peaksOf(T){const rk=rxKey(),o=[];if(!rk||!hasS(T,rk))return o;
+    for(let x=D0+5;x<=T.today;x++){const v=at(T,rk,x);if(v==null||!isFinite(v))continue;let top=true;
+      for(let k=1;k<=3&&top;k++){const a=at(T,rk,x-k),b=x+k<=T.today?at(T,rk,x+k):null;if(a!=null&&a>=v||b!=null&&b>v)top=false}
+      if(!top)continue;const b=[];for(let k=1;k<=14;k++){const u=at(T,rk,x-k);if(u!=null&&isFinite(u))b.push(u)}
+      const m=b.length>=5?med(b):null;if(m>0&&v/m>=PK_MIN)o.push({x,v,m,r:v/m})}
+    return o}
+  const pkOf=(T,x)=>peaksOf(T).find(p=>p.x===x)||null;
+  const pkStep=(T,n)=>{const P=peaksOf(T);return n<0?P.filter(p=>p.x<S.day).pop():P.find(p=>p.x>S.day)};
+  const agoT=k=>k===0?'当日':k===1?'前日':k+'日前',aftT=k=>k===1?'の翌日':`の${k}日後`;
+  /* その日に増えた話題：山の日と3日前の差 */
+  function upTopics(T,x){if(!has(3))return [];const f=d=>TP_DEF.map(t=>{let v=d<0?0:t[0].startsWith('感想')?60:t[0].startsWith('ネタバレ')?12:0;
+      T.ev.forEach(e=>{if(e.d<=d&&e.d>d-10&&t[2].some(s=>e.label.includes(s)||e.ty.includes(s)))v+=26*e.str*Math.exp(-(d-e.d)/4)});return v}),a=f(x),b=f(x-3);
+    return TP_DEF.map((t,i)=>({n:t[0],v:a[i]-b[i]})).filter(t=>t.v>4&&(x>=0||!/^(感想|ネタバレ)/.test(t.n))).sort((p,q)=>q.v-p.v).slice(0,2)}
+  const sum2=(a,x)=>Math.round((a[x-D0]||0)+(a[x-1-D0]||0));
+  const use2=(a,x)=>{const o=[];for(let k=2;k<=13;k++)if(x-k-1>=D0)o.push(sum2(a,x-k));return o.length>=5?med(o):null};
+  function whyOf(T,p){const x=p.x,q=e=>`「${e.label}」`,B=(a,b)=>b.d-a.d||(b.str||1)-(a.str||1);
+    const ev=T.ev.filter(e=>!isAd(e)&&e.d<=x&&e.d>=x-2).sort(B),ads=T.ev.filter(e=>isAd(e)&&e.d<=x&&e.d+(e.len||1)-1>=x).sort(B),nw=ads.filter(e=>x-e.d<=2);
+    const tv=sum2(mdOf(T).pbN,x),tv0=use2(mdOf(T).pbN,x),ar=sum2(xd(T).art,x),ar0=use2(xd(T).art,x);
+    const rk=ev.concat(nw).map(e=>rxOf(T,e,S.day)).filter(o=>o&&o.risk.lv!=='平常').sort((a,b)=>b.risk.score-a.risk.score)[0]||null;
+    const rel=x>=0&&x<=2,op=x===0?'公開初日':`公開${x+1}日目`,we=[0,6].includes(dateOf(T,x).getDay()),A=ev.slice(0,2),mo=ev.length>2?`（ほか${ev.length-2}件）`:'';
+    let t,ty='ev';
+    if(rk&&rk.risk.lv==='警戒'&&rk.risk.sc){t=(rel?op+'。':'')+rk.risk.sc.topic;ty='bad'}
+    else if(A.length){const k=x-A[0].d,same=A.length>1&&A[1].d===A[0].d;
+      if(rel)t=`${op}。${same||A.length===1?`${k?agoT(k)+'に':'同じ日に'}${A.map(q).join('と')}もあった`:`${q(A[1])}（${agoT(x-A[1].d)}）と${q(A[0])}（${agoT(k)}）もあった`}`;
+      else if(A.length===1)t=q(A[0])+(k?aftT(k):'があった日');
+      else if(same)t=A.map(q).join('と')+(k?`が重なった日${aftT(k)}`:'が同じ日に重なった');
+      else t=`${q(A[1])}（${agoT(x-A[1].d)}）と${q(A[0])}（${agoT(k)}）が続いた`;
+      t+=mo}
+    else if(rel){t=op+'を迎えた';ty='open'}
+    else if(nw.length){const k=x-nw[0].d;t=`「${nw[0].label.replace(/の?開始$/,'')}」が始まった${k?aftT(k).replace('の翌日','翌日').replace('の','日の'):'日'}`;ty='ad'}
+    else if(ar>=5&&ar>=2*(ar0||0)){t='記事が多く出た日';ty='art'}
+    else if(x>2&&we){t=`公開${Math.floor(x/7)+1}週目の週末`;ty='we'}
+    else if(ads.length){t=`「${ads[0].label.replace(/の?開始$/,'')}」の配信中`;ty='ad'}
+    else{t='はっきりした理由が見つからない山';ty='none'}
+    return {t,ty,ev,ads,tv,tv0,ar,ar0,rk,we:we&&x>2,tp:upTopics(T,x)}}
+  function whyHTML(T,p){const w=whyOf(T,p),x=p.x,rk=rxKey(),nm=rk==='buzz'?'話題':'検索',o=val(T,rk,x),row=(n,h)=>`<div class="wy-r"><small>${n}</small><div>${h}</div></div>`;
+    const it=(e,s)=>`<button class="tp-it" data-ev="${e.id}"><i style="background:${CH[e.ch].c}"></i><span>${esc(e.label)}<small>${s}</small></span></button>`;
+    const nt=[w.ev.some((e,i)=>i&&e.d===w.ev[i-1].d)?'同じ日の施策は、反応を分けて測れません':'',w.ty==='ad'?'近くに解禁やイベントはなく、広告で増えた可能性があります':'',w.we&&w.ty!=='we'?'公開後は、週末に話題が増えやすくなります':''].filter(Boolean);
+    let h=`<div class="wy-k"><b>${nm} ふだんの${f1(p.r)}倍</b><span title="直前2週間の中央値">${o?o.t+o.u:''}（ふだん ${fmtBy(M[rk].u)(p.m)}${M[rk].u}）</span></div><p class="wy-c">考えられる理由</p><p class="wy-t ${w.ty==='none'?'none':''}">${esc(w.t)}</p>`;
+    h+=row('施策',(w.ev.slice(0,3).map(e=>it(e,`${agoT(x-e.d)}｜${esc(CH[e.ch].n)}`)).join('')+w.ads.slice(0,w.ev.length?1:2).map(e=>it(e,`${esc(CH[e.ch].n)}｜${(e.len||1)>1?`${md(dateOf(T,e.d))}〜${md(dateOf(T,e.d+e.len-1))} 配信中`:agoT(x-e.d)}`)).join('')||'近くに施策の記録はありません')+nt.map(n=>`<span class="wy-n">${n}</span>`).join(''));
+    h+=row('露出',`記事 <b>${w.ar}</b>本・TV <b>${w.tv}</b>本 <em>前日と当日の合計</em>${w.ar0!=null?`<span class="wy-n">ふだんの2日間は、記事 ${w.ar0}本・TV ${w.tv0||0}本</span>`:''}`);
+    if(has(3)){h+=row('増えた話題',w.tp.length?w.tp.map(t=>`「${esc(t.n.replace(/（.*?）/,''))}」`).join(''):'特定の話題への偏りはありません');
+      const ps=at(T,'sent',x),ng=at(T,'neg',x),k=w.rk;
+      h+=row('評判',k?`<span class="${k.risk.lv==='警戒'?'wy-bad':'wy-wn'}">炎上リスク：${k.risk.lv}</span>　否定的 ${Math.round(k.neg)}%${k.risk.sc&&w.ty!=='bad'?`<span class="wy-n">${esc(k.risk.sc.topic)}</span>`:''}`:`${ps!=null?`好意的 ${Math.round(ps)}%・否定的 ${Math.round(ng||0)}%。`:''}炎上の兆しなし`)}
+    return `<div class="tp-why">${h}</div>`}
+  const pkNav=T=>{const a=pkStep(T,-1),b=pkStep(T,1),g=(p,n,t)=>`<button data-pkn="${n}"${p?` title="${md(dateOf(T,p.x))}の山へ"`:' disabled'}>${t}</button>`;return g(a,-1,'‹ 前の山')+g(b,1,'次の山 ›')};
   function popHTML(k,x){const T=cur(),r=ROWS.find(r=>r.k===k),dt=`${md(dateOf(T,x))}｜${relLbl(x)}`;let st='',ls='',gs=[];
     const pz=vk=>{const v=VW[vk];if(vOK(v,S.day)&&gs.length<4)gs.push(gl(esc(vT(v,S.day)),`data-zv="${vk}"`))};
     const stat=(n,o)=>o?`<span><small>${n}</small><b>${o.t}<em>${o.u}</em></b></span>`:'';
@@ -7042,7 +7122,9 @@ body.pg-open .sx-src{display:none}
       if(has(6)){const cn=crList(T).filter(c=>Math.abs(c.d-x)<=3&&['vis','mov','photo','still','post'].includes(c.k)).sort((a,b)=>Math.abs(a.d-x)-Math.abs(b.d-x)).slice(0,2);
         if(cn.length)ls+=`<div class="tp-cap">この前後に出した素材</div>`+cn.map(c=>`<button class="tp-it" data-cr="${c.id}"><i class="tp-th">${crArt(T,c)}</i><span>${esc(c.n)}<small>${md(dateOf(T,c.d))}${c.d>S.day?'（予定）':''}</small></span></button>`).join('')}
       pz('acts');pz('launch');pz('cr');pz('h_ev')}
-    if(k==='rx'){const rk=rxKey();if(rk){const a=val(T,rk,x),b=val(T,rk,x-1);st=stat(M[rk].n,a)+(rk!=='search'?stat('検索',val(T,'search',x)):'');
+    const pk=k==='rx'?pkOf(T,x):null;
+    if(pk){ls=whyHTML(T,pk);if(vOK(VW.rx_posts,S.day))gs.push(gl('この日までの投稿','data-zv="rx_posts"'))}
+    else if(k==='rx'){const rk=rxKey();if(rk){const a=val(T,rk,x),b=val(T,rk,x-1);st=stat(M[rk].n,a)+(rk!=='search'?stat('検索',val(T,'search',x)):'');
         if(a&&b&&b.v)st+=`<span><small>前日から</small><b class="${a.v>=b.v?'up':'dn'}">${(q=>q>0?'+'+q:q<0?String(q):'±0')(Math.round((a.v/b.v-1)*100))}<em>%</em></b></span>`}
       const near=T.ev.filter(e=>e.d<=x&&e.d>=x-3).slice(-3);if(near.length)ls=`<div class="tp-cap">直前3日の施策</div>`+near.map(e=>`<button class="tp-it" data-ev="${e.id}"><i style="background:${CH[e.ch].c}"></i><span>${esc(e.label)}<small>${esc(CH[e.ch].n)}｜${md(dateOf(T,e.d))}</small></span></button>`).join('');
       pz('rx');pz('rx_topic');pz('rx_search');pz('repute')}
@@ -7052,9 +7134,9 @@ body.pg-open .sx-src{display:none}
       else{const tw=lyTwo(T,x);st=gs0+(tw?`<span><small>初週末の見込み</small><b>${fN(tw.w)}<em>円</em></b></span><span><small>初動比率（類似作の中央値）</small><b>${f1(tw.r)}<em>%</em></b></span>`:'');ls=`<div class="tp-none">公開前です（公開日 ${md(dateOf(T,0))}）。見込みは、認知率・観たい率と類似作から出しています</div>`}
       pz('bo');if(x>=2){pz('bo_goal');pz(x>=9?'bo_act':'bo_sim')}else{pz('bo_sim');pz('bo_supply')}}
     const mvN=x===S.day&&S.day!==T.today?`<div class="tp-mv"><span>画面全体を、${md(dateOf(T,x))}時点の表示に切り替えました</span><button data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button></div>`:'';
-    return `<div class="tp-h"><span class="tp-ic">${TAB_IC[r.ic]||''}</span><b>${r.n}</b><small>${dt}</small><button class="tp-x" data-tpx aria-label="閉じる">×</button></div>${mvN}${st?`<div class="tp-st n${Math.min(6,st.split('<small>').length-1)}">${st}</div>`:''}${ls}${gs.length?`<div class="tp-go">${gs.join('')}</div>`:''}`}
+    return `<div class="tp-h"><span class="tp-ic">${TAB_IC[r.ic]||''}</span><b>${r.n}</b><small>${dt}</small><button class="tp-x" data-tpx aria-label="閉じる">×</button></div>${pk?'':mvN}${st?`<div class="tp-st n${Math.min(6,st.split('<small>').length-1)}">${st}</div>`:''}${ls}${gs.length||k==='rx'&&peaksOf(T).length?`<div class="tp-go">${gs.join('')}${k==='rx'&&peaksOf(T).length?`<span class="wy-g">${pkNav(T)}</span>`:''}</div>`:''}${pk&&mvN?`<div class="tp-mv"><span>画面全体が${md(dateOf(T,x))}時点の表示です</span><button data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button></div>`:''}`}
   function placePop(g){if(!popAt||!g[popAt.k]){pop.hidden=true;return}
-    pop.innerHTML=popHTML(popAt.k,popAt.x);pop.classList.toggle('wide',!!pop.querySelector('.tp-st.n4,.tp-st.n5,.tp-st.n6'));pop.hidden=false;
+    pop.innerHTML=popHTML(popAt.k,popAt.x);pop.classList.toggle('wide',!!pop.querySelector('.tp-st.n4,.tp-st.n5,.tp-st.n6,.tp-why'));pop.hidden=false;
     const cr=card.getBoundingClientRect(),trr=tr.getBoundingClientRect(),xp=trr.left-cr.left+X(popAt.x)/100*trr.width,pw=pop.offsetWidth,left=Math.max(8,Math.min(cr.width-pw-8,xp-pw/2));
     pop.style.left=left+'px';pop.style.top=(trr.top-cr.top+g[popAt.k][0]+g[popAt.k][1]+10)+'px';pop.style.setProperty('--ax',Math.max(18,Math.min(pw-18,xp-left))+'px')}
   const closePop=()=>{popAt=null;pop.hidden=true};
@@ -7090,14 +7172,17 @@ body.pg-open .sx-src{display:none}
     else if(g.cr)th=`<span class="tlb-na" style="left:12px;top:${g.cr[0]+g.cr[1]/2}px">素材のデータはまだありません</span>`;
     /* 注目点の札：話題の山・観たい率の動き・初週末・次の施策（押すと小窓や施策の画面） */
     let fl='';if(!mob()&&!PM&&!po()){const R=Math.min(d,T.today);
-      if(rd.rx.pts.length>5){const pk=rd.rx.pts.filter(p=>p[0]<=R).reduce((a,b)=>b[1]>a[1]?b:a,[0,-1]);if(pk[1]>0)fl+=`<button class="tlb-flag" data-tlpop="rx|${pk[0]}" style="${X(pk[0])<72?`left:calc(${X(pk[0])}% + 8px)`:`right:calc(${100-X(pk[0])}% + 8px)`};top:${g.rx[0]+4}px" title="${md(dateOf(T,pk[0]))}の山。押すと、その日の数字と直前の施策">話題の山 ${md(dateOf(T,pk[0]))}</button>`}
+      if(rd.rx.pts.length>5){const pk=rd.rx.pts.filter(p=>p[0]<=T.today).reduce((a,b)=>b[1]>a[1]?b:a,[0,-1]);if(pk[1]>0){const py=p=>g.rx[0]+g.rx[1]-3-p.v/rd.rx.mx*(g.rx[1]-6),px=x=>X(x)/100*W,hit=(a,b)=>peaksOf(T).some(p=>p.x!==pk[0]&&px(p.x)>a-9&&px(p.x)<b+9&&py(p)<g.rx[0]+31),x0=px(pk[0]),fw=128,okR=x0+13+fw<W&&!hit(x0+13,x0+13+fw),okL=x0-13-fw>0&&!hit(x0-13-fw,x0-13),sd=okR&&(X(pk[0])<72||!okL)?'left':okL?'right':'';
+        if(sd)fl+=`<button class="tlb-flag" ${pkOf(T,pk[0])?`data-pk="${pk[0]}"`:`data-tlpop="rx|${pk[0]}"`} style="${sd==='left'?`left:calc(${X(pk[0])}% + 13px)`:`right:calc(${100-X(pk[0])}% + 13px)`};top:${g.rx[0]+4}px" title="${md(dateOf(T,pk[0]))}の山。押すと、増えた理由">いちばんの山 ${md(dateOf(T,pk[0]))}</button>`;
+        const L0=hit(8,150)||X(pk[0])<50;if(peaksOf(T).length)fl+=`<span class="tlb-pn" style="${L0?'right':'left'}:8px;top:${g.rx[0]+4}px">${pkNav(T)}</span>`}}
       if(has(1)&&R-7>=L){const a=val(T,'intent',R),b=val(T,'intent',R-7);if(a&&b&&Math.abs(a.v-b.v)>=.8){const dv=a.v-b.v;fl+=`<button class="tlb-flag ${dv>0?'up':'dn'}" data-tlpop="aud|${R}" style="${X(R)>30?`right:calc(${100-X(R)}% + 10px)`:`left:calc(${X(R)}% + 10px)`};top:${g.aud[0]+3}px">観たい率 ${dv>0?'+':''}${dv.toFixed(1)}pt（1週間）</button>`}}
       if(R>=2&&0>=L)fl+=`<button class="tlb-flag" data-tlpop="bo|2" style="right:calc(${100-X(0)}% + 8px);top:${g.bo[0]+4}px">初週末 ${fN(cumGross(T,2))}円</button>`;
       const nx=step>=17?null:T.ev.filter(e=>e.d>d&&e.d<=H).sort((a,b)=>a.d-b.d)[0];if(nx){const y=ay+5+Math.max(0,LN.indexOf(nx.ch))*step;const gap=(X(nx.d)-X(d))/100*W,lf=gap>=120||X(nx.d)>80;fl+=`<button class="tlb-flag nx" data-ev="${nx.id}" style="${lf?`right:calc(${100-X(nx.d)}% + 10px)`:`left:calc(${X(nx.d)}% + 10px)`};top:${y-9}px">次の施策 ${md(dateOf(T,nx.d))}</button>`}}
     let axs='';if(ax){const sk=7*Math.max(1,Math.ceil(54/(W/(H-L)*7)));for(let x=0;x>=L;x-=sk)if(x<=H)axs=`<span class="${x===0?'op':''}" style="left:${X(x)}%">${x===0?'公開 '+md(dateOf(T,0)):md(dateOf(T,x))}</span>`+axs;for(let x=sk;x<=H;x+=sk)if(x>=L)axs+=`<span style="left:${X(x)}%">${md(dateOf(T,x))}</span>`}
     const bot=ax?ax:0,fut=T.today<H?`<div class="tlb-fut" style="left:${X(T.today)}%;bottom:${bot}px">${ax?'<em>この先は見本</em>':''}</div>`:'';
+    const pks=PM||!rd.rx.pts.length||g.rx[1]<34?'':peaksOf(T).filter(p=>p.x>=L&&p.x<=H).map(p=>`<button class="tlb-pk ${p.x===d?'on':p.x>d?'aft':''}" data-pk="${p.x}" style="left:${X(p.x)}%;top:${(g.rx[0]+g.rx[1]-3-p.v/rd.rx.mx*(g.rx[1]-6)).toFixed(1)}px" aria-label="${md(dateOf(T,p.x))}の山。ふだんの${f1(p.r)}倍。押すと、増えた理由"></button>`).join('');
     const mk=popAt?`<i class="tlb-mk" style="left:${X(popAt.x)}%;top:${g[popAt.k]?g[popAt.k][0]:0}px;height:${g[popAt.k]?g[popAt.k][1]:0}px"></i>`:'';
-    tr.innerHTML=`${rows}${wk}${rd.rx.h}${rd.aud.h}${rd.bo.h}${fut}${th}${lanes}${evs}${evl}${0>=L&&0<=H?`<i class="tlb-open" style="left:${X(0)}%;bottom:${bot}px"></i>`:''}${mk}${fl}${ax?`<div class="tlb-ax" style="height:${ax}px">${axs}</div>`:''}<div class="tlb-hv" style="bottom:${ax?ax-3:-2}px"><b></b></div><div class="tlb-pin" style="left:${X(d)}%;bottom:${ax?ax-3:-2}px"><i></i>${ax?`<button class="tlb-pl" data-page="home" title="今日のまとめへ">${md(dateOf(T,d))}｜${relLbl(d)}</button>`:''}</div>`;
+    tr.innerHTML=`${rows}${wk}${rd.rx.h}${rd.aud.h}${rd.bo.h}${fut}${th}${lanes}${evs}${evl}${0>=L&&0<=H?`<i class="tlb-open" style="left:${X(0)}%;bottom:${bot}px"></i>`:''}${mk}${pks}${fl}${ax?`<div class="tlb-ax" style="height:${ax}px">${axs}</div>`:''}<div class="tlb-hv" style="bottom:${ax?ax-3:-2}px"><b></b></div><div class="tlb-pin" style="left:${X(d)}%;bottom:${ax?ax-3:-2}px"><i></i>${ax?`<button class="tlb-pl" data-page="home" title="今日のまとめへ">${md(dateOf(T,d))}｜${relLbl(d)}</button>`:''}</div>`;
     /* パネル上端：同じ段の中のページ、担当別では担当の一覧、宣伝設計では1誰に〜検証 */
     let sh='';if(PM)sh=`<b>${TAB_IC.plan}宣伝設計</b>${planNav(T,d)}`;
     else if(IX)sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${IXIC}分析の一覧</b><span class="pgb-s">聞きたいことから、くわしい分析へ</span>`;
@@ -7141,23 +7226,28 @@ body.pg-open .sx-src{display:none}
     sum.innerHTML=`<div class="sx"><div class="sx-h">${S.day===T.today?`<b>今日の結論</b><span class="sx-d">${md(dateOf(T,S.day))}｜${relLbl(S.day)}</span>`:`<b class="sx-past">${md(dateOf(T,S.day))}時点の結論</b><span class="sx-d">${relLbl(S.day)}</span><button class="sx-back" data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button>`}${roleSel()}<button class="sx-all" data-zv="home">今日のまとめを開く ›</button></div><div class="sx-g ${c.length===4?'me4':''}">${c.join('')}</div><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button></div>`}
   /* スマホの下メニュー：今日・施策・反響・観客・興収・比較（タイムラインの段の順） */
   function mobNav(){if(!mob())return;const tb=$('#tabs');if(!tb)return;const pos=tb.querySelector('.tab[data-page="pos"]');if(pos)tb.appendChild(pos)}
-  /* 帯を押す：その日を基準日にして、押した段の小窓を開く。ドラッグは青い印だけ動かす */
+  /* 帯を押す：その日に切り替えて、押した段の小窓を開く。ドラッグで山に合わせると、増えた理由の小窓を開く */
   const dayAt=ev=>{const r=tr.getBoundingClientRect();return Math.max(lo(),Math.min(hi(),Math.round(lo()+(ev.clientX-r.left)/r.width*(hi()-lo()))))};
   const rowAt=cy=>{const y=cy-tr.getBoundingClientRect().top,g=geo();return (ROWS.find(r=>g[r.k]&&y>=g[r.k][0]&&y<=g[r.k][0]+g[r.k][1])||{}).k||null};
   const clampPl=()=>{const p=tr.querySelector('.tlb-pin'),b=p&&p.querySelector('.tlb-pl');if(!b)return;const W=tr.clientWidth,x=p.offsetLeft,w=b.offsetWidth,l=Math.max(2,Math.min(W-w-2,x-w/2));b.style.transform=`translateX(${l-x}px)`};
   const movePin=v=>{const T=cur(),p=tr.querySelector('.tlb-pin');if(!p)return;p.style.left=X(v)+'%';const b=p.querySelector('.tlb-pl');if(b)b.textContent=`${md(dateOf(T,v))}｜${relLbl(v)}`;clampPl()};
-  const hvAt=(v,k)=>{const h=tr.querySelector('.tlb-hv');if(!h)return;h.style.left=X(v)+'%';const b=h.querySelector('b');if(b)b.textContent=`${md(dateOf(cur(),v))}｜${relLbl(v)}${k?'　押すと'+ROWS.find(r=>r.k===k).n+'の数字':''}`};
+  const hvAt=(v,k)=>{const h=tr.querySelector('.tlb-hv');if(!h)return;h.style.left=X(v)+'%';const b=h.querySelector('b');if(b)b.textContent=`${md(dateOf(cur(),v))}｜${relLbl(v)}${k==='why'?'　押すと増えた理由':k?'　押すと'+ROWS.find(r=>r.k===k).n+'の数字':''}`};
+  /* 山の近くでは、いちばん高い日に合わせる */
+  const pkAt=(ev,R)=>{if(document.body.classList.contains('lyA-plan'))return null;const r=tr.getBoundingClientRect(),L=lo(),H=hi(),px=ev.clientX-r.left;let b=null,bd=R||16;peaksOf(cur()).forEach(p=>{if(p.x<L||p.x>H)return;const q=Math.abs((p.x-L)/(H-L)*r.width-px);if(q<=bd){bd=q;b=p}});return b};
+  const pkMark=x=>tr.querySelectorAll('.tlb-pk').forEach(b=>b.classList.toggle('nr',x!=null&&+b.dataset.pk===x));
   const pick=(v,k)=>{popAt=k?{k,x:v}:null;if(v!==S.day){S.day=v;render()}else draw()};
   let drag=null;
-  tr.addEventListener('pointerdown',ev=>{if(mob()||ev.button!==0||ev.target.closest('button'))return;drag={v:dayAt(ev),x0:ev.clientX,y:ev.clientY,mv:false};tr.setPointerCapture(ev.pointerId);tr.classList.remove('hov');tip.classList.remove('on');ev.preventDefault()});
-  tr.addEventListener('pointermove',ev=>{if(drag){if(Math.abs(ev.clientX-drag.x0)>4){drag.mv=true;pop.hidden=true}drag.v=dayAt(ev);if(drag.mv)movePin(drag.v);return}
-    if(mob()||ev.pointerType==='touch')return;const t=ev.target.closest('[data-ev],[data-cr]');
-    if(t){tr.classList.remove('hov');showTip(t,ev)}else{tip.classList.remove('on');if(ev.target.closest('button')){tr.classList.remove('hov');return}tr.classList.add('hov');hvAt(dayAt(ev),rowAt(ev.clientY))}});
-  tr.addEventListener('pointerleave',()=>{tr.classList.remove('hov');tip.classList.remove('on')});
-  const end=()=>{if(!drag)return;const o=drag;drag=null;if(o.mv){popAt=null;if(o.v!==S.day){S.day=o.v;render()}else draw()}else pick(o.v,rowAt(o.y))};
+  tr.addEventListener('pointerdown',ev=>{if(mob()||ev.button!==0||ev.target.closest('button'))return;drag={v:dayAt(ev),pk:rowAt(ev.clientY)==='rx'?pkAt(ev):null,x0:ev.clientX,y:ev.clientY,mv:false};tr.setPointerCapture(ev.pointerId);tr.classList.remove('hov');tip.classList.remove('on');ev.preventDefault()});
+  tr.addEventListener('pointermove',ev=>{if(drag){if(Math.abs(ev.clientX-drag.x0)>4){drag.mv=true;pop.hidden=true}drag.v=dayAt(ev);if(drag.mv){const p=pkAt(ev);drag.pk=p;if(p)drag.v=p.x;movePin(drag.v);pkMark(p&&p.x);if(p)whyTip(p,ev);else tip.classList.remove('on')}return}
+    if(mob()||ev.pointerType==='touch')return;const t=ev.target.closest('[data-ev],[data-cr],.tlb-pk');
+    if(t){tr.classList.remove('hov');showTip(t,ev)}else{tip.classList.remove('on');if(ev.target.closest('button')){tr.classList.remove('hov');return}tr.classList.add('hov');const rw=rowAt(ev.clientY),p=rw==='rx'?pkAt(ev):null;pkMark(p&&p.x);p?hvAt(p.x,'why'):hvAt(dayAt(ev),rw)}});
+  tr.addEventListener('pointerleave',()=>{tr.classList.remove('hov');tip.classList.remove('on');pkMark(null)});
+  const end=()=>{if(!drag)return;const o=drag;drag=null;tip.classList.remove('on');if(o.pk){pick(o.pk.x,'rx');return}if(o.mv){popAt=null;if(o.v!==S.day){S.day=o.v;render()}else draw()}else pick(o.v,rowAt(o.y))};
   tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',()=>{drag=null});
-  tr.addEventListener('click',ev=>{if(!mob()||ev.target.closest('button')||Date.now()-(+tr.dataset.sw||0)<400)return;pick(dayAt(ev),rowAt(ev.clientY))});
-  function showTip(t,ev){const T=cur();let h='';
+  tr.addEventListener('click',ev=>{if(!mob()||ev.target.closest('button')||Date.now()-(+tr.dataset.sw||0)<400)return;const k=rowAt(ev.clientY),p=k==='rx'?pkAt(ev,22):null;pick(p?p.x:dayAt(ev),k)});
+  const whyTip=(p,ev)=>{const T=cur();tip.innerHTML=`<small>${md(dateOf(T,p.x))}｜ふだんの${f1(p.r)}倍　考えられる理由</small><b>${esc(whyOf(T,p).t)}</b>`;tipAt(ev)};
+  const tipAt=ev=>{tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+18;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+hh>innerHeight-8)y=ev.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'};
+  function showTip(t,ev){const T=cur();let h='';if(t.dataset.pk){const p=pkOf(T,+t.dataset.pk);if(p)whyTip(p,ev);return}
     if(t.dataset.ev){const e=T.ev.find(x=>String(x.id)===t.dataset.ev);if(e)h=`<small><i style="background:${CH[e.ch].c}"></i>${esc(CH[e.ch].n)}｜${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,e.d+e.len-1)):''}${e.d>S.day?'（予定）':''}</small><b>${esc(e.label)}</b><small style="margin:3px 0 0">押すと施策のくわしい画面</small>`}
     else{const c=crList(T).find(x=>String(x.id)===t.dataset.cr);if(c)h=`<small>素材｜${md(dateOf(T,c.d))}${c.d>S.day?'（予定）':''}</small><b>${esc(c.n)}</b><small style="margin:3px 0 0">押すと素材のくわしい画面</small>`}
     if(!h){tip.classList.remove('on');return}
@@ -7171,6 +7261,8 @@ body.pg-open .sx-src{display:none}
     if(t.closest('[data-tlfull]')){setFull(!full);return}
     if(full&&t.closest('[data-page],[data-go],[data-mode]'))setFull(false);
     if(t.closest('[data-tlmore]')){list.dataset.open=list.dataset.open==='1'?'0':'1';draw();return}
+    const pb=t.closest('[data-pk]');if(pb){pick(+pb.dataset.pk,'rx');return}
+    const pn=t.closest('[data-pkn]');if(pn){const p=pkStep(cur(),+pn.dataset.pkn);if(p)pick(p.x,'rx');return}
     const fp=t.closest('[data-tlpop]');if(fp){const [k,x]=fp.dataset.tlpop.split('|');popAt={k,x:+x};draw();return}
     if(t.closest('[data-tpx]')){closePop();return}
     if(t.closest('[data-page],[data-go],[data-ev],[data-cr],[data-xrv],[data-mode]'))closePop()});
