@@ -1810,7 +1810,6 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 .pcond{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#f7f6f2;border:1px solid #ece9e2;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:#4a5057}
 .pcond span{flex:1;min-width:200px}.pcond .btn{padding:4px 12px;font-size:12px}
 .oth-l{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
-.oth-l>small{font-size:11px;color:rgba(255,255,255,.62);font-weight:700}
 .oth-a{display:flex;align-items:center;gap:8px;text-decoration:none;color:#f3f6f5;padding:6px 8px;border-radius:10px}
 .oth-a:hover{background:rgba(255,255,255,.08)}.oth-a span{flex:1}.oth-a b{display:block;font-size:13px}.oth-a small{display:block;font-size:11px;color:rgba(255,255,255,.62)}.oth-a i{font-style:normal;color:rgba(255,255,255,.62)}
 .ms-oth .oth-a{color:#2b2f33;padding:8px 4px}.ms-oth .oth-a small,.ms-oth .oth-a i{color:#8a929a}.ms-oth .oth-a:hover{background:#f1f0eb}
@@ -4168,9 +4167,7 @@ function reportHTML(T,d){const a=d-6,b=d,pv=d-7,sc=scoreOf(T,d),[tc,tl]=toneOf(s
     <div class="rp-sec"><h2>5　来週の予定</h2>${nx.length?`<ul>${nx.map(e=>`<li>${md(dateOf(T,e.d))}　${esc(e.label)}（${CH[e.ch].n}${e.cost?`・費用 ${fN(e.cost*1e4)}円`:''}）</li>`).join('')}</ul>`:'<p>来週の施策の予定はありません。</p>'}</div>
     <div class="rp-foot">データ：${[...new Set(ITEMS.flatMap(x=>SRC_USE[x.id]||x.need))].filter(k=>srcPhase(k)<=S.phase&&(typeof k!=='number'||has(k))).map(k=>provName(k)).join('／')}｜${md(dateOf(T,d))} 6:00 時点｜類似作 ${PEERS.length}本${refTx()}（作品名・個別の数字は出していません）</div></div>`}
 /* 報告書：相手（社内／委員会／劇場）を選んで1枚にする。CSVで日ごとの数字も出せる */
-const OTH=[['劇場ごとに見る','劇場ダッシュボード：劇場・地域・上映回ごとの動き','crew_bytheater','crew_bytheater_v1.html'],
-  ['全作品を並べる','作品サマリーダッシュボード：上映中・公開予定の作品を週ごとに並べて見る','crew_alltitles','crew_alltitles_v4.html'],
-  ['市場全体を見る','市場ダッシュボード：映画市場全体の動き','crew_summary','crew_dashboard_v5.html']];
+const OTH=[['作品サマリーダッシュボード','上映中・公開予定の作品を、週ごとに並べて見る','crew_alltitles','crew_alltitles_v5.html']];
 const othHref=o=>/github\.io$/.test(location.hostname)?`../${o[2]}/`:o[3];
 const othA=(o,c)=>`<a class="${c}" href="${othHref(o)}" target="_blank" rel="noopener"><span><b>${o[0]}</b><small>${o[1]}</small></span><i aria-hidden="true">↗</i></a>`;
 /* 初週末の興収 ÷ 初動比率：公開前は類似作の中央値、公開3日目からは実績 */
@@ -4218,7 +4215,7 @@ function openReport(a){if(typeof a==='string')rptAud=a;const T=cur(),d=S.day,A=R
   el.querySelectorAll('[data-rpaud]').forEach(b=>b.onclick=()=>openReport(b.dataset.rpaud));
   document.dispatchEvent(new CustomEvent('crew:report',{detail:{el,aud:rptAud}}))}
 $('#btnRpt').onclick=()=>openReport();
-$('#moreBox .more-btns').insertAdjacentHTML('afterend',`<div class="oth-l"><small>ほかの画面</small>${OTH.map(o=>othA(o,'oth-a')).join('')}</div>`);
+$('#moreBox .more-btns').insertAdjacentHTML('afterend',`<div class="oth-l">${OTH.map(o=>othA(o,'oth-a')).join('')}</div>`);
 /* 施策ごとの報告書：サイドのパネルと同じ中身を、1枚の資料にする */
 function openEvReport(id){const T=cur(),d=S.day,e=T.ev.find(x=>x.id===id);if(!e)return;const c=CH[e.ch],done=e.d<=d,k=magKeys()[0],o=done&&!isAd(e)&&k?absUp(T,e,k,d):null,j=o?fxJudge(o,peerFx(e.ty,k)):null,ef=!isAd(e)&&e.d+2<=d?evEff(T,e,d):null;
   let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
@@ -5705,7 +5702,7 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
 /* v8.26 スマホ：「…」は縦のメニュー（画面の切り替えもここ）／評判ページの表と帯をスマホ向けに */
 {const mob=()=>matchMedia('(max-width:900px)').matches;
   const dim=document.createElement('div');dim.id='mDim';const sh=document.createElement('div');sh.id='mSheet';document.body.append(dim,sh);
-  sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-oth"><div class="ms-l">ほかの画面</div>${OTH.map(o=>othA(o,'oth-a')).join('')}</div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
+  sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-oth">${OTH.map(o=>othA(o,'oth-a')).join('')}</div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
   const close=()=>{document.body.classList.remove('m-more');const b=$('#mMore');if(b)b.setAttribute('aria-expanded',false)};
   dim.onclick=close;sh.querySelector('.ms-x').onclick=close;
   window.addEventListener('click',ev=>{if(ev.target.closest('#mSheet')&&ev.target.closest('[data-mode],#btnPeers,#btnRpt,#btnSearch,#acctChip,#btnClient'))setTimeout(close,0)},true);
@@ -7371,8 +7368,8 @@ body.pg-open .sx-src{display:none}
       const base=g.chips?0:3,lim=q||ixMore[g.k]?99:base,more=vs.length-base;
       const tg=!q&&more>0?`<button class="ix-m" data-ixm="${g.k}" aria-expanded="${!!ixMore[g.k]}">${ixMore[g.k]?'たたむ':g.chips?`この担当をくわしく見る（${vs.length}件）`:`ほか ${more}件を見る`}</button>`:'';
       return `<section class="ix-g"><div class="ix-gh">${IXI[g.k]||''}<b>${g.n}</b>${q?'':ixStat(g.k,T,d)}</div>${chips}${vs.slice(0,lim).map(([v,h])=>row(v,h.h)).join('')}${tg}</section>`}).join('');
-    const oth=OTH.filter(o=>!q||nz(o[0]+o[1]).includes(q));
-    ixL.innerHTML=(q&&n?`<div class="ix-cnt">「${esc(ixQ)}」に当たる分析　${n}件</div>`:'')+(html||`<div class="ix-empty">「${esc(ixQ)}」に当たる分析はありません。短い言葉や、別の言い方で探してください。</div>`)+(oth.length?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>')}<b>ほかの画面で見る</b></div>${oth.map(o=>othA(o,'ix-r')).join('')}</section>`:'')+(!q||nz('見える範囲データの決まり誰が見られるか').includes(q)?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')}<b>データの決まり</b></div><button class="ix-r" data-fw="rule"><span><b>見える範囲</b><small>誰が、どの作品のどのデータを見られるか</small></span><i aria-hidden="true">›</i></button></section>`:'')}
+    const oth=OTH.filter(o=>!q||nz(o[0]+o[1]+'全作品ほかの作品一覧').includes(q)),fwHit=!q||nz('見える範囲データの決まり誰が見られるか').includes(q);
+    ixL.innerHTML=(q&&n?`<div class="ix-cnt">「${esc(ixQ)}」に当たる分析　${n}件</div>`:'')+(html||`<div class="ix-empty">「${esc(ixQ)}」に当たる分析はありません。短い言葉や、別の言い方で探してください。</div>`)+(oth.length||fwHit?`<section class="ix-g ix-oth"><div class="ix-gh">${_ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<b>そのほか</b></div>${oth.map(o=>othA(o,'ix-r')).join('')}${fwHit?`<button class="ix-r" data-fw="rule"><span><b>見える範囲</b><small>誰が、どの作品のどのデータを見られるか</small></span><i aria-hidden="true">›</i></button>`:''}</section>`:'')}
   function openIx(back){closePop();if(PMp(S.page))setPage('home');
     if(!back){if(pgOpen&&!IX&&curV){vStack.push(curV.k);if(vStack.length>12)vStack.shift()}ixQ='';ixIn.value=''}
     openPg();IX=true;curV=null;showAll=false;document.body.classList.add('ix-open');main.classList.remove('zf','zf-all');ixList();draw();sizeChk();pnl.scrollTop=back?ixY:0}
