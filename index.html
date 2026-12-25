@@ -3530,7 +3530,7 @@ const SRC_USE={
 };
 const srcPhase=k=>typeof k!=='number'?0:k===1?(S.karte?1:9):k===2?2:k===7?3:1;
 function srcChips(it){const use=SRC_USE[it.id]||it.need;if(!use.length)return '<div class="srcs int-only"><span class="sc l">データは使っていません（説明のみ）</span></div>';
-  const on=use.filter(k=>srcPhase(k)<=S.phase),later=use.filter(k=>srcPhase(k)>S.phase);
+  const on=use.filter(k=>srcPhase(k)<=S.phase),later=use.filter(k=>srcPhase(k)>S.phase&&srcPhase(k)<9);
   return `<div class="srcs int-only"><span class="sc-l">使っているデータ</span>${on.map(k=>`<span class="sc ${typeof k==='number'?'':'c'} ${k===2?'k2':''}">${typeof k==='number'?k+' ':''}${SRC_NAME[k]}</span>`).join('')}${later.map(k=>`<span class="sc l" title="Phase ${srcPhase(k)}で加わります">${k} ${SRC_NAME[k]}<i>Phase ${srcPhase(k)}から</i></span>`).join('')}</div>`}
 
 /* 社内表示：CAST（鑑賞後アンケート）が、公開前と公開後でどう使われるかの案内 */
@@ -6433,7 +6433,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="v837-css">
 
   nk('h_funnel','宣伝が届いてから観たい登録まで、どこで減っているか',[6,5,4],(T,d)=>{const f=X=>{const r=reachOf(impAll(X,d)),s=xcum(X,'search',d),c=xcum(X,'clip',d);return [r,s/r*1000,c/s*1000,s,c]},me=f(T),ps=PEERS.map(f),m=[0,1,2].map(i=>med(ps.map(p=>p[i]))),q=[0,1,2].map(i=>me[i]/m[i]),w=q.indexOf(Math.min(...q));
     const wk=i=>i===w&&q[i]<.97?' <b style="color:var(--badtx)">類似作をいちばん下回っています</b>':'';
-    return {d:'宣伝が届く → 作品名で調べる → 観たい登録をする　の順に、次へ進む割合を類似作と比べます',h:`<div class="kpis">${kpi('宣伝が届いた人（推定）',fN(me[0]),'人',`類似作の中央値 ${fN(m[0])}人の ${X2(me[0],m[0])}${wk(0)}`)}${kpi('作品名の検索',fN(me[3]),'回',`1,000人に届くごとに ${f1(me[1])}回（類似作の中央値 ${f1(m[1])}回）${wk(1)}`)}${kpi('観たい登録',fN(me[4]),'人',`検索1,000回ごとに ${f1(me[2])}人（類似作の中央値 ${f1(m[2])}人）${wk(2)}`)}</div>
+    return {d:'宣伝が届く → 作品名で調べる → 観たい登録。この順に次へ進む割合を、類似作と比べます',h:`<div class="kpis">${kpi('宣伝が届いた人（推定）',fN(me[0]),'人',`類似作の中央値 ${fN(m[0])}人の ${X2(me[0],m[0])}${wk(0)}`)}${kpi('作品名の検索',fN(me[3]),'回',`1,000人に届くごとに ${f1(me[1])}回（類似作の中央値 ${f1(m[1])}回）${wk(1)}`)}${kpi('観たい登録',fN(me[4]),'人',`検索1,000回ごとに ${f1(me[2])}人（類似作の中央値 ${f1(m[2])}人）${wk(2)}`)}</div>
       <div class="note">検索は、同じ人が何度も調べた分を含みます。人数の割合ではなく、類似作との差を見るための数字です。</div>`}});
 
   const RDY=['公開日','上映館','前売り','特典','上映形式'],rdy=(X,x)=>{const L=ogKw(X,x),t=sumA(L.map(k=>k.v))||1,o=RDY.map(n=>sumA(L.filter(k=>k.t===n).map(k=>k.v))/t*100);return {o,s:sumA(o)}};
