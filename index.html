@@ -4478,7 +4478,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 
 /* 総点検：Phase×作品×基準日×ページ */
 function aliasCheck(){const keep={...S},miss=[];S.phase=3;S.karte=true;S.mv='all';S.psec='all';for(const [t,id] of Object.entries(ALIAS)){const it=ITEMS.find(x=>x.id===id);if(!it){miss.push([t,id,'項目なし']);continue}
-  const ok=[['t1',-12],['t3',23]].some(([k,d])=>{S.title=k;S.day=d;S.page=it.page;S.deepOpen[it.page]=true;if(!avail(it,d))return false;render();return !!$('#it-'+id)});if(!ok)miss.push([t,id,'表示されない'])}
+  const ok=[['t1',-12],['t3',23]].some(([k,d])=>{S.title=k;S.day=d;S.page=it.page;S.deepOpen[it.page]=true;if(it.pm)S.pm=it.pm;if(!avail(it,d))return false;render();return !!$('#it-'+id)});if(!ok)miss.push([t,id,'表示されない'])}
   Object.assign(S,keep);render();return {total:Object.keys(ALIAS).length,miss}}
 function selfCheck(){const keep={...S,deepOpen:{...S.deepOpen}},bad=[];let n=0;S.quiet=false;S.client=true;S.mv='all';S.psec='all';PAGES.forEach(p=>S.deepOpen[p.k]=true);
   const NGf=(ph,kt)=>new RegExp(['宣伝効果指数'].concat(kt?[]:['認知率','観たい率'],ph<2?['満足度','NPS']:[]).join('|'));
@@ -6867,6 +6867,7 @@ body.ix-open #page{display:none}
 .bg-rd span{display:flex;align-items:center;gap:6px}.bg-rd span i{width:8px;height:8px;border-radius:50%;flex:none}.bg-rd b{margin-left:auto;padding-left:12px;font:800 13px Nunito,'Noto Sans JP',sans-serif;color:#2b2f33}
 .bg-rd em{display:block;margin-top:2px;font:700 12.5px 'Zen Maru Gothic',sans-serif;color:#4a5057}.bg-rd em.up{color:#2d5f96}.bg-rd em.dn{color:#bf5340}
 body.pg-open .tlb-ex{padding:0 4px}body.pg-open .tlb-ex span,body.pg-open .bg-fu{display:none}
+.tlb-tr.wy .bg-rd,.tlb-tr.wy .bg-fu{display:none}.tlb-pop.side::before,.tlb-pop.side::after{display:none}
 .bg-lg.cp{gap:1px 11px}.bg-lg.cp b{font:800 12px Nunito,'Noto Sans JP',sans-serif;color:#2b2f33}.bg-lg.cp em{font:700 11.5px 'Zen Maru Gothic',sans-serif}.bg-lg.cp em.up{color:#2d5f96}.bg-lg.cp em.dn{color:#bf5340}
 @media(max-width:900px){.tlb-ex{display:none}.bg-lg{gap:1px 9px;font-size:10.5px}.bg-lg i{width:13px}.bg-hd{left:7px;right:7px;gap:4px 8px}.bg-rd{font-size:10.5px;padding:6px 9px}.bg-rd b{font-size:12px}.bg-sg button{padding:4px 10px;font-size:11px}
   .mn-now>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;background:#f1f0eb;border-radius:12px;padding:5px 4px;line-height:1.3}.mn-now>button.on{background:#dfece9;box-shadow:inset 0 0 0 1.5px var(--accent2)}
@@ -7303,11 +7304,12 @@ body.pg-open .sx-src{display:none}
       pz('bo');if(x>=2){pz('bo_goal');pz(x>=9?'bo_act':'bo_sim')}else{pz('bo_sim');pz('bo_supply')}}
     const mvN=x===S.day&&S.day!==T.today?`<div class="tp-mv"><span>画面全体を、${md(dateOf(T,x))}時点の表示に切り替えました</span><button data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button></div>`:'';
     return `<div class="tp-h"><span class="tp-ic">${TAB_IC[r.ic]||''}</span><b>${r.n}</b><small>${dt}</small><button class="tp-x" data-tpx aria-label="閉じる">×</button></div>${pk?'':mvN}${st?`<div class="tp-st n${Math.min(6,st.split('<small>').length-1)}">${st}</div>`:''}${ls}${gs.length||k==='rx'&&peaksOf(T).length?`<div class="tp-go">${gs.join('')}${k==='rx'&&peaksOf(T).length?`<span class="wy-g">${pkNav(T)}</span>`:''}</div>`:''}${pk&&mvN?`<div class="tp-mv"><span>画面全体が${md(dateOf(T,x))}時点の表示です</span><button data-lytoday>今日（${md(dateOf(T,T.today))}）に戻る</button></div>`:''}`}
-  function placePop(g){if(!popAt||!g[popAt.k]){pop.hidden=true;return}
+  function placePop(g){if(!popAt||!g[popAt.k]){pop.hidden=true;tr.classList.remove('wy');return}
     pop.innerHTML=popHTML(popAt.k,popAt.x);pop.classList.toggle('wide',!!pop.querySelector('.tp-st.n4,.tp-st.n5,.tp-st.n6,.tp-why'));pop.hidden=false;
     const cr=card.getBoundingClientRect(),trr=tr.getBoundingClientRect(),xp=trr.left-cr.left+X(popAt.x)/100*trr.width,pw=pop.offsetWidth,left=Math.max(8,Math.min(cr.width-pw-8,xp-pw/2));
-    pop.style.left=left+'px';pop.style.top=(trr.top-cr.top+g[popAt.k][0]+g[popAt.k][1]+10)+'px';pop.style.setProperty('--ax',Math.max(18,Math.min(pw-18,xp-left))+'px')}
-  const closePop=()=>{popAt=null;pop.hidden=true};
+    pop.style.left=left+'px';pop.style.top=(trr.top-cr.top+g[popAt.k][0]+g[popAt.k][1]+10)+'px';pop.style.setProperty('--ax',Math.max(18,Math.min(pw-18,xp-left))+'px');
+    const sd=bigR===popAt.k&&!mob()&&!po();pop.classList.toggle('side',sd);tr.classList.toggle('wy',sd);if(sd){const r=xp+pw+26<cr.width;pop.style.left=(r?xp+20:Math.max(8,xp-pw-20))+'px';pop.style.top=(trr.top-cr.top+g[popAt.k][0]+40)+'px'}}
+  const closePop=()=>{popAt=null;pop.hidden=true;tr.classList.remove('wy')};
   function draw(){if(S.day!==zDay){zDay=S.day;zFree=false}
     if(zMode()&&(zL==null||!zFree&&(S.day<zL+1||S.day>zH-1)))fitZoom(S.day);
     const T=cur(),d=S.day,L=lo(),H=hi(),W=tr.clientWidth||1000,g=geo(),PM=S.page==='plan'||S.page==='check';let act=PM||!po()||!curV?null:FAMROW[curV.f]||null;document.body.classList.toggle('lyA-plan',PM);
