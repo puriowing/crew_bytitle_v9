@@ -6585,7 +6585,7 @@ body.tl-full{overflow:hidden}
 body.lyA.tl-full #tlBand{position:fixed;inset:0;z-index:38;overflow:auto;padding:16px 20px}
 body.tl-full .tlb{max-width:none}
 body.tl-full .tlb-list,body.tl-full .tlb-sub{display:none!important}
-body.lyA-plan #tlBand,body.lyA-plan #tlSum{display:none!important}
+body.lyA-plan #tlBand,body.lyA-plan #tlSum,body.lyA-plan #tlSumB{display:none!important}
 body.lyA-plan #pgPanel{position:static;transform:none;visibility:visible;width:auto;max-width:1236px;margin:0 auto;padding:0 22px 48px;border-radius:0;box-shadow:none;overflow:visible;background:transparent;transition:none!important}
 body.lyA-plan #pgBar{top:var(--toph,60px);margin:0 -22px 18px;padding-left:22px;padding-right:22px}
 body.lyA-plan #pgBar .pgb-x{display:none}
@@ -7087,6 +7087,41 @@ body.pg-open .sx-src{display:none}
 .sx-why{display:block;font-size:12px;line-height:1.55;color:#646d76}
 .sx-why b{display:block;font-weight:700;font-size:13px;color:#2b2f33}
 body.pg-open .sx-why span{display:none}
+/* スマホを縦に持ったときの、短い結論 */
+#tlSumB[hidden]{display:none}
+@media(max-width:900px){
+  body.lyA #tlSum.cmp{padding:10px 10px 0}
+  body.tl-full #tlSum.cmp{visibility:hidden}
+  body.lyA #tlSumB{padding:0 10px calc(var(--tabsh,64px) + 18px)}
+  #tlSumB .sx-ix{background:#fff;box-shadow:0 1px 2px rgba(40,52,50,.05),0 6px 16px rgba(40,52,50,.06)}
+  .cmp .sx{padding:10px}
+  .cmp .sx-h{flex-wrap:nowrap;margin:0 3px 8px;height:27px}
+  .cmp .sx-g,.cmp .sx-g.me4{gap:6px}
+  .cmp .sx-c{border-radius:14px}
+  .cmp .c1{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:3px;align-items:end;align-content:center;padding:8px 12px;height:86px}
+  .cmp .c1-a>small{display:block;font:700 11.5px 'Zen Maru Gothic',sans-serif;color:#4a5057;margin-bottom:1px}
+  .cmp .sx-v{display:block;white-space:nowrap}
+  .cmp .sx-r{display:block;font-size:11.5px;line-height:1.5;min-width:0}
+  .cmp .sx-r>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp .sx-r em{font-size:10.5px;margin-left:5px}
+  .cmp .c1-c{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:#2b2f33;min-width:0;height:19px}
+  .cmp .c1-c b{font-weight:800;white-space:nowrap}.cmp .c1-c b.g{color:var(--goodtx)}.cmp .c1-c b.w{color:#a07214}.cmp .c1-c b.b{color:var(--badtx)}
+  .cmp .c1-c span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:700}
+  .cmp .c2{flex-direction:row;align-items:center;gap:10px;padding:0 12px;height:52px}
+  .cmp .c2-i{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#4a5057}
+  .cmp .c2-i svg{width:16px;height:16px;display:block}
+  .cmp .c2-i small{font-size:10.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+  .cmp .c2-t{flex:1;min-width:0}
+  .cmp .c2-t .sx-t{font-size:13px;line-height:1.4}
+  .cmp .c2-t>small{display:block;font-size:11px;color:#646d76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp .c2.me .sx-t{-webkit-line-clamp:1}
+  .cmp .sx-more{margin:0;flex:none}
+}
+@media(min-width:600px) and (max-width:900px){
+  .cmp .sx-g,.cmp .sx-g.me4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp .sx-g:not(.me4) .c1{grid-row:1/3;height:110px;row-gap:7px}
+  .cmp .c2.me{height:86px}
+}
 </style>
 <script id="lyA-js">
 (()=>{document.body.classList.add('lyA');
@@ -7095,7 +7130,7 @@ body.pg-open .sx-why span{display:none}
   band.innerHTML='<div class="tlb"><div class="tlb-card"><div class="tlb-head"></div><div class="tlb-body"><div class="tlb-lab"></div><div class="tlb-sc"><div class="tlb-tr"></div></div><div class="tlb-door"></div></div><div class="tlb-pop" hidden></div></div><div class="tlb-sub"></div></div>';
   hdr.parentNode.insertBefore(band,hdr.nextSibling);
   const md0=document.createElement('div');md0.id='tlMode';const sw=$('#swNote');sw.parentNode.insertBefore(md0,sw);
-  const sum=document.createElement('section');sum.id='tlSum';band.after(sum);
+  const sum=document.createElement('section');sum.id='tlSum';band.after(sum);const sumB=document.createElement('section');sumB.id='tlSumB';sumB.hidden=true;sum.after(sumB);
   const mnav=document.createElement('div');mnav.className='tlb-mnav';const list=document.createElement('div');list.className='tlb-list';band.querySelector('.tlb-card').append(mnav,list);
   const main=$('#page'),pnl=document.createElement('div');pnl.id='pgPanel';pnl.innerHTML='<div id="pgBar"></div>';main.parentNode.insertBefore(pnl,main);pnl.appendChild(main);const bar=pnl.firstChild;
   let pgOpen=false,zL=null,zH=null,sumKey='',openBeforePlan=false;
@@ -7433,11 +7468,26 @@ body.pg-open .sx-why span{display:none}
   /* 見込みの幅と、前週からの変化。公開日と公開10日目は計算方法が変わるので、またぐ週はそう書く */
   function rngTx(T,d){const f=fcAt(T,d);if(![f.lo,f.hi,f.gross].every(isFinite))return '';const W=fcWeeks(d),x=W.length>1?W[W.length-2]:null,g=x==null?0:fcAt(T,x).gross,way=y=>y<0?0:y<9?1:2;
     const r=g>0?f.gross/g-1:null,z=r!=null&&Math.round(r*100)===0;
-    return `<span class="sx-r"><span>幅 <b>${fN(f.lo)}〜${fN(f.hi)}円</b></span>${r==null?'':`<span>前週から <b class="${z?'':r>0?'up':'dn'}">${z?'変わらず':pctTx(r)}</b>${way(x)!==way(d)?'<em>計算方法の切り替わりを含む</em>':''}</span>`}</span>`}
+    return `<span class="sx-r"><span>幅 <b>${fN(f.lo)}〜${fN(f.hi)}円</b></span>${r==null?'':`<span>前週から <b class="${z?'':r>0?'up':'dn'}">${z?'変わらず':pctTx(r)}</b>${way(x)!==way(d)?'<em>計算方法の変更を含む</em>':''}</span>`}</span>`}
   /* 今日の結論：興収の見込み・今日の注意点・AIの気づき（今日のまとめのカードから要点だけ） */
-  function buildSum(key){sumKey=key;const T=cur(),q=x=>main.querySelector(x),tx=e=>e?e.textContent.trim():'';
+  /* スマホを縦に持ったとき：結論を短い形でタイムラインの上に置く。日付を動かしても帯の位置が動かないよう、高さは一定にする */
+  let sumTop=null;const topOK=()=>mob()&&!land();
+  function placeSum(){const t=topOK();sumTop=t;sum.classList.toggle('cmp',t);sumB.hidden=!t;if(t){if(sum.nextElementSibling!==band)band.before(sum);if(band.nextElementSibling!==sumB)band.after(sumB)}else{sumB.innerHTML='';if(band.nextElementSibling!==sum)band.after(sum)}}
+  function sumCmp(T,q,tx,td,ai){const d=S.day,f=fcAt(T,d),p=T.goal?f.gross/T.goal:null,w=p==null?null:goalWhy(T,d),c=[];
+    const gl=p==null?'':`<b class="${p>=1?'g':p>=.85?'w':'b'}">目標の${Math.round(p*100)}%</b><span>${w?esc(w.h.replace('足りないのは、','不足：')):p>=1?`目標 ${fN(T.goal)}円に届く見込み`:`目標は ${fN(T.goal)}円`}</span>`;
+    const row=(z,cls,ic,lb,t,sub,more)=>`<button class="sx-c c2 ${cls}" data-zv="${z}"><span class="c2-i">${ic}<small>${lb}</small></span><span class="c2-t"><span class="sx-t">${t}</span>${sub?`<small>${sub}</small>`:''}</span>${more>0?`<span class="sx-more">ほか${more}件</span>`:''}</button>`;
+    const r=S.role,ro=ROLES.find(x=>x.k===r),tc=ro&&q(`#it-h_team .tc[data-xrv="${r}"]`);
+    if(ro){const v=tc&&tc.querySelector('.tc-v'),pl=tc&&tc.querySelector('.tc-st .xt'),k=tc&&tc.querySelector('.tc-k'),ks=k&&k.querySelector('small');
+      c.push(row('ch_'+r,'me',`<i class="sx-me" style="background:${ro.c}"></i>`,'担当',`${esc(ro.n)}${v?'：'+esc(tx(v)):''}`,k?`${pl?esc(tx(pl))+'｜':''}${esc(k.childNodes[0].textContent.trim())}${ks?'（'+esc(tx(ks))+'）':''}`:'',0))}
+    c.push(`<button class="sx-c c1" data-zv="fc"><span class="c1-a"><small>興収の見込み</small><b class="sx-v">${fN(f.gross)}<small>円</small></b></span>${rngTx(T,d)}<span class="c1-c">${gl}</span></button>`);
+    const li=td[0],lt=li?tx(li.querySelector('b')):'';c.push(row('todo','',_ic('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>'),'注意点',li?`<i class="sx-dot ${li.className}"></i>${esc(lt)}`:'今日の注意点はありません','',td.length-1));
+    const n=(ro&&ai.find(x=>x.dataset.rv===r))||ai[0];c.push(row('ai','ai','<i class="sx-ai">AI</i>','気づき',n?esc(tx(n.querySelector('b')).replace(/^直近4週でいちばん話題を動かしたのは/,'話題が伸びた施策：').replace(/」と「.*」(（×)/,'」ほか$1')):'今日の気づきはありません','',ai.length-1));
+    sum.innerHTML=`<div class="sx"><div class="sx-h">${d===T.today?'<b>今日の結論</b>':`<b class="sx-past">${md(dateOf(T,d))}時点の結論</b>`}${roleSel()}</div><div class="sx-g ${c.length===4?'me4':''}">${c.join('')}</div></div>`;
+    sumB.innerHTML=`<button class="sx-ix" data-zv="home">${TAB_IC.home||IXIC}<span>今日のまとめを開く<small>結論のもとになった数字と、担当ごとの状況</small></span><i aria-hidden="true">›</i></button><button class="sx-ix" data-ix>${IXIC}<span>分析の一覧を見る<small>聞きたいことから、くわしい分析を探す</small></span><i aria-hidden="true">›</i></button>`}
+  function buildSum(key){sumKey=key;placeSum();const T=cur(),q=x=>main.querySelector(x),tx=e=>e?e.textContent.trim():'';
     const fc=q('#it-h_fc'),fv=q('#it-h_fc .fc-v'),fx=q('#it-h_fc .fc-g .xt'),fg=q('#it-h_fc .fc-g b.num'),fgs=q('#it-h_fc .fc-g span:not(.xt)');
     const td=[...main.querySelectorAll('#it-h_todo .todo li')],ai=[...main.querySelectorAll('#it-h_ai .ai-n')];
+    if(sumTop){sumCmp(T,q,tx,td,ai);return}
     const tdT=li=>tx(li.querySelector('b')),tdB=li=>li.textContent.trim().slice(tdT(li).length).trim();
     const aiB=n=>tx(n.querySelector('span'));
     const c=[];
@@ -7594,7 +7644,7 @@ body.pg-open .sx-why span{display:none}
     if(IX&&pgOpen&&t.closest('.tlb-head'))closePg();else openIx()},true);
   {const b=document.createElement('button');b.className='btn';b.id='btnIx';b.setAttribute('data-ix','');b.textContent='分析の一覧';const mb=$('#moreBox .more-btns');if(mb)mb.prepend(b);
     const sl=$('#mSheet .ms-list');if(sl){const b2=b.cloneNode(true);b2.id='btnIxM';sl.prepend(b2)}}
-  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{zL=null;draw();mobNav()},150)});
+  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{zL=null;if(sumTop!=null&&sumTop!==topOK()){sumKey='';render()}else{draw();mobNav()}},150)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitKey='';draw()});
   addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});pnl.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
   /* 施策：並べて比べる⇄1つをくわしく（横の詳細）をつなぐ */
