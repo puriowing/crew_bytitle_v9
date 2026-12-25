@@ -6547,10 +6547,10 @@ body.lyA #tlBand{display:block;padding:14px 22px 14px;background:var(--bg)}
 .tlb-fb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--accent2);background:#f1f7f5;border-radius:999px;padding:5px 12px;flex:none;white-space:nowrap}
 .tlb-fb:hover{background:#e4f0ec}
 .tlb-fb svg{width:13px;height:13px}
+.tlb-fb.io{width:28px;height:28px;padding:0;justify-content:center}.tlb-fb.io svg{width:15px;height:15px}
 .tlb-bo.af{opacity:.3}
-body.pg-open .tlb-fb span{display:none}
-body.pg-open .tlb-zc button{padding:4px 8px}
-body.pg-open .tlb-rg b{min-width:92px}
+body.pg-open .tlb-zc button{padding:4px 5px}body.pg-open .tlb-head{gap:8px 5px}
+body.pg-open .tlb-rg b{min-width:82px}
 body.tl-full{overflow:hidden}
 body.lyA.tl-full #tlBand{position:fixed;inset:0;z-index:38;overflow:auto;padding:16px 20px}
 body.tl-full .tlb{max-width:none}
@@ -6857,7 +6857,7 @@ body.ix-open #page{display:none}
 .mn-sg{display:flex;justify-content:center;margin:4px 0 6px}
 body.tl-land .tlb-mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 4px 0}body.tl-land .mn-sg,body.tl-land .mn-z{margin:0;flex:none;flex-wrap:nowrap}body.tl-land .mn-r{flex:1;min-width:0}body.tl-land .mn-r small{display:none}body.tl-land .tlb-sg button{padding:5px 11px;font-size:12px}body.tl-land .mn-z .tlb-zc button{padding:4px 8px}
 .tlb-svg.bg{overflow:hidden}
-.tlb-ex{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 5px;border-radius:999px;background:#fff;font:700 10.5px 'Zen Maru Gothic',sans-serif;color:var(--accent2);box-shadow:0 0 0 1px #dcd8ce}
+.tlb-ex{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:6px;z-index:2;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--accent2);box-shadow:0 0 0 1px #dcd8ce}
 .tlb-ex svg{width:13px;height:13px}.tlb-ex:hover{background:#edf5f3}.tlb-ex:focus-visible,.bg-sg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tlb-rl.xs small.tlb-cv,.tlb-rl.sm.xs small.tlb-cv{display:none}
 .bg-hd{position:absolute;left:10px;right:10px;z-index:9;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;pointer-events:none}
@@ -6870,12 +6870,11 @@ body.tl-land .tlb-mnav{display:flex;align-items:center;justify-content:space-bet
 .bg-rd{position:absolute;z-index:7;pointer-events:none;background:rgba(255,255,255,.96);border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px rgba(40,52,50,.16);font-size:11.5px;line-height:1.65;color:#4a5057;white-space:nowrap}
 .bg-rd span{display:flex;align-items:center;gap:6px}.bg-rd span i{width:8px;height:8px;border-radius:50%;flex:none}.bg-rd b{margin-left:auto;padding-left:12px;font:800 13px Nunito,'Noto Sans JP',sans-serif;color:#2b2f33}
 .bg-rd em{display:block;margin-top:2px;font:700 12.5px 'Zen Maru Gothic',sans-serif;color:#4a5057}.bg-rd em.up{color:#2d5f96}.bg-rd em.dn{color:#bf5340}
-body.pg-open .tlb-ex{padding:0 4px}body.pg-open .tlb-ex span{display:none}
 .tlb-tr.wy .bg-rd,.tlb-tr.wy .bg-fu{display:none}.tlb-pop.side::before,.tlb-pop.side::after{display:none}
 .bg-lg.cp{gap:1px 11px}.bg-lg.cp b{font:800 12px Nunito,'Noto Sans JP',sans-serif;color:#2b2f33}.bg-lg.cp em{font:700 11.5px 'Zen Maru Gothic',sans-serif}.bg-lg.cp em.up{color:#2d5f96}.bg-lg.cp em.dn{color:#bf5340}
 @media(max-width:900px){.tlb-ex{display:none}.bg-lg{gap:1px 9px;font-size:10.5px}.bg-lg i{width:13px}.bg-hd{left:7px;right:7px;gap:4px 8px}.bg-rd{font-size:10.5px;padding:6px 9px}.bg-rd b{font-size:12px}.bg-sg button{padding:4px 10px;font-size:11px}
   .mn-now>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;background:#f1f0eb;border-radius:12px;padding:5px 4px;line-height:1.3}
-  .mn-now>button small{display:flex;align-items:center;gap:5px}.mn-now>button em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--accent2)}}
+  .mn-now>button small{display:flex;align-items:center;gap:5px}.mn-now>button svg{width:12px;height:12px;color:var(--accent2)}}
 </style>
 <style id="lyA-body-css">
 
@@ -7334,7 +7333,7 @@ body.pg-open .sx-src{display:none}
     /* 段の名前（メニュー） */
     const cap={cr:{cap:'公開した素材',val:''},acts:{cap:'解禁・広告など',val:''},rx:rd.rx,aud:rd.aud,bo:rd.bo};
     lab.innerHTML=ROWS.filter(vis).map(r=>{const dv=VW[ROWDEF[r.k]],ok=vOK(dv,d),c=cap[r.k];
-      return `<button class="tlb-rl ${act===r.k?'on':''} ${ok?'':'off'} ${g[r.k][1]<58?'sm':''} ${g[r.k][1]<48?'xs':''}" ${ok?`data-zv="${dv.k}"`:''} style="top:${g[r.k][0]}px;height:${g[r.k][1]}px" title="${esc((c.tt?c.tt+'｜':'')+(ok?vT(dv,d):'この時点では見られません'))}"><span class="ic">${TAB_IC[r.ic]||''}</span><span><b>${r.n}</b>${c.val?`<small class="tlb-cv">${c.cs}<em>${c.val}</em></small><small class="tlb-mv">${c.mv}</small>`:`<small>${c.cap}</small>`}${c.cmp?`<small class="tlb-cmp ${c.cmp.c}">${c.cmp.t}</small>`:''}</span></button>${BIGS.includes(r.k)&&!PM&&!full&&rd[r.k].h?`<button class="tlb-ex" data-tlsolo="${r.k}" style="top:${g[r.k][0]+7}px" title="${r.n}だけを全画面にして、類似作と見比べる" aria-label="${r.n}だけを全画面にする">${_ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}<span>全画面</span></button>`:''}`}).join('');
+      return `<button class="tlb-rl ${act===r.k?'on':''} ${ok?'':'off'} ${g[r.k][1]<58?'sm':''} ${g[r.k][1]<48?'xs':''}" ${ok?`data-zv="${dv.k}"`:''} style="top:${g[r.k][0]}px;height:${g[r.k][1]}px" title="${esc((c.tt?c.tt+'｜':'')+(ok?vT(dv,d):'この時点では見られません'))}"><span class="ic">${TAB_IC[r.ic]||''}</span><span><b>${r.n}</b>${c.val?`<small class="tlb-cv">${c.cs}<em>${c.val}</em></small><small class="tlb-mv">${c.mv}</small>`:`<small>${c.cap}</small>`}${c.cmp?`<small class="tlb-cmp ${c.cmp.c}">${c.cmp.t}</small>`:''}</span></button>${BIGS.includes(r.k)&&!PM&&!full&&rd[r.k].h?`<button class="tlb-ex" data-tlsolo="${r.k}" style="top:${g[r.k][0]+7}px" title="${r.n}だけを全画面にして、類似作と見比べる" aria-label="${r.n}だけを全画面にする">${_ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>`:''}`}).join('');
     door.innerHTML=ROWS.filter(vis).map(r=>`<div class="tlb-dc ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px">${doors(r.k,T,d)}</div>`).join('');
     /* 段の中身 */
     const rows=ROWS.filter(vis).map(r=>`<div class="tlb-row ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px"></div>`).join('');
@@ -7387,10 +7386,10 @@ body.pg-open .sx-src{display:none}
   const LGP=()=>`<button class="tlb-lgp" data-peers title="比べている類似作の一覧と、入れ替え">比べる類似作（${PEERS.length}本） ›</button>`;
   const LEG=()=>`<span class="tlb-lg"><span><i class="lg-b"></i><span class="ly-term" data-term="band" role="button" tabindex="0">類似作の真ん中の半分</span></span><span><i class="lg-m"></i><span class="ly-term" data-term="med" role="button" tabindex="0">類似作の中央値</span></span><span><i class="lg-g"></i>興収の目標</span>${LGP()}</span>`;
   function nowStrip(T,d,rd){const it=[['反響',rd.rx.cmp,'rx'],['観客',rd.aud.cmp,'aud'],['興収',rd.bo.cmp,'bo']].filter(x=>x[1]);
-    return `<div class="mn-now">${it.map(([n,c,k])=>`<button data-tlsolo="${k}" aria-label="${n}だけを全画面にする"><small>${n}<em>全画面</em></small><b class="${c.c}">${c.t}</b></button>`).join('')}</div><div class="mn-lg">${LEG()}</div>`}
+    return `<div class="mn-now">${it.map(([n,c,k])=>`<button data-tlsolo="${k}" aria-label="${n}だけを全画面にする"><small>${n}${_ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</small><b class="${c.c}">${c.t}</b></button>`).join('')}</div><div class="mn-lg">${LEG()}</div>`}
   function rngIn(T,L,H){const dis=zoom()?'':' disabled';return `<span class="tlb-rg"><button class="mn-a" data-tlwk="-1" aria-label="前の週へ" title="前の週へ"${dis}>${_ic('<path d="M15 5l-7 7 7 7"/>')}</button><b>${md(dateOf(T,L))}〜${md(dateOf(T,H))}</b><button class="mn-a" data-tlwk="1" aria-label="次の週へ" title="次の週へ"${dis}>${_ic('<path d="M9 5l7 7-7 7"/>')}</button></span>`}
   function zCtl(){const sp=spanNow(),ic=full?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
-    return `<span class="tlb-zc" role="group" aria-label="表示する期間">${[[0,'全期間'],[56,'8週'],[28,'4週'],[14,'2週']].map(([n,t])=>`<button data-tlz="${n}" class="${sp===n?'on':''}" aria-pressed="${sp===n}">${t}</button>`).join('')}</span><button class="tlb-fb" data-tlfull title="${full?'元の大きさに戻す（Esc）':'反響・観客・興収の3つを、画面いっぱいに広げる'}">${_ic(ic)}<span>${full?'元に戻す':'全画面'}</span></button>`}
+    return `<span class="tlb-zc" role="group" aria-label="表示する期間">${[[0,'全期間'],[56,'8週'],[28,'4週'],[14,'2週']].map(([n,t])=>`<button data-tlz="${n}" class="${sp===n?'on':''}" aria-pressed="${sp===n}">${t}</button>`).join('')}</span><button class="tlb-fb${full?'':' io'}" data-tlfull title="${full?'元の大きさに戻す（Esc）':'反響・観客・興収の3つを全画面にする'}" aria-label="${full?'元の大きさに戻す':'反響・観客・興収の3つを全画面にする'}">${_ic(ic)}${full?'<span>元に戻す</span>':''}</button>`}
   function setFull(on){if(full===on)return;full=on;if(!on)bigR=null;closePop();const b=document.body.classList;b.toggle('tl-full',on);b.toggle('pg-open',pgOpen&&!on);zL=null;zFree=false;fitKey='';draw();band.scrollTop=0}
   function sizeChk(){const de=document.documentElement.style,tb=$('#tabs');de.setProperty('--toph',hdr.offsetHeight+'px');de.setProperty('--tabsh',(mob()&&tb?tb.offsetHeight:0)+'px');de.setProperty('--pbh',(bar.offsetHeight||52)+'px')}
   /* 今日の結論：興収の見込み・今日の注意点・AIの気づき（今日のまとめのカードから要点だけ） */
