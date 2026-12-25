@@ -6453,6 +6453,55 @@ document.head.insertAdjacentHTML('beforeend',`<style id="v837-css">
   {const it=g('ux_B'),t0=it.t,f=it.fn;Object.defineProperty(it,'t',{get:()=>has(1)?t0:'どのくらい本気で、なぜ観たいか',set(){},configurable:true,enumerable:true});it.fn=(T,d)=>has(1)?f(T,d):{d:'観たい気持ちの強さと、観たい理由・迷っている理由',h:''}}
 }
 
+/* ================= v8.40 見込みの記録：前に出した見込みを残し、実績と答え合わせする =================
+   記録は、はじめの類似作で出した見込みを固定して残す（あとから類似作を入れ替えても変えない）。
+   作品名を出すのは自社の作品だけ。他社の作品の見込みは出さない。毎日見る画面には置かず、見通しの奥に置く */
+const FL_KP=[[-28,'公開4週前'],[-14,'公開2週前'],[-1,'公開前日'],[2,'初週末の後'],[9,'2週目の週末の後'],[16,'3週目の週末の後']],_flog={};
+function flDef(fn){if(PEERS.length===PEER_DEF.length&&PEERS.every((p,i)=>p===PEER_DEF[i]))return fn();
+  const a=PEERS.slice(),k=PEER_KEY,set=(L,key)=>{PEERS.length=0;PEERS.push(...L);PEER_KEY=key;[_ar,_cal,_cr,_cx,_mb,_mg,_pa,_pc,_pe,_rp,_sp,_tg].forEach(c=>Object.keys(c).forEach(x=>delete c[x]))};
+  set(PEER_DEF.slice(),PEER_DEF.map(p=>p.k).join());try{return fn()}finally{set(a,k)}}
+function fcLog(T){const key=T.k+'|'+phKey();if(_flog[key])return _flog[key];
+  return _flog[key]=flDef(()=>{const m=med(fwrPeers()),one=x=>{const f=fcAt(T,x),w=x>=2?cumGross(T,2):f.gross*m/100;return {x,g:f.gross,lo:f.lo,hi:f.hi,w,r:w/f.gross*100}},W=[];for(let x=-56;x<=D1-7;x+=7)W.push(one(x>=0&&x<2?2:x));
+    return {kp:FL_KP.map(([x,l])=>({l,...one(x)})),W,o:one}})}
+const flEnd=(T,d)=>!!T.past&&d>=T.today,flSg=e=>(e>=0?'+':'−')+Math.round(Math.abs(e)*100)+'%',flTx=e=>Math.abs(e)<.03?'実績とほぼ同じ':`実績より ${Math.round(Math.abs(e)*100)}% ${e>0?'高め':'低め'}`;
+/* 1つの見込みと実績の差。原因は「初週末」と「初動比率」のうち、ずれへの効きが大きいほう */
+function flCmp(T,z){const act=T.final,w=cumGross(T,2),r=w/act*100,e=z.g/act-1,a=Math.log(z.w/w),b=-Math.log(z.r/r);
+  return {e,act,w,r,ew:z.w/w-1,in:act>=z.lo&&act<=z.hi?0:act>z.hi?1:-1,by:Math.abs(e)<.03?'—':z.x<2&&Math.abs(a)>=Math.abs(b)?'初週末の興収':'その後の伸び方（初動比率）'}}
+const flIn=c=>c.in?pill('warn',c.in>0?'実績が幅より上':'実績が幅より下'):pill('good','幅の中');
+const _flnow={},flNow=(T,d)=>{const k=T.k+'|'+d+'|'+phKey();return _flnow[k]||(_flnow[k]=flDef(()=>fcLog(T).o(d)))};
+function flOwn(T){return ownPast(T).filter(p=>p.final>0).map(p=>{const L=fcLog(p);return {p,L,c:L.kp.map(z=>flCmp(p,z))}}).sort((a,b)=>(b.p.yr||0)-(a.p.yr||0))}
+
+I('outlook','o_log','見込みの記録と答え合わせ',12,[],(T,d)=>{const L=fcLog(T),end=flEnd(T,d),wk=d>=2,K=L.kp.filter(z=>z.x<=d).concat(end||d<-28||d===0||d===1||L.kp.some(z=>z.x===d)?[]:[{l:'いま',...flNow(T,d)}]),pg=fcAt(T,d).gross,pn=K.length&&!end?K[K.length-1]:null,df0=pn&&pn.x===d&&peerChanged()&&fN(pn.g)!==fN(pg),z1=L.kp[2],c1=flCmp(T,z1),w3=cumGross(T,2);
+  const lead=end?`<b>公開前日の見込みは、${flTx(c1.e)}</b><span>見込み ${fN(z1.g)}円に対して、上映が終わって確定した実績は ${fN(T.final)}円でした。${c1.in?`幅（${fN(z1.lo)}〜${fN(z1.hi)}円）には入りませんでした。`:`幅（${fN(z1.lo)}〜${fN(z1.hi)}円）には入っています。`}${c1.by==='—'?'':`ずれの主な原因は「${c1.by}」です。`}</span>`
+    :wk?`<b>公開前日に出した初週末の見込みは、${flTx(c1.ew)}</b><span>見込み ${fN(z1.w)}円に対して、実績は ${fN(w3)}円でした。最終興収の答え合わせは、上映が終わった後に出ます。</span>`
+    :`<b>答え合わせは、初週末（${md(dateOf(T,2))}）の後から</b><span>それまでは、見込みを毎日残していきます。最終興収の答え合わせは、上映が終わった後に出ます。</span>`;
+  const df=(e,on)=>on?`<small>${flSg(e)}</small>`:'';
+  const tb=K.length?xtw(`<tr><th>見込みを出した時点</th><th class="r">初週末</th><th class="r">初動比率</th><th class="r">最終興収</th><th class="r">幅</th>${end?'<th class="r">実績との差</th><th>幅に入ったか</th>':''}</tr>${K.map(z=>{const c=flCmp(T,z);return `<tr><td>${z.l}<small>${md(dateOf(T,z.x))}</small></td><td class="r num">${z.x>=2?'実績':fN(z.w)+'円'+df(c.ew,wk)}</td><td class="r num">${f1(z.r)}%</td><td class="r num"><b>${fN(z.g)}円</b></td><td class="r num">${fN(z.lo)}〜${fN(z.hi)}円</td>${end?`<td class="r num">${flSg(c.e)}</td><td>${flIn(c)}</td>`:''}</tr>`}).join('')}${wk?`<tr class="cur"><td><b>実績</b></td><td class="r num"><b>${fN(w3)}円</b></td><td class="r num">${end?f1(c1.r)+'%':'—'}</td><td class="r num">${end?`<b>${fN(T.final)}円</b>`:'—'}</td><td></td>${end?'<td></td><td></td>':''}</tr>`:''}`,'x-nw')
+    :'<div class="empty">記録は、公開4週前から出ます。</div>';
+  const W=L.W,ch=end?`<div class="sub-h">毎週の見込みと実績</div>${xLine([{n:'見込みの幅',band:[W.map(z=>z.lo),W.map(z=>z.hi)],c:COL.self},{n:'その時点の見込み',vals:W.map(z=>z.g),c:COL.self,w:2.4,dots:true},{n:'最終興収の実績',vals:W.map(()=>T.final),c:'#2b2f33',dash:true,w:1.4}],{labels:W.map(z=>md(dateOf(T,z.x))),u:'円',h:190,zero:W.findIndex(z=>z.x>=0)})}<div class="sub-h">時点ごとの記録</div>`:'';
+  return {d:'前に出した興収の見込みを、実績と比べる',h:`<div class="fc-why">${lead}</div>${ch}${tb}<div class="note">見込みは毎日残しています。残した数字は、あとから類似作を入れ替えても変わりません。初動比率は、最終興収のうち初週末3日間で稼いだ割合です。${wk?'初週末の下の小さい数字は、実績との差です。':''}${df0?`<br>いまは比べる類似作を入れ替えているため、ほかの画面の見込み（${fN(pg)}円）とは数字がちがいます。`:''}</div>`}},{any:[3,6],...DP});
+
+I('outlook','o_loglist','自社の作品での当たり具合',12,[],(T,d)=>{const O=flOwn(T),n=O.length;if(!n)return {d:'',h:'<div class="empty">上映が終わった自社の作品が増えると、ここに出ます。</div>'};
+  const at0=i=>{const E=O.map(o=>o.c[i].e),up=E.filter(e=>e>0).length,m=med(E);return {ab:med(E.map(Math.abs)),in:O.filter(o=>!o.c[i].in).length,m,ku:Math.abs(m)>=.1&&Math.max(up,n-up)>=n*.75?(m>0?`高めに出るくせがあります（${n}本中${up}本）`:`低めに出るくせがあります（${n}本中${n-up}本）`):''}},a=at0(0),b=at0(2),c=at0(3),P=v=>`±${Math.round(v*100)}%`;
+  const lead=n>=3?`<div class="fc-why"><b>公開前日の見込みは、実績との差が ${P(b.ab)} 前後</b><span>自社の${n}本の中央値です。${n}本中${b.in}本で、実績が幅に入りました。初週末の後の見込みでは、差は ${P(c.ab)} 前後です。${a.ku?`<br>公開4週前の見込みは、実績より${a.ku}。`:''}${b.ku?`<br>公開前日の見込みは、実績より${b.ku}。`:''}</span></div>`:`<div class="note" style="margin:0 0 10px">上映が終わった自社の作品が3本以上になると、当たり具合とくせも出ます。</div>`;
+  return {d:`上映が終わった自社の作品 ${n}本。公開前日の見込みと、最終興収の実績`,h:`${lead}${xtw(`<tr><th>作品</th><th class="r">公開前日の見込み</th><th class="r">最終興収の実績</th><th class="r">差</th><th>幅に入ったか</th><th>ずれの主な原因</th><th class="r">初週末の後<br>の差</th></tr>${O.map(o=>{const z=o.L.kp[2],q=o.c[2];return `<tr><td class="fl-n">${esc(baseN(o.p.name))}<small>${o.p.yr?o.p.yr+'年公開':''}</small></td><td class="r num">${fN(z.g)}円</td><td class="r num">${fN(o.p.final)}円</td><td class="r num"><b>${flSg(q.e)}</b></td><td>${flIn(q)}</td><td>${q.by.replace(/の興収|（.*/g,'')}</td><td class="r num">${flSg(o.c[3].e)}</td></tr>`}).join('')}`,'x-nw')}
+    <div class="note">差がプラスなら見込みのほうが高く、マイナスなら実績のほうが高かった作品です。他社の作品の見込みと結果は、ここには出しません。</div><button class="btn" data-flcsv>記録をCSVで保存</button>`}},{any:[3,6],...DP});
+
+{const put=(id,ref)=>{const it=ITEMS.splice(ITEMS.findIndex(x=>x.id===id),1)[0],j=ITEMS.findIndex(x=>x.id===ref);it.hd=ITEMS[j].hd;ITEMS.splice(j+1,0,it)};put('o_log','o_how');put('o_loglist','o_log');
+  const h=ITEMS.find(x=>x.id==='o_how'),f=h.fn;h.fn=(T,d)=>{const r=f(T,d);return {d:r.d,h:r.h+'<button class="btn" data-go="outlook" data-hit="o_log" style="margin-top:10px">見込みの記録と答え合わせを見る ›</button>'}}}
+document.head.insertAdjacentHTML('beforeend','<style id="v840-css">.ex-t td.fl-n{white-space:normal;min-width:120px;max-width:210px;line-height:1.45}</style>');
+SRC_USE.o_log=['B',3,6,5,4,1];SRC_USE.o_loglist=['B',3,6,5,4,1];
+Object.assign(ALIAS,{"見通しの答え合わせ":"o_log","見込みの答え合わせ":"o_log","見込みは当たったか":"o_log","見込みの当たり外れ":"o_loglist"});
+/* 振り返りの報告書：公開前日の見込みと1割以上ちがったときだけ、問いに足す */
+{const _q=rvQs;rvQs=function(T,d){const Q=_q(T,d);if(d<2)return Q;const z=fcLog(T).kp[2],c=flCmp(T,z),end=flEnd(T,d),e=end?c.e:c.ew;if(Math.abs(e)<.1)return Q;
+  const q=end?{k:'fc',w:0,q:`最終興収は、公開前日の見込みより ${Math.round(Math.abs(1/(1+e)-1)*100)}% ${e>0?'低かった':'高かった'}。何を読み違えたか？`,ev:`見込み ${fN(z.g)}円（幅 ${fN(z.lo)}〜${fN(z.hi)}円）→ 実績 ${fN(T.final)}円。ずれの主な原因は「${c.by}」。`}
+    :{k:'fc',w:0,q:`初週末は、公開前日の見込みより ${Math.round(Math.abs(1/(1+e)-1)*100)}% ${e>0?'低かった':'高かった'}。何を読み違えたか？`,ev:`初週末の見込み ${fN(z.w)}円 → 実績 ${fN(cumGross(T,2))}円。`};
+  return Q.slice(0,1).concat(q,Q.slice(1)).slice(0,5)}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-flcsv]');if(!t)return;ev.stopPropagation();ev.preventDefault();const T=cur(),O=flOwn(T),yen=v=>Math.round(v);
+  const rows=[['作品','公開年','見込みを出した時点','初週末の見込み（円）','初動比率の見込み（％）','最終興収の見込み（円）','幅の下（円）','幅の上（円）','初週末の実績（円）','最終興収の実績（円）','実績との差（％）','幅に入ったか','ずれの主な原因']];
+  O.forEach(o=>o.L.kp.forEach((z,i)=>{const c=o.c[i];rows.push([baseN(o.p.name),o.p.yr||'',z.l,z.x>=2?'':yen(z.w),Math.round(z.r*10)/10,yen(z.g),yen(z.lo),yen(z.hi),yen(c.w),yen(c.act),Math.round(c.e*1000)/10,c.in?(c.in>0?'幅より上':'幅より下'):'幅の中',c.by])}));
+  const q=c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='興収の見込みの記録_自社の作品.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)},true);
+
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;deepLink();render();deepAfter();
 </script>
 <style id="lyA-css">
@@ -7229,11 +7278,12 @@ body.pg-open .sx-why span{display:none}
   vd('bo_sim','bo','outlook','類似作の実績','類似作は、どこまで伸びたか',['o_similar','o_simsat']);
   vd('bo_supply','bo','outlook','公開の規模と競合','公開の規模と、同じ時期の競合',['o_supply','o_comp','o_ovl']);
   vd('bo_how','bo','outlook','見通しの根拠','見通しはどう作り、どのくらい当たるか',['o_how','o_type','u_format','o_check']);
+  vd('bo_log','bo','outlook','見込みの記録','これまでの見込みは、当たっていたか',['o_log','o_loglist']);
   vd('bo_comp','bo','outlook','競合との強み・弱み','競合と比べた強みと弱み、需要と席',['o_winlose','o_demand']);
   vd('pos','pos','pos',()=>`類似作${PEERS.length}本と比べる`,'いつもの水準より上か下か',['x_mode','x_rank','x_curve','x_fc3'],{pm:'peer',x:['bo']});
   vd('pos_pick','pos','pos','作品を並べて比べる','あの作品と比べてどうか',['x_mode','k_tbl','k_trend','x_map','s_tbl','s_sov','s_data'],{pm:'pick'});
   vd('home','home','home','今日のまとめ','今日のまとめ',null);
-  vd('fc','home','home','興収の見込み','興収はどこまで届きそうか',['h_fc','h_bo']);
+  vd('fc','home','home','興収の見込み','興収はどこまで届きそうか',['h_fc','h_bo'],{x:['bo_log']});
   vd('todo','home','home','今日の注意点とやること','今日、気をつけることとやること',['h_todo','h_risk']);
   vd('ai','home','home','AIの気づき','AIの気づき',['h_ai']);
   vd('h_team','home','home','担当ごとの状況','担当ごとの状況と数字',['h_team']);
