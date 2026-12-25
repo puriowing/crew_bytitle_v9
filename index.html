@@ -2652,7 +2652,6 @@ const RPT=['1回目','2回目','3回目','4回目以上'],THV_S=['ぜひ映画�
 const RPT_WHY=['入場者特典がほしかった','別の上映（IMAX・4DXなど）で観たかった','誰かと一緒に観たかった・誘われた','ストーリーや細かいところを確かめたかった','好きなシーンや出演者をまた観たかった','応援上映・イベントがあった','その他'];
 /* 券の種類（A4）。単価は券の種類×館の料金表×上映形式で計算する。TKT_P は通常上映の料金表の見本。無料とわからないは単価から除く */
 const TKT=['一般（大人）','大学生・専門学校生','高校生以下・子ども','シニア','サービスデー（映画の日など）','会員割引・会員デー','ムビチケ・前売券','クーポン・その他の割引','招待券・優待・ポイント（無料）','わからない'],TKT_P=[2000,1500,1000,1300,1200,1500,1600,1500],TKT_DISC=[4,5,6,7,8],PRICE0=1450,FMT_PX=[1,1.33,1.38,1.15,1.45,1.3,1.2,1.05];
-const SEAT=['希望どおり取れた','別の回にした','別の映画館にした','端や前方の席になった','特に希望はなかった'],SEAT_C=[COL.pos,'#d9ad4f',COL.neg,COL.negL,'#c9ccd0'];
 const TALK=['もう書いた・話した','書くつもり','人に話すつもり','特に何もしない'];
 const BONUS=['特典が目的で、この回に来た','特典は知っていたが、目的ではなかった','来てから特典があると知った','特典はなかった','わからない'];
 const BAD=['ストーリー・脚本','出演者の演技・配役','監督の演出','キャラクター・世界観','原作との違い','映像・アクション','音楽・主題歌・音響','気持ちが動かなかった','長く感じた','わかりにくかった','宣伝で思っていた内容とちがった','その他'],BAD_AD='宣伝のジャンルや雰囲気の伝え方が、本編と合っているかを確かめてください。';
@@ -2669,8 +2668,7 @@ function cq(X,d){const w=clamp(Math.floor(Math.max(d,0)/7),0,5),key=X.k+'|'+w;if
     fmt:j([70,9,3,5,4,2,1,3]),sub:X.foreign?j([55,40,5]):null,spc:j(w===0?[88,6,1,3,2]:[94,2,2,.5,1.5]),
     rpt:j([100-rp,rp*.65,rp*.22,rp*.13],.15),thv:(r(),j([46+q*20,36-q*8,18-q*12])),rwhy:j([bon?20:8,14,16,22,20,6,4]),
     tkt:(r(),r(),r(),r(),r(),j(fam?[14,5,30,8,11,11,12,4,3,2]:[21,9,9,12,13,13,12,5,3,3])),
-    seat:j(w===0?[60,13,5,10,12]:[72,7,2,6,13]),
-    talk:j([14+q*6,10+q*4,44,32-q*10]),
+    talk:(r(),r(),r(),r(),r(),j([14+q*6,10+q*4,44,32-q*10])),
     bonus:bon?j([7+q*6,20,18,30,8]):j([1,6,8,77,8]),
     low:clamp(16-q*12+(r()-.5)*4,4,30),bad:BAD.map((_,k)=>k===10?clamp((16-q*8)*(.6+rng(X.seed*53+w*5+9)()*.8),1,70):k===4&&!orig?0:clamp([34,14,12,16,22,9,7,30,26,18,0,6][k]*(.7+r()*.6)*(k===0||k===7||k===8?1.25-q*.4:1),1,70)),
     good:GOOD.map((_,k)=>k===4&&!orig?0:clamp([52,44,18,30,28,35,26,48,4][k]*(.8+r()*.4)*(k<8?.85+q*.3:1),0,90)),
@@ -2814,11 +2812,10 @@ const peerSc=p=>p.screens||(p._sc=p._sc||Math.round(clamp(150+sumR(p,'gross',0,2
 /* スクリーン数・上映回数は、上映スケジュールが出そろう公開3日前ごろに確定する */
 const scFixed=d=>d>=-3,scAbout=T=>Math.round(T.screens/10)*10;
 I('outlook','o_similar','類似作の実績',6,[],(T,d)=>({d:'同じ系統・同じ規模の作品。この作品の予測ではありません',h:`<div class="pcond"><span>選んだ条件：${esc(T.kind)}・${esc(T.genre)}｜公開規模 ${Math.round(T.screens*0.7/10)*10}〜${Math.round(T.screens*1.3/10)*10}スクリーン｜直近3年｜${PEERS.length}本</span><button class="btn" data-peers>選び直す ›</button></div><div class="tw"><table><tr><th>作品</th><th class="r">初週のスクリーン数</th><th class="r">初週末</th><th class="r">最終</th><th class="r">初動比率</th></tr>${PEERS.slice(0,8).map((p,i)=>{const o=sumR(p,'gross',0,2)*1e4;return `<tr><td>${p.ttl}</td><td class="r num">${peerSc(p)}</td><td class="r">${fN(o)}円</td><td class="r">${fN(p.final)}円</td><td class="r">${f1(o/p.final*100)}%</td></tr>`}).join('')}</table></div><div class="note">初動比率＝最終のうち、初週末で稼いだ割合（小さいほど長く伸びた作品）。中央値は 初動比率 ${f1(med(fwrPeers()))}%・初週のスクリーン数 ${Math.round(med(PEERS.map(peerSc)))}（この作品は ${scFixed(d)?T.screens:'約'+scAbout(T)+'・予定'}）・初週末 ${fN(med(PEERS.map(p=>sumR(p,'gross',0,2)*1e4)))}円・最終 ${fN(med(PEERS.map(p=>p.final)))}円。この作品の見通しは、最終の中央値の ${f2(fcAt(T,d).gross/med(PEERS.map(p=>p.final)))}倍。</div>`}),{any:[3,6]});
-I('outlook','o_supply','公開の規模と席',6,[],(T,d)=>{const up=unitPrice(T,Math.min(d,6)),cap=T.screens*4.2*150*7,adm=d>=6?sumR(T,'gross',0,6)*1e4/up:null,cs=has(2)&&d>=0,o=cs?cq(T,d):null,miss=cs?o.seat[1]+o.seat[2]:0,missM=cs?cqMed(x=>x.seat[1]+x.seat[2],d):0;
+I('outlook','o_supply','公開の規模と席',6,[],(T,d)=>{const up=unitPrice(T,Math.min(d,6)),cap=T.screens*4.2*150*7,adm=d>=6?sumR(T,'gross',0,6)*1e4/up:null;
   if(!scFixed(d))return {d:'初週7日間',h:`<div class="note boost"><b>まだ確定していません。</b>スクリーン数・上映回数・席の数は、上映スケジュールが出そろう公開3日前ごろに確定します。いまは予定の数字だけを出しています。</div><div class="kpis">${kpi('スクリーン数（予定）','約'+scAbout(T),'','配給の計画から')}${kpi('1日の上映回数','—','','公開3日前ごろに出ます')}${kpi('用意される席','—','','公開3日前ごろに出ます')}</div>`};
   return {d:'初週7日間',h:`<div class="kpis">${kpi('スクリーン数',T.screens,'')}${kpi('1日の上映回数',fN(T.screens*4.2),'回')}${kpi('用意される席',fN(cap),'席')}${kpi('席の埋まり具合',adm?f1(adm/cap*100):'—',adm?'%':'',adm?`平均単価 ${fN(up)}円で人数に換算`:'初週が終わると出ます')}</div>
-  ${cs?`<div class="sub-h">観た人は、希望の回・席を取れたか</div>${bars(SEAT.map((l,i)=>({l,v:o.seat[i],cmp:cqMed(x=>x.seat[i],d),c:SEAT_C[i]})),{fmt:f1,u:'%',cmp:'類似作の中央値'})}
-   <div class="note">別の回・別の映画館にした人は ${f1(miss)}%（類似作 ${f1(missM)}%）。${miss>missM+2?'<b>席が足りていない回があります。</b>上映回の追加や、大きいスクリーンへの移動を相談する材料になります。':'席の不足は、類似作と同じくらいかそれ以下です。'}</div>`:''}`}},{any:[3,6]});
+   <div class="note">席の埋まり具合が高いときは、上映回の追加や、大きいスクリーンへの移動を相談する材料になります。</div>`}},{any:[3,6]});
 I('outlook','o_comp','公開週の競合',6,[],(T,d)=>{const r=R(T,60),cs=comps(T);r();r();r();const c=[['この作品',T.screens,COL.self],...cs.map(x=>[x.n,x.sc,x.c]),['そのほか',Math.round(900+r()*300),'#c9ccd0']];
   if(!scFixed(d))return {d:'同じ週に上映される予定の作品',h:`<div class="note boost"><b>まだ確定していません。</b>各作品のスクリーン数は、上映スケジュールが出そろう公開3日前ごろに出ます。いまは、同じ週に上映される予定の作品名だけを出しています。</div><ul class="cmp-pre">${cs.map(x=>`<li><i class="cdot" style="background:${x.c}"></i>${x.n}<small>${wkTx(x.wk)}</small></li>`).join('')}</ul>`};
   return {d:'同じ週に上映される作品のスクリーン数',h:`${stack(c.map(x=>({l:x[0],v:x[1],c:x[2]})))}<div style="height:10px"></div>${bars(c.slice(0,4).map(x=>({l:x[0],v:x[1],c:x[2]})),{fmt:fN})}`}},{any:[3,6]});
