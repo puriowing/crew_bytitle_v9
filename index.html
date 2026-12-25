@@ -2065,6 +2065,8 @@ document.addEventListener('input',ev=>{if(ev.target.id!=='peerQ')return;S.peerQ=
 const SIM0=PEER_DEF.slice(0,12).map(p=>[p.ttl,p.yr]);
 function simNames(){if(!REAL||!REAL.simBy)return;const T=cur(),L=REAL.simBy[(T.name||'').replace(/（過去作）$/,'')]||SIM0;PEER_DEF.slice(0,12).forEach((p,i)=>{if(L[i]){p.ttl=L[i][0];p.yr=L[i][1]}})}
 let PEER_KEY=PEER_DEF.map(p=>p.k).join();
+/* 計算結果の控えの鍵。本数だけで見分けると、入れ替えたときに前の数字が残る */
+const peerSig=()=>PEER_KEY+'|'+phKey();
 function peerSel(){const o=(S.peerSel||{})[S.title]||{};return {off:(o.off||[]).slice(),add:(o.add||[]).slice()}}
 /* 類似作の中央値は、自社以外が4本以上（うち資本関係のない会社が3本以上）のときだけ出す。外すと割れる作品は外せない */
 const peerRule=()=>{const o=PEERS.filter(p=>!p.own),ind=o.filter(p=>!p.rel);return {oth:o.length,ind:ind.length,ok:o.length>=PEER_OTH&&ind.length>=PEER_IND}};
@@ -3222,7 +3224,7 @@ const KW=[{k:'w3',g:0,n:'子ども連れの家族',wi:1},{k:'w5',g:0,n:'大人�
   {k:'f1',g:1,n:'原作を読んだ・遊んだ人',b:21,no:T=>T.orig===false,f:(a,g)=>1.3-.12*a},{k:'f2',g:1,n:'前作・シリーズを映画館で観た人',b:18,no:T=>!T.series,f:(a,g)=>1.1-.04*a},{k:'f7',g:1,n:'前作・シリーズをテレビ・配信で観た人',b:24,no:T=>!T.series,f:(a,g)=>1.25-.07*a},{k:'f3',g:1,n:'出演者のファン',b:19,f:(a,g)=>(g?.6:1.35)*(1.2-.07*a)},
   {k:'f4',g:1,n:'監督・スタッフのファン',b:6,f:(a,g)=>(g?1.3:.8)*(.7+.12*a)},{k:'f5',g:1,n:'主題歌のアーティストのファン',b:8,no:T=>!!T.nosong,f:(a,g)=>(g?.7:1.25)*(1.5-.2*a)},{k:'f6',g:1,n:'このジャンルの映画をよく観る人',b:27,f:(a,g)=>.8+.08*a}],KW_G=['誰と観るか','作品との関係'],KW_MAX=3;
 const _kw={};
-function kwData(T){const D=tgData(T),sel=tgSel(T),ix=sel.length?sel:D.segs.map(s=>s.i),key=T.k+'|'+ix.join(',')+'|'+PEERS.length;if(_kw[key])return _kw[key];const r=R(T,307),W=tgAgg(D,D.segs.map(s=>s.i)),ws=sumA(ix.map(i=>D.segs[i].sh))||1;
+function kwData(T){const D=tgData(T),sel=tgSel(T),ix=sel.length?sel:D.segs.map(s=>s.i),key=T.k+'|'+ix.join(',')+'|'+peerSig();if(_kw[key])return _kw[key];const r=R(T,307),W=tgAgg(D,D.segs.map(s=>s.i)),ws=sumA(ix.map(i=>D.segs[i].sh))||1;
   const L=KW.filter(k=>!(k.no&&k.no(T))).map(k=>{const rate=D.segs.map(s=>k.g?clamp(k.b*k.f(s.a,s.g)*(.8+r()*.4),.5,80):s.wth[k.wi]),sh=sumA(D.segs.map(s=>s.sh*rate[s.i]))/100,shT=sumA(ix.map(i=>D.segs[i].sh*rate[i]))/ws,top=D.segs.slice().sort((p,q)=>q.sh*rate[q.i]-p.sh*rate[p.i]).slice(0,2).map(s=>s.n);
     return {...k,sh,shT,top,sat:clamp(W.sat+(k.g?[4,5,3,2,1,-1,3][+k.k[1]-1]:[-2,2,1,1,0,0][k.wi])+(r()-.5)*3,55,97),nps:W.nps+(k.g?[9,12,7,4,3,-2,8][+k.k[1]-1]:[-5,5,2,4,1,0][k.wi])+(r()-.5)*5}});
   const by=Object.fromEntries(L.map(x=>[x.k,x])),best=g=>L.filter(x=>x.g===g).sort((p,q)=>q.shT-p.shT)[0];
@@ -4652,7 +4654,7 @@ const RK={
   pub:[{k:'art',n:'記事数（累計）'},{k:'pv',n:'記事の推定PV（累計）'}],
   site:[{k:'ses',n:'セッション（累計）'},{k:'tk',n:'チケットページへの遷移（累計）'}]};
 const _pace={};
-function expFrac(k,d){const key=k+'|'+d+'|'+PEERS.length;if(_pace[key]!=null)return _pace[key];
+function expFrac(k,d){const key=k+'|'+d+'|'+peerSig();if(_pace[key]!=null)return _pace[key];
   const v=PEERS.map(p=>{const e=xcum(p,k,-1);return e?xcum(p,k,Math.min(d,-1))/e:1});return _pace[key]=med(v)}
 function rkpi(T,rk,x,d){const o=xd(T);
   if(x.plan){const plan=sumA(Object.values(o.plan)),v=xcum(T,'spend',d),ef=expFrac('spend',d)*(xcum(T,'spend',-1)/xcum(T,'spend',D1));return {n:x.n,v,u:'円',goal:plan,exp:plan*ef,p:v/(plan*ef||1),gl:'予算（全期間）'}}
@@ -5040,7 +5042,7 @@ function priceOf(T,d){if(T._pr&&T._pr.d===(d>=0?d:-1))return T._pr.v;const r=R(T
 const impAll=(X,x)=>xcum(X,'dimp',x)+xcum(X,'oxi',x)+xcum(X,'bimp',x)*.15+xcum(X,'grp',x)*POP/100+xcum(X,'cin',x);
 const reachOf=imp=>POP*(1-Math.exp(-imp/(POP*3.2)));
 const _fc={};
-function fcAt(T,x){const key=T.k+'|'+x+'|'+PEERS.length;if(_fc[key])return _fc[key];
+function fcAt(T,x){const key=T.k+'|'+x+'|'+peerSig();if(_fc[key])return _fc[key];
   const pre=x<0,o=xd(T),imp=impAll(T,x),reach=reachOf(imp),spent=xcum(T,'spend',Math.min(x,-1))||1,planT=sumA(Object.values(o.plan)),
     reachRel=pre?reachOf(imp*clamp(Math.pow(planT/spent,0.85),1,6)):reachOf(impAll(T,-1)),
     f=preFcRaw(T,Math.min(x,-1)),intentNow=POP*(at(T,'aware',x)||0)/100*(at(T,'intent',x)||0)/100,intent=POP*f.a/100*f.i/100,
@@ -5048,7 +5050,7 @@ function fcAt(T,x){const key=T.k+'|'+x+'|'+PEERS.length;if(_fc[key])return _fc[k
   let gross,lo,hi,adm;if(pre){adm=f.viewers*cal;gross=adm*pr.v;lo=gross*(f.lo/f.mid);hi=gross*(f.hi/f.mid)}else{const g=finalFc(T,x);gross=g.mid;lo=g.lo;hi=g.hi;adm=gross/pr.v}
   return _fc[key]={reach,reachRel,intentNow,intent,adm,price:pr.v,gross,lo,hi,pre}}
 let _fcal=null,_fcalK='';
-function fcCal(){const k=PEERS.map(p=>p.k).join();if(_fcalK===k)return _fcal;_fcalK=k;_fcal=med(PEERS.map(p=>p.final/(preFcRaw(p,-1).viewers*priceOf(p,-1).v)));return _fcal}
+function fcCal(){const k=peerSig();if(_fcalK===k)return _fcal;_fcalK=k;_fcal=med(PEERS.map(p=>p.final/(preFcRaw(p,-1).viewers*priceOf(p,-1).v)));return _fcal}
 /* 目標に必要な人数（目標興収から逆算。割合は類似作の中央値） */
 function fcNeed(T){const pr=priceOf(T,-1),c1=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.intent/f.reachRel})),c2=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.adm/f.intent}));
   const adm=T.goal/pr.plan,intent=adm/c2,r0=intent/c1,cap=r0>POP*.9;return {adm,intent,reach:cap?POP*.9:r0,cap,price:pr.plan,c1,c2}}
@@ -7238,7 +7240,7 @@ body.pg-open .sx-why span{display:none}
     return svgW(y,h,`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${fa}"/><stop offset="1" stop-color="${c}" stop-opacity=".03"/></linearGradient></defs>${cutW(id+'c',L,H,h,cut,`<path d="${d}L${P[P.length-1][0].toFixed(1)},${h}L${P[0][0].toFixed(1)},${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)}`)};
   const lineS=(arr,L,H,y,h,c,mx,cut)=>{if(arr.length<2)return '';return svgW(y,h,cutW('tlgLn',L,H,h,cut,`<path d="${smooth(toP(arr,L,H,h,mx,3),h)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`))};
   const _pq={};
-  const pq=(k,x)=>{const key=k+'|'+x+'|'+PEERS.length+'|'+(PEERS[0]?PEERS[0].k:'');if(key in _pq)return _pq[key];const v=PEERS.map(P=>hasS(P,k)?at(P,k,x):null).filter(v=>v!=null&&isFinite(v));return _pq[key]=v.length>=3?{q1:qt(v,.25),md:qt(v,.5),q3:qt(v,.75)}:null};
+  const pq=(k,x)=>{const key=k+'|'+x+'|'+peerSig();if(key in _pq)return _pq[key];const v=PEERS.map(P=>hasS(P,k)?at(P,k,x):null).filter(v=>v!=null&&isFinite(v));return _pq[key]=v.length>=3?{q1:qt(v,.25),md:qt(v,.5),q3:qt(v,.75)}:null};
   const peerB=(k,L,H)=>{const o=[];for(let x=L;x<=H;x++){const q=pq(k,x);if(q)o.push([x,q])}return o};
   const bandS=(b,L,H,y,h,mx)=>{if(b.length<2)return '';const pt=a=>a.map(p=>p[0].toFixed(1)+','+cl(p[1],h)).join('L'),top=toP(b.map(([x,o])=>[x,o.q3]),L,H,h,mx,3),bot=toP(b.map(([x,o])=>[x,o.q1]),L,H,h,mx,3).reverse();
     return svgW(y,h,`<path d="M${pt(top)}L${pt(bot)}Z" fill="#8a929a" fill-opacity=".17"/>`)};
@@ -7268,7 +7270,7 @@ body.pg-open .sx-why span{display:none}
   const _bc={},bqC={};
   const bcum=(P,k)=>{const key=P.k+'|'+k;if(_bc[key])return _bc[key];let r=0;return _bc[key]=P.s[k].map(v=>r+=v||0)};
   const bgMs=k=>k==='rx'?[['buzz','話題',3],['search','検索',5]].filter(x=>has(x[2])):k==='aud'?[['intent','観たい率',1],['aware','認知率',1],['clip','観たい登録',4]].filter(x=>has(x[2])):[];
-  function bigData(k,T,d,L,H){const E=Math.min(H,Math.max(d,T.today)),pk=PEERS.map(p=>p.k).join();let f,u='',nm='',md0k=bigM[k],rate=false,st=1,key='';
+  function bigData(k,T,d,L,H){const E=Math.min(H,Math.max(d,T.today)),pk=peerSig();let f,u='',nm='',md0k=bigM[k],rate=false,st=1,key='';
     if(k==='bo'){u='円';if(md0k==='cum'&&d<0)md0k='fc';if(md0k==='fc'){nm='最終興収の見込み';st=2;f=(X,x)=>{const o=fcAt(X,x);return o&&isFinite(o.gross)&&o.gross>0?o.gross:null}}else{nm='興収の累計';f=(X,x)=>x<0||!hasS(X,'gross')?null:cumGross(X,x)}}
     else{const Ms=bgMs(k);if(!Ms.length)return null;const m=Ms.find(x=>x[0]===bigK[k])||Ms.find(x=>x[0]===(k==='rx'?rxKey():audKey()))||Ms[0];key=m[0];u=M[key].u;rate=u==='%';if(rate)md0k='day';nm=m[1]+(rate?'':md0k==='cum'?'の累計':'（1日ごと）');
       f=md0k==='cum'?(X,x)=>hasS(X,key)?bcum(X,key)[x-D0]:null:(X,x)=>hasS(X,key)?at(X,key,x):null}
@@ -7782,7 +7784,7 @@ body.pg-open .sx-why span{display:none}
     const x=bar.querySelector('#rpClose');if(x)bar.insertBefore(b,x);else bar.appendChild(b)}
   document.addEventListener('crew:report',e=>{try{rpAddCopy(e.detail&&e.detail.el||$('#rpt'))}catch(er){console.error(er)}});
   let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
-    const key=[S.title,S.day,S.acct].join('|');
+    const key=[S.title,S.day,S.acct,peerSig()].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
     _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}};render=R2;
   const dl=typeof DL!=='undefined'&&DL&&DL.it?DL.it:null;
