@@ -1358,6 +1358,8 @@ table.ex-t td small{display:block}
 .top .per-top{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24)}
 .top .per-top .per-l{color:rgba(255,255,255,.8)}
 /* v8.3 興収の見込み */
+.fc-why{background:#f8f0dd;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13px;line-height:1.6;color:#4a5057}
+.fc-why b{display:block;font-size:14px;color:#2b2f33}
 .fc-top{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3.2fr);gap:18px;align-items:stretch}
 .fc-main{display:flex;flex-direction:column;gap:6px;background:linear-gradient(160deg,#fbf3ea,#fff);border:1px solid #ecd6c3;border-radius:14px;padding:14px 16px}
 .fc-k{font-weight:700;font-size:13px;color:var(--ink2)}.fc-k small{font-weight:400;color:var(--sub);margin-left:6px;font-size:11px}
@@ -2263,7 +2265,9 @@ I('home','h_todo','今日の注意点とやること',5,[],(T,d)=>{const li=[];
   if(top)li.push(['good',`${CH[top[0]].n}の施策がいちばんエンゲージメントを取れています`,`効き具合の平均は${Math.round(top[1])}。同じ種類の施策を足す候補です。`]);
   const w=scoreParts(T,d).concat(surveyPos(T,d)).sort((a,b)=>a.v-b.v)[0];if(w&&w.v<35)li.push(['warn',`${w.n}が類似作の同じ時期より弱い`,`位置は${w.v}（50が真ん中）。`]);
   if(has(4)&&d>=7){const dv=at(T,'score',d)-at(T,'score',d-7);if(dv<-0.05)li.push(['bad','スコアが下がり始めています',`前週より${f2(-dv)}点低下。`])}
-  return {d:'数字の動きから自動で拾っています',h:`<ul class="todo">${li.slice(0,4).map(l=>`<li class="${l[0]}"><b>${l[1]}</b>${l[2]}</li>`).join('')}</ul>${has(3)&&!riskNow(T,d)?'<div class="note">炎上の兆しはありません（直近2週間の施策）。</div>':''}`}},{any:[3,6]});
+  const pick=li.slice(0,4),fi=ITEMS.find(x=>x.id==='h_fc'),gw=fi&&avail(fi,d)?goalWhy(T,d):null;if(gw)pick.push([gw.lv,esc(gw.gap),esc(gw.act)]);
+  const rk=l=>/^炎上リスク/.test(l[1])?0:{bad:1,warn:2,good:4}[l[0]]||3;
+  return {d:'数字の動きから自動で拾っています',h:`<ul class="todo">${pick.map((l,i)=>[l,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]).map(l=>`<li class="${l[0]}"><b>${l[1]}</b>${l[2]}</li>`).join('')}</ul>${has(3)&&!riskNow(T,d)?'<div class="note">炎上の兆しはありません（直近2週間の施策）。</div>':''}`}},{any:[3,6]});
 I('home','h_nums','毎日の数字',12,[],(T,d)=>({d:'押すとくわしいページへ｜折れ線は直近4週、縦の線は施策を行った日',h:`<div class="nums">${Object.keys(M).filter(k=>k!=='oimp'&&mAvail(k,d)).map(k=>ncard(T,k,d)).join('')}</div>`}),{any:[3,6]});
 const POST_TXT=['本予告を公開しました','キャストからのメッセージ動画','場面写真を解禁','公開までのカウントダウン','メイキング映像を少しだけ','主題歌入りの特別映像','感想投稿キャンペーンのお知らせ','舞台挨拶のレポート'];
 function posts(T,d,n){const r=R(T,d+500),a=[];for(let i=0;i<8;i++){const dd=d-Math.floor(r()*7),imp=at(T,'oimp',dd)*(0.15+r()*0.5);
@@ -4675,22 +4679,35 @@ const segH=(attr,cur,opts)=>`<span class="seg">${opts.map(([k,l])=>`<button clas
 /* ---------- AIの気づき（見本：本番は生成AIが全データを読み、根拠つきで書く） ---------- */
 /* 次の施策と同じ種類の施策で、類似作の検索がどれだけ動いたか（真ん中の値） */
 function nxLift(nx){const v=PEERS.map(p=>{const e=evMatch(p,nx);return e?(avgR(p,'search',e.d,e.d+2)||0)/(avgR(p,'search',e.d-5,e.d-1)||1):null}).filter(x=>x!=null);return v.length>=FX_MIN?{r:med(v),n:v.length}:null}
+/* 公開日前後の施策は、公開そのものの伸びが混ざる */
+const nearOpen=e=>e.d>=-2&&e.d<=4,AI_RK={bad:0,warn:0,good:1,info:2};
 function aiNotes(T,d,scope){const L=[],o=xd(T),pn=`類似作${PEERS.length}本の真ん中`;
   const cmpK=[['buzz','SNS話題'],['search','検索'],['clip','Clip!'],['oeng','公式SNSのエンゲージメント'],['ses','公式サイト']];
-  if(!scope||scope==='pos'){const rows=cmpK.map(([k,n])=>{const v=xcum(T,k,d),p=med(PEERS.map(X=>xcum(X,k,d)));return {k,n,r:p?v/p-1:0}}).sort((a,b)=>b.r-a.r),b=rows[0],w=rows[rows.length-1];
-    {const z=Math.round(b.r*100)===0;L.push({lv:b.r>0&&!z?'good':'info',t:z?`${b.n}は${pn}と同じくらい`:`${b.n}は${pn}より ${pctTx(b.r)}`,b:z?'公開日を基準にそろえた累計で比べています。比べた指標の中では、これがいちばん上の水準です。':b.r<0?'公開日を基準にそろえた累計で比べています。比べた指標はどれも真ん中を下回っていて、これがいちばん差の小さい指標です。':'公開日を基準にそろえた累計で比べています。強みとして、この数字を次の施策の訴求に使えます。',go:'pos'})}
-    if(w.r<-0.1)L.push({lv:'warn',t:`${w.n}は${pn}より ${pctTx(w.r)}`,b:`${w.k==='ses'?'公式サイトへの導線（広告のリンク先・SNSのリンク）を見直す候補です。':w.k==='clip'?'観たい登録を促す施策（Clip!キャンペーン・レビューサイト広告）を足す候補です。':w.k==='search'?'作品名の想起が弱い可能性。TVやタイトルを強く出す素材の比重を上げる候補です。':'投稿の量か中身を見直す候補です。'}`,go:'pos'})}
-  if(!scope||scope==='role'||scope==='pos'){ROLES.filter(x=>x.k!=='budget').forEach(x=>{const m=roleMain(T,x.k,d);if(d<0&&m.p<.85)L.push({lv:'warn',t:`${x.n}：目標ペースの ${Math.round(m.p*100)}%`,b:`類似作の進み方から出した「いまの目安」${fN(m.exp)}${m.u}に対して ${fN(m.v)}${m.u}。`,go:'team',rv:x.k})})}
-  {const rec=T.ev.filter(e=>e.d<=d&&e.d>=d-28).map(e=>({e,l:(avgR(T,'buzz',e.d,e.d+2)||0)/((avgR(T,'buzz',e.d-5,e.d-1)||1))})).sort((a,b)=>b.l-a.l)[0];
-    if(rec&&(!scope||scope==='acts'))L.push({lv:'good',t:`直近4週でいちばん話題を動かしたのは「${rec.e.label}」（×${f1(rec.l)}）`,b:`${CH[rec.e.ch].n}の施策です。実施から3日間の話題の量を、実施前5日間とくらべています。`,go:'acts'})}
-  {const nx=T.ev.find(e=>e.d>d&&e.d<=d+14);if(nx&&(!scope||scope==='acts')){const pl=nxLift(nx);
-    L.push({lv:'info',t:`${nx.d-d}日後「${nx.label}」`,b:pl?`類似作では同じ種類の施策のあと、検索が ×${f1(pl.r)} になりました（${pl.n}本の真ん中）。前日までに公式サイトとチケット導線を整えておくと、取りこぼしが減ります。`:'類似作に同じ種類の施策が少なく、比べられません。エンゲージメントを時間単位で見張る準備をしておきます。',go:'acts'})}}
+  if(!scope||scope==='pos'){const rows=cmpK.map(([k,n])=>{const v=xcum(T,k,d),p=med(PEERS.map(X=>xcum(X,k,d)));return {k,n,r:p?v/p-1:0}}).sort((a,b)=>b.r-a.r),b=rows[0],w=rows[rows.length-1],
+      bp=Math.round(b.r*100),low=w.r<-0.1,base='公開日を基準にそろえた累計で比べています。';
+    if(bp>=10)L.push({lv:'good',sv:bp/100,t:`${b.n}は${pn}より ${pctTx(b.r)}`,b:base+'強みとして、この数字を次の施策の訴求に使えます。',go:'pos'});
+    else if(bp>=0||!low)L.push({lv:'info',t:`${b.n}は${pn}と同じくらい${bp?`（${pctTx(b.r)}）`:''}`,b:base+(bp<0?'比べた5つの指標はどれも真ん中をやや下回っていますが、差は10%以内です。':`比べた5つの指標の中ではいちばん上ですが、強みと言えるほどの差ではありません。${low?'':'大きく遅れている指標もありません。'}`),go:'pos'});
+    if(low)L.push({lv:'warn',sv:Math.abs(Math.round(w.r*100))/100,t:`${w.n}は${pn}より ${pctTx(w.r)}`,b:`${bp<0?'比べた5つの指標は、どれも真ん中を下回っています。':''}${w.k==='ses'?'公式サイトへの導線（広告のリンク先・SNSのリンク）を見直す候補です。':w.k==='clip'?'観たい登録を促す施策（Clip!キャンペーン・レビューサイト広告）を足す候補です。':w.k==='search'?'作品名の想起が弱い可能性。TVやタイトルを強く出す素材の比重を上げる候補です。':'投稿の量か中身を見直す候補です。'}`,go:'pos'})}
+  if(!scope||scope==='role'||scope==='pos'){ROLES.filter(x=>x.k!=='budget').forEach(x=>{const m=roleMain(T,x.k,d);if(!(d<0&&m.p<.85)||fN(m.exp)==='0')return;
+    const c={tv:'PAID_TV',digital:'PAID_DIGITAL'}[x.k];let ad='';
+    if(c&&!T.ev.some(e=>e.ch===c&&e.d<=d&&e.d+(e.len||1)-1>=d)){const nx=T.ev.filter(e=>e.ch===c&&e.d>d).sort((a,b)=>a.d-b.d)[0];ad=nx?`いまは出稿のない期間で、次は${md(dateOf(T,nx.d))}からの予定です。`:'この先の出稿の予定はありません。'}
+    L.push({lv:'warn',sv:1-m.p,t:`${x.n}：目標ペースの ${Math.round(m.p*100)}%`,b:`類似作の進み方から出した「いまの目安」${fN(m.exp)}${m.u}に対して ${fN(m.v)}${m.u}。${ad}`,go:'team',rv:x.k})})}
+  if(!scope||scope==='acts'){const all=T.ev.filter(e=>e.d+2<=d&&e.d>=d-28),
+      c=all.filter(e=>!nearOpen(e)).map(e=>{const a=avgR(T,'buzz',e.d,e.d+2),b=avgR(T,'buzz',e.d-5,e.d-1);return {e,a,b,l:a!=null&&b>0?a/b:0}}).sort((a,b)=>b.l-a.l)[0];
+    if(c&&c.l>=1.2){const mt=all.filter(e=>e.d===c.e.d);
+      L.push({lv:'good',sv:c.l-1,t:`直近4週でいちばん話題を動かしたのは${mt.map(e=>`「${e.label}」`).join('と')}（×${f1(c.l)}）`,b:(mt.length>1?'同じ日の施策なので、どちらが効いたかは分けられません。':`${CH[c.e.ch].n}の施策です。`)+(all.some(nearOpen)?'公開日前後の施策は、公開そのものの伸びが混ざるため外しています。':'実施から3日間の話題の量を、実施前5日間とくらべています。'),src:`実施後3日の話題 1日平均 ${fN(c.a)}件 ／ 実施前5日 1日平均 ${fN(c.b)}件`,go:'acts'})}}
+  {const nx=T.ev.find(e=>e.d>d&&e.d<=d+14);if(nx&&(!scope||scope==='acts')){const pl=nxLift(nx),prep='前日までに公式サイトとチケット導線を整えておくと、取りこぼしが減ります。';
+    L.push({lv:'info',t:`${nx.d-d}日後「${nx.label}」`,b:!pl?'類似作に同じ種類の施策が少なく、比べられません。エンゲージメントを時間単位で見張る準備をしておきます。'
+      :nearOpen(nx)?`公開日に近い施策です。類似作ではこのあと検索が ×${f1(pl.r)} になりましたが、公開そのものの伸びも含みます。${prep}`
+      :pl.r<1.05?`類似作の同じ種類の施策では、そのあと検索は${pl.r<.95?'増えていません':'ほぼ変わっていません'}（×${f1(pl.r)}、${pl.n}本の真ん中）。検索ではなく、話題やエンゲージメントの変化で効き目を見てください。`
+      :`類似作では同じ種類の施策のあと、検索が ×${f1(pl.r)} になりました（${pl.n}本の真ん中）。${prep}`,go:'acts'})}}
   if(!scope||scope==='role'){const cpv=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,v:m.cpm/1000/m.vr})).sort((a,b)=>b.v-a.v),w=cpv[0],b=cpv[cpv.length-1];
     if(w&&b&&w.v/b.v>1.6)L.push({lv:'info',t:`デジタル広告：再生単価は ${w.n} が ${b.n} の ${f1(w.v/b.v)}倍`,b:`配分を${b.n}に寄せる余地があります（狙う層が違う場合は除く）。`,go:'team',rv:'digital'})}
-  if(!scope||scope==='organic'){const pd=xsum(T,'dimp',d-6,d)+xsum(T,'grp',d-6,d)*1e5,og=sumR(T,'buzz',d-6,d)*40+sumR(T,'search',d-6,d)*20,pp=xsum(T,'dimp',d-13,d-7)+xsum(T,'grp',d-13,d-7)*1e5,op=sumR(T,'buzz',d-13,d-7)*40+sumR(T,'search',d-13,d-7)*20,r1=og/(pd+og||1),r0=op/(pp+op||1);
-    L.push({lv:r1>=r0?'good':'warn',t:`オーガニックの割合 ${Math.round(r1*100)}%（前週 ${Math.round(r0*100)}%）`,b:r1>=r0?'有料の露出がなくても話題と検索が続いています。口コミが回り始めたサインです。':'話題と検索が広告に頼り気味です。広告を止めた日に数字が落ちていないか確認します。',go:'interest'})}
-  if(d>=0&&(!scope||scope==='organic')){const s=at(T,'score',d);if(s!=null)L.push({lv:s>=3.9?'good':'warn',t:`レビューの点数 ${f2(s)}（Filmarks）`,b:s>=3.9?'評価が高い作品です。口コミの投稿を引用する広告・SNS投稿を増やす候補です。':'評価が伸びていません。不満の話題（評判ページ）を確認し、期待とのずれを広告で直す候補です。',go:'repute'})}
-  return L}
+  if(d>=0&&(!scope||scope==='organic')){const s=at(T,'score',d);if(s!=null){const P=PEERS.map(p=>at(p,'score',d)).filter(y=>y>0),pm=P.length>=4?qt(P,.5):null,df=pm?s-pm:0,sm=pm?`類似作の真ん中 ${pm.toFixed(2)}`:'',t=`レビューの点数 ${f2(s)}（Filmarks）`,
+      [lv,tt,b]=!pm?['info','','比べられる類似作がまだ足りません。']:df>=.1?['good','は類似作より高い',`${sm} を上回っています。口コミの投稿を引用する広告・SNS投稿を増やす候補です。`]:df<=-.1?['warn','は類似作より低い',`${sm} を下回っています。不満の話題（評判ページ）を確認し、期待とのずれを広告で直す候補です。`]:['info','は類似作と同じくらい',`${sm} との差は小さく、点数だけでは強みとも弱みとも言えません。`];
+    L.push({lv,sv:Math.abs(df),t:t+tt,b,src:`Filmarksの平均点 ${s.toFixed(2)}${sm?' ／ '+sm:''}（5点満点・${relLbl(d)}）`,go:'repute'})}}
+  /* 注意 → 良い点 → お知らせ。同じ種類の中では差の大きい順 */
+  return L.map((x,i)=>[x,i]).sort((a,b)=>AI_RK[a[0].lv]-AI_RK[b[0].lv]||(a[0].lv==='info'?0:(b[0].sv||0)-(a[0].sv||0))||a[1]-b[1]).map(x=>x[0])}
 function aiBox(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
   return `<div class="ai-box"><div class="ai-h"><span class="ai-ic">AI</span><b>データからの気づき</b><small>見本：本番では生成AIが、この画面の数字と施策の記録を読んで書きます</small><button class="btn ai-ask" data-xai="1">AIに聞く</button></div>${L.map(x=>`<div class="ai-n ${x.lv}"><b>${x.t}</b><span>${x.b}</span>${x.go?`<button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>見る ›</button>`:''}</div>`).join('')}</div>`}
 
@@ -5035,6 +5052,20 @@ function fcCal(){const k=PEERS.map(p=>p.k).join();if(_fcalK===k)return _fcal;_fc
 /* 目標に必要な人数（目標興収から逆算。割合は類似作の中央値） */
 function fcNeed(T){const pr=priceOf(T,-1),c1=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.intent/f.reachRel})),c2=med(PEERS.map(p=>{const f=fcAt(p,-1);return f.adm/f.intent}));
   const adm=T.goal/pr.plan,intent=adm/c2,r0=intent/c1,cap=r0>POP*.9;return {adm,intent,reach:cap?POP*.9:r0,cap,price:pr.plan,c1,c2}}
+/* 目標に届かない理由：今日の結論・注意点・興収の見込みで、同じ計算を使う */
+function goalWhy(T,d){if(!T.goal)return null;const f=fcAt(T,d),p=f.gross/T.goal;if(!isFinite(p)||p>=1)return null;
+  const lv=p<.85?'bad':'warn',gap=`目標まで ${fN(T.goal-f.gross)}円 足りない見込み`,nx=T.ev.filter(e=>e.d>d).sort((a,b)=>a.d-b.d)[0];
+  if(d>=0){const g=gl10Goal(T,d);if(!g||g.need<=0)return null;const no=g.rNeed==null;
+    return {lv,gap,h:no?'この先の週末が落ちなくても届かない':'足りないのは、この先の週末の粘り',b:no?'前週比をほぼ100%に保っても、目標には届かない計算です。':`目標には前週比が平均 ${gl10Pc(g.rNeed)} 以上必要で、見込みは ${gl10Pc(g.rFc)} です。`,
+      act:no?'打ち手を足すだけでなく、目標の見直しも含めて判断する段階です。':nx?`週末の落ち方をゆるめる施策が要ります。次の予定は${nx.d-d}日後の「${nx.label}」です。`:'週末の落ち方をゆるめる施策が要りますが、この先の施策の予定がありません。'}}
+  const n=fcNeed(T),rt=f.intent/f.reachRel,ps=v=>f1(v*100)+'%',cap=POP*.9,own=f.reachRel/p,
+    k=[['reach',f.reachRel/(n.intent/n.c1)],['rate',rt/n.c1],['conv',f.adm/f.intent/n.c2],['price',f.price/n.price]].sort((a,b)=>a[1]-b[1])[0][0];
+  if(k==='reach'){const L=ROLES.filter(r=>!['budget','site'].includes(r.k)).map(r=>({r,m:roleMain(T,r.k,d)})).filter(x=>fN(x.m.exp)!=='0'&&Math.round(x.m.p*100)<100).sort((a,b)=>a.m.p-b.m.p).slice(0,2);
+    return {lv,gap,own,k,h:'足りないのは、宣伝が届く人数',b:own<=cap?`公開日までに ${fN(f.reachRel)}人の見込み。いまの「観たい」割合のままなら ${fN(own)}人 必要です。`:`公開日までに ${fN(f.reachRel)}人の見込み。人口の9割に届いても足りず、「観たい」割合も上げる必要があります。`,
+      act:`残りの宣伝費を計画どおり使っても足りない計算です。露出を足すかの判断が要ります。${L.length?`遅れているのは${L.map(x=>`${x.r.s}（目安の${Math.round(x.m.p*100)}%）`).join('と')}です。`:'担当はどれも目安どおりです。'}`}}
+  if(k==='rate')return {lv,gap,own,k,h:'足りないのは、「観たい」と思う人の割合',b:`宣伝が届いた人の ${ps(rt)}（類似作 ${ps(n.c1)}）。目標には ${ps(rt/p)} 必要です。`,act:'量を増やすより、伝える中身の見直しが先です。反応のよかった素材から、訴求を選び直す候補です。'};
+  if(k==='conv')return {lv,gap,own,k,h:'足りないのは、「観たい」人が劇場に行く割合',b:`見込みは ${ps(f.adm/f.intent)}（類似作 ${ps(n.c2)}）です。`,act:'前売り・特典・舞台挨拶など、劇場に行くきっかけを足す候補です。'};
+  return {lv,gap,own,k,h:'足りないのは、1人あたりの単価',b:`見込みは ${fN(f.price)}円で、計画の ${fN(n.price)}円 を下回っています。`,act:'ラージフォーマットの上映と、割引の割合を確かめてください。'}}
 const pctB=(p,w)=>{const c=p>=1?'var(--goodtx)':p>=.85?'#c08a1e':'var(--badtx)';return `<span class="fc-bar" style="${w?`width:${w}`:''}"><i style="width:${clamp(p*100/1.3,0,100)}%;background:${c}"></i><b style="left:${100/1.3}%"></b></span>`};
 I('home','h_fc','興収の見込み',12,[],(T,d)=>{const f=fcAt(T,d),nd=fcNeed(T),p=f.gross/T.goal,pw=d-7>=D0?fcAt(T,d-7):null,[c,t]=p>=1?['good','目標に届く見込み']:p>=.85?['warn','あと少し']:['bad','目標まで差がある'],pr=priceOf(T,d);
   const stage=[{n:'推定宣伝リーチ',s:f.pre?'公開日までの見込み':'公開までに届いた人',v:f.reachRel,need:nd.reach,u:'人',sub:(f.pre?`現時点 ${fN(f.reach)}人（露出の重なりを除いた人数）`:'広告・TV・劇場予告・公式・話題の合計から')+(nd.cap?'<br><b style="color:var(--badtx)">リーチを広げるだけでは届かない水準（人口の9割で頭打ち）。届いた人の「観たい」割合を上げる必要があります</b>':''),src:'露出の量'},
@@ -5284,20 +5315,20 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-crx],[da
   if(t.dataset.crxf){S.crxf=t.dataset.crxf;render();return}S.crSel=t.dataset.crx;render();const el=$('#it-cr_detail');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},true);
 
 /* ================= v8.9 興収の見込み：上のカードと毎週の推移を1つに（重複をなくす） ================= */
-{const it=ITEMS.find(x=>x.id==='h_fc');if(it)it.fn=(T,d)=>{const f=fcAt(T,d),nd=fcNeed(T),p=f.gross/T.goal,[c,t]=p>=1?['good','目標に届く見込み']:p>=.85?['warn','あと少し']:['bad','目標まで差がある'],pr=priceOf(T,d);
+{const it=ITEMS.find(x=>x.id==='h_fc');if(it)it.fn=(T,d)=>{const f=fcAt(T,d),nd=fcNeed(T),p=f.gross/T.goal,[c,t]=p>=1?['good','目標に届く見込み']:p>=.85?['warn','あと少し']:['bad','目標まで差がある'],pr=priceOf(T,d),gw=goalWhy(T,d);
   const W=fcWeeks(d),lab=W.map(x=>md(dateOf(T,x))),zi=W.findIndex(x=>x>=0&&x-7<0),wk=k=>W.map(x=>fcAt(T,x)[k]),prevOf=k=>W.length>1?fcAt(T,W[W.length-2])[k]:null;
   const col=q=>q>=1?'var(--goodtx)':q>=.85?'#a07214':'var(--badtx)';
   const mini=(k,g,cc,u,band)=>xLine([...(band?[{n:'',band,c:cc}]:[]),{n:'',vals:W.map(()=>g),c:'#2b2f33',dash:true,w:1.2},{n:'',vals:wk(k),c:cc,w:2,dots:true}],{labels:lab,u,h:92,zero:zi>=0?zi:null,step:W.length>7?4:3});
   const wow=k=>{const pv=prevOf(k);return pv?`<span class="fc-wk">前週の時点から <b class="${f[k]>=pv?'up':'dn'}">${pctTx(f[k]/pv-1)}</b></span>`:''};
   const stage=[
-    {k:'reachRel',n:'推定宣伝リーチ',s:f.pre?'公開日までの見込み':'公開までに届いた人',need:nd.reach,u:'人',cc:'#0e7490',sub:(f.pre?`現時点 ${fN(f.reach)}人（露出の重なりを除いた人数）`:'広告・TV・劇場予告・公式・話題の合計から')+(nd.cap?'<br><b style="color:var(--badtx)">リーチを広げるだけでは届かない水準（人口の9割で頭打ち）。届いた人の「観たい」割合を上げる必要があります</b>':'')},
+    {k:'reachRel',n:'推定宣伝リーチ',s:f.pre?'公開日までの見込み':'公開までに届いた人',need:nd.reach,u:'人',cc:'#0e7490',sub:(f.pre?`現時点 ${fN(f.reach)}人（露出の重なりを除いた人数）`:'広告・TV・劇場予告・公式・話題の合計から')+(!nd.cap||!f.pre||!gw||!gw.own?'':gw.own<=POP*.9?`<br>「目標に必要」は類似作の「観たい」割合（${f1(nd.c1*100)}%）で計算した人数です。この作品のいまの割合（${f1(f.intent/f.reachRel*100)}%）なら ${fN(gw.own)}人です`:'<br><b style="color:var(--badtx)">いまの「観たい」割合のままでは、人口の9割に届いても足りません。割合も上げる必要があります</b>')},
     {k:'intent',n:'推定意欲人数',s:f.pre?'公開日の見込み':'公開日の時点',need:nd.intent,u:'人',cc:'#995f2c',sub:`${f.pre?`現時点 ${fN(f.intentNow)}人｜`:''}リーチの ${f1(f.intent/f.reachRel*100)}%（類似作 ${f1(nd.c1*100)}%）`},
     {k:'adm',n:'推定動員数',s:f.pre?'最終の見込み':'最終の見込み（累計＋この先）',need:nd.adm,u:'人',cc:'#b06a12',sub:`意欲の ${f1(f.adm/f.intent*100)}%（類似作 ${f1(nd.c2*100)}%）${f.pre?'':`｜いまの累計 ${fN(cumGross(T,d)/f.price)}人`}`},
     {k:'price',n:'推定単価',s:'1人あたり',need:nd.price,u:'円',cc:'#55606b',sub:`ラージフォーマット ${Math.round(pr.lf*100)}%（+${pr.lfAdd}円）・割引 ${Math.round(pr.disc*100)}%`}];
   const card=(x,i)=>{const v=f[x.k],q=v/x.need;return `${i?`<span class="fc-op">${i===3?'×':'→'}</span>`:''}<div class="fc-c"><span class="fc-n">${x.n}<small>${x.s}</small></span><span class="fc-cv num">${fN(v)}<small>${x.u}</small></span>
     <span class="fc-need">目標に必要 ${fN(x.need)}${x.u}<b class="num" style="color:${col(q)}">${Math.round(q*100)}%</b></span>${pctB(q)}${wow(x.k)}<div class="fc-mini">${mini(x.k,x.need,x.cc,x.u)}</div><span class="fc-sub">${x.sub}</span></div>`};
   const rows=W.map((x,i)=>{const g=fcAt(T,x);return `<tr class="${i===W.length-1?'cur':''}"><td>${md(dateOf(T,x))}<small>${relLbl(x)}</small></td>${[['reachRel',nd.reach],['intent',nd.intent],['adm',nd.adm],['price',nd.price],['gross',T.goal]].map(([k,gl])=>`<td class="r num">${fN(g[k])}<small style="color:${col(g[k]/gl)}">${Math.round(g[k]/gl*100)}%</small></td>`).join('')}</tr>`}).reverse().join('');
-  return {d:`${md(dateOf(T,d))}時点｜${f.pre?'公開前：宣伝の届き方と観たい人の数から積み上げ':'公開後：ここまでの累計と、落ち方が近い類似作から'}（見本のモデル）｜グラフ＝毎週の時点の見込み、点線＝目標に必要な数`,h:`
+  return {d:`${md(dateOf(T,d))}時点｜${f.pre?'公開前：宣伝の届き方と観たい人の数から積み上げ':'公開後：ここまでの累計と、落ち方が近い類似作から'}（見本のモデル）｜グラフ＝毎週の時点の見込み、点線＝目標に必要な数`,h:`${gw?`<div class="fc-why"><b>${esc(gw.h)}</b><span>${esc(gw.b)}</span></div>`:''}
   <div class="fc-top"><div class="fc-main"><span class="fc-k">興収の見込み<small>${f.pre?'最終':'最終（累計＋この先）'}</small></span><span class="fc-v num">${fN(f.gross)}<small>円</small></span>
     <span class="fc-g"><b class="num">${Math.round(p*100)}</b><small>%</small><span>目標 ${fN(T.goal)}円 に対して</span>${pill(c,t)}</span>${pctB(p,'100%')}${wow('gross')}
     <div class="fc-mini">${mini('gross',T.goal,'#c2603f','円',[wk('lo'),wk('hi')])}</div>
@@ -5373,7 +5404,6 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-xsm]');i
 
 /* ================= v8.13 オーガニック：「有料とオーガニックの割合」はなし ================= */
 {const it=ITEMS.find(x=>x.id==='g_mix');if(it)it.hide=()=>true;const tr=ITEMS.find(x=>x.id==='g_trend');if(tr)tr.w=12}
-{const _a=aiNotes;aiNotes=function(T,d,scope){return _a(T,d,scope).filter(x=>!/^オーガニックの割合/.test(x.t))}}
 
 /* ================= v8.14 オーガニック／関心／評判の役割を分ける =================
    オーガニック＝①検索 ②SNS話題 ③映画メディア の量
@@ -7054,8 +7084,6 @@ body.pg-open .sx-src{display:none}
 .sx-why{display:block;font-size:12px;line-height:1.55;color:#646d76}
 .sx-why b{display:block;font-weight:700;font-size:13px;color:#2b2f33}
 body.pg-open .sx-why span{display:none}
-.fc-why{background:#f8f0dd;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13px;line-height:1.6;color:#4a5057}
-.fc-why b{display:block;font-size:14px;color:#2b2f33}
 </style>
 <script id="lyA-js">
 (()=>{document.body.classList.add('lyA');
@@ -7591,60 +7619,7 @@ body.pg-open .sx-why span{display:none}
     if(/^デジタル広告：再生単価/.test(t)){const o=xd(T),c=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,v:m.cpm/1000/m.vr})).sort((a,b)=>b.v-a.v),w=c[0],b=c[c.length-1];if(w&&b)return `1回の再生あたり ${w.n} ${w.v.toFixed(1)}円 ／ ${b.n} ${b.v.toFixed(1)}円`}
     if(/^レビューの点数/.test(t)){const s=at(T,'score',d);if(s!=null)return `Filmarksの平均点 ${s.toFixed(2)}（5点満点・${relLbl(d)}）`}
     return null}catch(e){return null}}
-  /* 差の大きさに合わせた言い方にし、公開そのものの伸びが混ざる施策は外し、注意が要るものを先に並べる */
-  const AI_GAP=.1,nearOpen=e=>e.d>=-2&&e.d<=4,AI_RK={bad:0,warn:0,good:1,info:2};
-  function aiFix(T,d,L){const o=[],pw=L.some(x=>x.lv==='warn'&&/は類似作\d+本の真ん中/.test(x.t));
-    L.forEach(x0=>{const x=Object.assign({},x0),t=x.t||'';let m;
-      if(/は類似作\d+本の真ん中/.test(t)){m=t.match(/([+-]\d+)%$/);const r=m?+m[1]/100:0,hd=t.replace(/(より [+-]\d+%|と同じくらい)$/,'');x.sv=Math.abs(r);
-        if(x.lv==='warn'){if(L.some(y=>y!==x0&&/は類似作\d+本の真ん中より -/.test(y.t)&&y.lv!=='warn'))x.b='比べた5つの指標は、どれも真ん中を下回っています。'+x.b}
-        else if(r<0&&pw)return;
-        else if(r<AI_GAP){x.lv='info';x.t=`${hd}と同じくらい${m?`（${m[1]}%）`:''}`;x.b=`公開日を基準にそろえた累計で比べています。${r<0?'比べた5つの指標はどれも真ん中をやや下回っていますが、差は10%以内です。':`比べた5つの指標の中ではいちばん上ですが、強みと言えるほどの差ではありません。${pw?'':'大きく遅れている指標もありません。'}`}`}}
-      else if(m=t.match(/^(.+)：目標ペースの/)){const ro=ROLES.find(r=>r.n===m[1]);if(ro){const k=roleMain(T,ro.k,d);if(fN(k.exp)==='0')return;x.sv=1-k.p;
-        const c={tv:'PAID_TV',digital:'PAID_DIGITAL'}[ro.k];if(c&&!T.ev.some(e=>e.ch===c&&e.d<=d&&e.d+(e.len||1)-1>=d)){const nx=T.ev.filter(e=>e.ch===c&&e.d>d).sort((a,b)=>a.d-b.d)[0];x.b+=nx?`いまは出稿のない期間で、次は${md(dateOf(T,nx.d))}からの予定です。`:'この先の出稿の予定はありません。'}}}
-      else if(/^直近4週でいちばん話題を動かしたのは/.test(t)){const all=T.ev.filter(e=>e.d+2<=d&&e.d>=d-28),
-          c=all.filter(e=>!nearOpen(e)).map(e=>{const a=avgR(T,'buzz',e.d,e.d+2),b=avgR(T,'buzz',e.d-5,e.d-1);return {e,a,b,l:a!=null&&b>0?a/b:0}}).sort((a,b)=>b.l-a.l)[0];
-        if(!c||c.l<1.2)return;const mt=all.filter(e=>e.d===c.e.d),cut=all.some(nearOpen);x.sv=c.l-1;
-        x.t=`直近4週でいちばん話題を動かしたのは${mt.map(e=>`「${e.label}」`).join('と')}（×${f1(c.l)}）`;
-        x.b=(mt.length>1?'同じ日の施策なので、どちらが効いたかは分けられません。':`${CH[c.e.ch].n}の施策です。`)+(cut?'公開日前後の施策は、公開そのものの伸びが混ざるため外しています。':'実施から3日間の話題の量を、実施前5日間とくらべています。');
-        x.src=`実施後3日の話題 1日平均 ${fN(c.a)}件 ／ 実施前5日 1日平均 ${fN(c.b)}件`}
-      else if(/^\d+日後「/.test(t)){const nx=T.ev.find(e=>e.d>d&&e.d<=d+14),q=nx&&nxLift(nx);if(q){
-          if(nearOpen(nx))x.b=`公開日に近い施策です。類似作ではこのあと検索が ×${f1(q.r)} になりましたが、公開そのものの伸びも含みます。前日までに公式サイトとチケット導線を整えておくと、取りこぼしが減ります。`;
-          else if(q.r<1.05)x.b=`類似作の同じ種類の施策では、そのあと検索は${q.r<.95?'増えていません':'ほぼ変わっていません'}（×${f1(q.r)}、${q.n}本の真ん中）。検索ではなく、話題やエンゲージメントの変化で効き目を見てください。`}}
-      else if(/^レビューの点数/.test(t)){const v=at(T,'score',d),P=PEERS.map(p=>at(p,'score',d)).filter(y=>y>0),pm=P.length>=4?qt(P,.5):null,df=pm?v-pm:0,sm=pm?`類似作の真ん中 ${pm.toFixed(2)}`:'';x.sv=Math.abs(df);
-        if(!pm){x.lv='info';x.b='比べられる類似作がまだ足りません。'}
-        else if(df>=.1){x.lv='good';x.t=t+'は類似作より高い';x.b=`${sm} を上回っています。口コミの投稿を引用する広告・SNS投稿を増やす候補です。`}
-        else if(df<=-.1){x.lv='warn';x.t=t+'は類似作より低い';x.b=`${sm} を下回っています。不満の話題（評判ページ）を確認し、期待とのずれを広告で直す候補です。`}
-        else{x.lv='info';x.t=t+'は類似作と同じくらい';x.b=`${sm} との差は小さく、点数だけでは強みとも弱みとも言えません。`}
-        x.src=`Filmarksの平均点 ${v.toFixed(2)}${sm?' ／ '+sm:''}（5点満点・${relLbl(d)}）`}
-      o.push(x)});
-    return o.map((x,i)=>[x,i]).sort((a,b)=>AI_RK[a[0].lv]-AI_RK[b[0].lv]||(a[0].lv==='info'?0:(b[0].sv||0)-(a[0].sv||0))||a[1]-b[1]).map(x=>x[0])}
-  {const _n=aiNotes;aiNotes=function(T,d,scope){let L=_n(T,d,scope);try{L=aiFix(T,d,L)}catch(e){console.error(e)}
-    return L.map(x=>{const t=x.t||'',r=ROLES.find(r=>t.startsWith(r.n+'：')||t.startsWith(r.n+'は')||t.startsWith(r.n+'が'));return Object.assign({},x,{src:x.src!==undefined?x.src:aiSrc(T,d,x),rl:x.rv||(r&&r.k)||(/^デジタル広告/.test(t)?'digital':'')})})}}
-  /* 目標に届かない理由：今日の結論・注意点・興収の見込みで、同じ計算を使う */
-  function goalWhy(T,d){if(!T.goal)return null;const f=fcAt(T,d),p=f.gross/T.goal;if(!isFinite(p)||p>=1)return null;
-    const lv=p<.85?'bad':'warn',gap=`目標まで ${fN(T.goal-f.gross)}円 足りない見込み`,nx=T.ev.filter(e=>e.d>d).sort((a,b)=>a.d-b.d)[0];
-    if(d>=0){const g=gl10Goal(T,d);if(!g||g.need<=0)return null;const no=g.rNeed==null;
-      return {lv,gap,h:no?'この先の週末が落ちなくても届かない':'足りないのは、この先の週末の粘り',b:no?'前週比をほぼ100%に保っても、目標には届かない計算です。':`目標には前週比が平均 ${gl10Pc(g.rNeed)} 以上必要で、見込みは ${gl10Pc(g.rFc)} です。`,
-        act:no?'打ち手を足すだけでなく、目標の見直しも含めて判断する段階です。':nx?`週末の落ち方をゆるめる施策が要ります。次の予定は${nx.d-d}日後の「${nx.label}」です。`:'週末の落ち方をゆるめる施策が要りますが、この先の施策の予定がありません。'}}
-    const n=fcNeed(T),rt=f.intent/f.reachRel,ps=v=>f1(v*100)+'%',cap=POP*.9,own=f.reachRel/p,
-      k=[['reach',f.reachRel/(n.intent/n.c1)],['rate',rt/n.c1],['conv',f.adm/f.intent/n.c2],['price',f.price/n.price]].sort((a,b)=>a[1]-b[1])[0][0];
-    if(k==='reach'){const L=ROLES.filter(r=>!['budget','site'].includes(r.k)).map(r=>({r,m:roleMain(T,r.k,d)})).filter(x=>fN(x.m.exp)!=='0'&&Math.round(x.m.p*100)<100).sort((a,b)=>a.m.p-b.m.p).slice(0,2);
-      return {lv,gap,own,k,h:'足りないのは、宣伝が届く人数',b:own<=cap?`公開日までに ${fN(f.reachRel)}人の見込み。いまの「観たい」割合のままなら ${fN(own)}人 必要です。`:`公開日までに ${fN(f.reachRel)}人の見込み。人口の9割に届いても足りず、「観たい」割合も上げる必要があります。`,
-        act:`残りの宣伝費を計画どおり使っても足りない計算です。露出を足すかの判断が要ります。${L.length?`遅れているのは${L.map(x=>`${x.r.s}（目安の${Math.round(x.m.p*100)}%）`).join('と')}です。`:'担当はどれも目安どおりです。'}`}}
-    if(k==='rate')return {lv,gap,own,k,h:'足りないのは、「観たい」と思う人の割合',b:`宣伝が届いた人の ${ps(rt)}（類似作 ${ps(n.c1)}）。目標には ${ps(rt/p)} 必要です。`,act:'量を増やすより、伝える中身の見直しが先です。反応のよかった素材から、訴求を選び直す候補です。'};
-    if(k==='conv')return {lv,gap,own,k,h:'足りないのは、「観たい」人が劇場に行く割合',b:`見込みは ${ps(f.adm/f.intent)}（類似作 ${ps(n.c2)}）です。`,act:'前売り・特典・舞台挨拶など、劇場に行くきっかけを足す候補です。'};
-    return {lv,gap,own,k,h:'足りないのは、1人あたりの単価',b:`見込みは ${fN(f.price)}円で、計画の ${fN(n.price)}円 を下回っています。`,act:'ラージフォーマットの上映と、割引の割合を確かめてください。'}}
-  const whyOK=d=>{const it=ITEMS.find(x=>x.id==='h_fc');return !!it&&avail(it,d)};
-  {const it=ITEMS.find(x=>x.id==='h_todo');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{
-    const tp=document.createElement('template');tp.innerHTML=o.h;const ul=tp.content.querySelector('.todo');if(!ul)return o;
-    const g=whyOK(d)?goalWhy(T,d):null;if(g){const li=document.createElement('li');li.className=g.lv;li.innerHTML=`<b>${esc(g.gap)}</b>${esc(g.act)}`;ul.appendChild(li)}
-    const rk=li=>/^炎上リスク/.test(li.textContent)?0:{bad:1,warn:2,good:4}[li.className]||3;
-    [...ul.children].map((li,i)=>[li,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).forEach(x=>ul.appendChild(x[0]));
-    o.h=tp.innerHTML}catch(e){console.error(e)}return o}}}
-  {const it=ITEMS.find(x=>x.id==='h_fc');if(it){const f0=it.fn;it.fn=function(T,d){const o=f0.apply(this,arguments);try{const g=goalWhy(T,d),RX=/<br><b[^>]*>リーチを広げるだけでは届かない水準[^<]*<\/b>/;
-    if(g)o.h=`<div class="fc-why"><b>${esc(g.h)}</b><span>${esc(g.b)}</span></div>`+o.h;
-    if(RX.test(o.h)){const f=fcAt(T,d),n=fcNeed(T);o.h=o.h.replace(RX,!f.pre||!g||!g.own?'':g.own<=POP*.9?`<br>「目標に必要」は類似作の「観たい」割合（${f1(n.c1*100)}%）で計算した人数です。この作品のいまの割合（${f1(f.intent/f.reachRel*100)}%）なら ${fN(g.own)}人です`:'<br><b style="color:var(--badtx)">いまの「観たい」割合のままでは、人口の9割に届いても足りません。割合も上げる必要があります</b>')}
-    }catch(e){console.error(e)}return o}}}
+  {const _n=aiNotes;aiNotes=function(T,d,scope){return _n(T,d,scope).map(x=>{const t=x.t||'',r=ROLES.find(r=>t.startsWith(r.n+'：')||t.startsWith(r.n+'は')||t.startsWith(r.n+'が'));return Object.assign({},x,{src:x.src!==undefined?x.src:aiSrc(T,d,x),rl:x.rv||(r&&r.k)||(/^デジタル広告/.test(t)?'digital':'')})})}}
   aiBox=function(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
     return `<div class="ai-box"><div class="ai-h"><span class="ai-ic">AI</span><b>データからの気づき</b><small>見本：本番では生成AIが、この画面の数字と施策の記録を読んで書きます</small><button class="btn ai-ask" data-xai="1">AIに聞く</button></div>${L.map(x=>`<div class="ai-n ${x.lv}" data-rv="${x.rl||''}"><b>${x.t}</b><span>${x.b}</span>${x.src?`<small class="ai-src" data-src="${esc(x.src)}"><em>もとにした数字</em>${esc(x.src)}</small>`:''}${x.go?`<button class="ai-go" ${x.rv?`data-xrv="${x.rv}"`:`data-xgo="${x.go}"`}>見る ›</button>`:''}</div>`).join('')}</div>`};
   /* 4 同じ日の施策：数字は1行にまとめ、分けて測れないと書く */
