@@ -7373,6 +7373,7 @@ body.pg-open .sx-why span{display:none}
   vd('acts_lap','acts','acts','広告・パブ・SNSの重なり','広告・記事・フォロワーは、同じ時期に動いているか',['a_lap'],{x:['acts','ch_all']});
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
+  (window.CREW_VIEWS||[]).forEach(a=>vd(...a));
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
   ROLES.forEach(r=>vd('ch_'+r.k,'ch','team',r.n,r.n+'の動き',['t_trend','t_break','t_tvm','t_arts','t_posts'],{rv:r.k,c0:r.c}));
   vd('ch_link','chx','team','ほかの担当とのつながり','この担当の動きは、どの担当の施策から来たか',['t_link']);
