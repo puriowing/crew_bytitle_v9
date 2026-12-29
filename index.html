@@ -1991,6 +1991,7 @@ function build(t){
   const open=t.open?new Date(t.open+'T00:00:00'):new Date(TODAY); if(!t.open)open.setDate(open.getDate()-t.today);
   const dow=d=>{const x=new Date(open);x.setDate(x.getDate()+d);return x.getDay()};
   const ev=EV_TPL.map((e,i)=>({id:i,d:clamp(e[0]+(e[0]===0?0:(t.shift||0)+(t.jit?Math.round((r()-.5)*t.jit):0)),D0,D1),ch:e[1],len:e[1]==='PAID_DIGITAL'?7:e[1]==='PAID_TV'?10:1,ty:EV_TYPES[i],src:e[1]==='PR'?'auto':'reg',art:e[1]==='PR'?(i*7+t.seed)%30+6:0,label:e[2],str:+(0.55+r()*0.95).toFixed(2),cost:Math.round(e[3]*(0.7+r()*0.6)*pw)})).filter(e=>!(t.skip||[]).includes(e.id));
+  if(t.ext){const x=rng(t.seed+5000);t.ext.forEach((e,i)=>ev.push({id:EV_TPL.length+i,d:e[0],ch:e[1],len:1,ty:EV_TYPES[e[4]],src:'reg',art:0,label:e[2],str:+(.45+x()*.5).toFixed(2),cost:Math.round(e[3]*(.7+x()*.6)*pw)}))}
   ev.forEach(e=>{const m={5:3,14:12}[e.id];if(m!=null&&ev.some(q=>q.id===m))e.boost=m});
   const flow=(B,gk,o)=>{const a=[];for(let d=D0;d<=D1;d++){
     let base=d<0?(o.preZero?0:Math.exp(d/o.pre)):o.postMul*Math.exp(-d/o.postTau);
@@ -2038,13 +2039,14 @@ const TITLE_DEFS=[
   {k:'t2',name:'ラストトレイン・ブルース',genre:'サスペンス',kind:'実写邦画',screens:285,today:9,seed:23,power:.85,q:.45},
   {k:'t3',name:'ぼくらの小さな大冒険',genre:'ファミリー',kind:'アニメ',screens:340,today:23,seed:37,power:1.2,q:.7,series:true}
 ];
-if(REAL){TITLE_DEFS.length=0;REAL.titles.forEach((x,i)=>TITLE_DEFS.push({k:'t'+(i+1),...x}))}else TITLE_DEFS.forEach(t=>t.dist='smp');
+if(REAL){TITLE_DEFS.length=0;REAL.titles.forEach((x,i)=>TITLE_DEFS.push({k:'t'+(i+1),...x}))}else TITLE_DEFS.forEach((t,i)=>{t.dist='smp';t.open=['2026-10-02','2026-09-18','2026-09-25'][i]});
+TITLE_DEFS.forEach(t=>{t.today=D1;t.ext=[[28+t.seed%3,'OWNED','入場者特典 第3弾の告知',15,15],[35+t.seed%2,'EVENT','ロングラン御礼 舞台挨拶',120,13]]});
 /* 配給会社（アカウントの単位）。作品はどれか1社のもの。ほかの会社のアカウントからは開けない */
 const DISTS=REAL?REAL.dists:[{k:'smp',n:'見本の配給会社'}],distN=k=>(DISTS.find(x=>x.k===k)||{n:''}).n;
 const TT={};TITLE_DEFS.forEach(t=>{const T=TT[t.k]=build(t);T.dist=t.dist;T.art=t.art});
 const PEERS=(()=>{const r=rng(999),a=[];for(let i=0;i<14;i++)a.push(build({k:'p'+i,name:'',today:37,seed:100+i*13,power:0.5+r()*1.1,q:0.15+r()*0.8}));return a})();
 PEERS.forEach(p=>p.full=true);
-const PAST=[build({k:'a1',name:'去年の春、君と',genre:'恋愛・青春',kind:'実写邦画',screens:298,today:37,seed:51,power:.95,q:.6,shift:3,jit:12,skip:[7,13]}),build({k:'a2',name:'あの夏のホームルーム',genre:'青春',kind:'実写邦画',screens:330,today:37,seed:67,power:1.15,q:.35,shift:-2,jit:14,skip:[2,4,12]})];PAST.forEach(p=>{p.full=true;p.past=true;p.dist='smp';TT[p.k]=p});PAST[0].yr=2025;PAST[1].yr=2024;
+const PAST=[build({k:'a1',name:'去年の春、君と',genre:'恋愛・青春',kind:'実写邦画',screens:298,open:'2026-10-09',today:D1,seed:51,power:.95,q:.6,shift:3,jit:12,skip:[7,13]}),build({k:'a2',name:'あの夏のホームルーム',genre:'青春',kind:'実写邦画',screens:330,open:'2026-10-09',today:D1,seed:67,power:1.15,q:.35,shift:-2,jit:14,skip:[2,4,12]})];PAST.forEach(p=>{p.full=true;p.past=true;p.dist='smp';TT[p.k]=p});PAST[0].yr=2025;PAST[1].yr=2024;
 if(REAL)REAL.past2.forEach((x,i)=>Object.assign(PAST[i],{name:x.name,dist:x.dist,genre:x.genre,kind:x.kind,yr:x.yr}));
 /* 自社の過去作：施策の比較で、作品名で探して1本ずつ足せる */
 const OWN_CAT=(REAL?REAL.own.map(x=>[x.name,x.genre,x.yr,x.screens,x.dist,x.kind]):[['きみと歩く坂道','恋愛・青春',2024,280],['金曜日のラジオ','ヒューマンドラマ',2023,210],['放課後のサイレン','サスペンス',2025,300],['海をわたる自転車','青春',2022,190],['となりの名探偵','ミステリー',2024,320],['星を数える夜','恋愛・青春',2023,265],['おかえり、こぐま','ファミリー',2025,335],['八月のスコアボード','青春',2022,245]]).map((x,i)=>{const q=build({k:'o'+i,name:x[0],genre:x[1],kind:x[5]||(i===6?'アニメ':'実写邦画'),screens:x[3],today:37,seed:700+i*23,power:.6+(i%4)*.22,q:.25+(i%5)*.15,shift:(i%5)-2,jit:10+i,skip:[(i*3)%14,(i*5+1)%14]});q.full=true;q.past=true;q.yr=x[2];q.dist=x[4]||'smp';return q});
@@ -2293,9 +2295,10 @@ const tdBy=x=>`担当：${x.rl.map(tdWho).join('・')}${x.when?`｜期限の目�
 I('home','h_todo','今日の注意点とやること',5,[],(T,d)=>{const L=todoList(T,d);
   return {d:'目標への影響が大きい順。番号は進める順番です。数字の動きから自動で拾い、期限と効果は目安です',h:`<ul class="todo">${L.map(x=>`<li class="${x.lv}" data-rl="${x.rl.join(' ')}"><b>${x.t}</b><span class="td-b">${x.b}</span>${tdSt(x)}<small class="td-w"${x.st.length?' hidden':''}>${tdBy(x)}</small></li>`).join('')}</ul>${L.length?'':'<div class="note">今日の注意点はありません。</div>'}${L.some(x=>x.st.some(q=>/^見込み/.test(q.fx||'')))?'<div class="note">「見込み ＋」は、足した露出で新しく届く人も、いまと同じ割合で観に行くとした目安です（見本のモデル）。</div>':''}${has(3)&&!riskNow(T,d)?'<div class="note">炎上の兆しはありません（直近2週間の施策）。</div>':''}`}},{any:[3,6]});
 I('home','h_nums','毎日の数字',12,[],(T,d)=>({d:'押すとくわしいページへ｜折れ線は直近4週、縦の線は施策を行った日',h:`<div class="nums">${Object.keys(M).filter(k=>k!=='oimp'&&mAvail(k,d)).map(k=>ncard(T,k,d)).join('')}</div>`}),{any:[3,6]});
+const pTx=(i,x)=>x>=0&&{0:'大ヒット上映中のお知らせ',3:'上映劇場のお知らせ'}[i]||POST_TXT[i];
 const POST_TXT=['本予告を公開しました','キャストからのメッセージ動画','場面写真を解禁','公開までのカウントダウン','メイキング映像を少しだけ','主題歌入りの特別映像','感想投稿キャンペーンのお知らせ','舞台挨拶のレポート'];
 function posts(T,d,n){const r=R(T,d+500),a=[];for(let i=0;i<8;i++){const dd=d-Math.floor(r()*7),imp=at(T,'oimp',dd)*(0.15+r()*0.5);
-  a.push({d:dd,t:POST_TXT[(i+T.seed+d+200)%POST_TXT.length],pf:['X','Instagram','TikTok','YouTube'][Math.floor(r()*4)],imp,eng:imp*(0.02+r()*0.05)})}
+  a.push({d:dd,t:pTx((i+T.seed+d+200)%POST_TXT.length,dd),pf:['X','Instagram','TikTok','YouTube'][Math.floor(r()*4)],imp,eng:imp*(0.02+r()*0.05)})}
   return a.sort((x,y)=>y.eng-x.eng).slice(0,n)}
 I('home','h_posts','エンゲージメントが大きかった公式の投稿',6,[6],(T,d)=>({d:'直近7日間',h:`<div class="spl">${posts(T,d,3).map((p,i)=>`<button class="spl-r" data-go="deliver" data-hit="cr_posts"><span class="spl-i">${sqImg(T,T.seed*43+i+d,'')}</span><span class="spl-t"><b>${p.t}</b><small><i class="sp-pf" style="background:${PF_C[p.pf]}">${p.pf}</i>${md(dateOf(T,p.d))}</small></span><span class="spl-n"><span>表示<b class="num">${fN(p.imp)}</b></span><span>エンゲージメント<b class="num">${fN(p.eng)}</b></span></span></button>`).join('')}</div>`}));
 const V_PRE=[['p','予告だけで泣きそう。公開日に観に行く'],['p','主題歌が流れた瞬間に鳥肌が立った'],['p','このキャストなら間違いない'],['n','予告で話を見せすぎている気がする'],['p','原作が好きなので楽しみにしている']];
@@ -2395,10 +2398,10 @@ function autoIngest(T,it){if(T.removed.some(r=>r.src!=='manual'&&r.label===it.la
   if(m){Object.assign(m,{src:'both',art:it.art,mg:{...it},isNew:true});return 'merge'}
   T.ev.push({id:nextId(T),d:it.d,ch:it.ch,ty:it.ty,label:it.label,str:1,cost:0,src:'auto',art:it.art,isNew:true});return 'add'}
 const autoInit=X=>X.past?[]:[{d:X.today-2,ch:'PR',ty:'メディア露出',label:'朝の情報番組で特集',art:14},{d:X.today-9,ch:'PR',ty:'メディア露出',label:'主演のインタビュー記事',art:9}].filter(c=>c.d>=D0+8);
-const snap=X=>({ev:X.ev.map(e=>({...e,mg:e.mg&&{...e.mg}})),removed:X.removed.map(e=>({...e}))});
+const snap=X=>({w6:1,ev:X.ev.map(e=>({...e,mg:e.mg&&{...e.mg}})),removed:X.removed.map(e=>({...e}))});
 function evSave(){try{const o={};Object.values(TT).forEach(X=>o[X.k]=snap(X));localStorage.setItem(LSK,JSON.stringify(o))}catch(e){}}
 function evLoad(){Object.values(TT).forEach(X=>{X.removed=[];autoInit(X).forEach(it=>autoIngest(X,it));X.init=snap(X)});
-  try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o)Object.values(TT).forEach(X=>{if(o[X.k]&&Array.isArray(o[X.k].ev)){X.ev=o[X.k].ev;X.removed=o[X.k].removed||[]}})}catch(e){}}
+  try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o)Object.values(TT).forEach(X=>{if(o[X.k]&&Array.isArray(o[X.k].ev)){if(o[X.k].w6){X.ev=o[X.k].ev;X.removed=o[X.k].removed||[]}else o[X.k].ev.filter(e=>e.src==='manual').forEach(e=>X.ev.push({...e,id:nextId(X)}))}})}catch(e){}}
 function evReset(){Object.values(TT).forEach(X=>{const z=JSON.parse(JSON.stringify(X.init));X.ev=z.ev;X.removed=z.removed});try{localStorage.removeItem(LSK)}catch(e){}S.openEv=null;closePanel();render()}
 const srcTag=e=>e.src==='auto'?`<i class="jl-src">自動取得${e.art?`・記事${e.art}件`:''}</i>`:e.src==='manual'?'<i class="jl-src m">手入力</i>':e.src==='both'?`<i class="jl-src m">手入力・記事${e.art}件を確認</i>`:'';
 /* 日誌の上のお知らせ：新しく入った施策／1件にまとめた施策／外した施策 */
@@ -3211,7 +3214,7 @@ const PLI={
   return {a:[`類似作は${ty}です（3大都市圏で観た人 ${f1(X.u)}%、全作品の平均より ${pt(df)}）。`,sp?`公開3週目以降は3大都市圏の割合が${f1(X.late)}%に下がり、日がたつと地方へ広がっています。`:'公開から日がたっても、観られる場所の割合はほとんど変わりません。'],
    b:[ty==='都市型'?'公開時は都市部に厚く届け、地方は公開後の評判を見て広げる組み立てが候補です。都市部でのイベントや街なかの告知が届きやすい作品群です。':ty==='ローカル型'?'全国に同じ厚みで届く手段が合いやすい作品群です。地方でのイベントや、地方の人の目に入る場所での告知も候補になります。':'都市と地方で大きな差はありません。地域で配分を変えるより、層で分けて考えるのが先です。',X.far>=11?'遠くから来る人が多い作品群です。近くに上映館がない人にも観たい気持ちがあるので、上映館の情報をわかりやすく伝えることが役立ちます。':null].filter(Boolean)}},
  p_gap:(T,d,o)=>{const G=gap6(plCtx(T,d).D),df=G.map(s=>s.now-s.sh),lo=G.filter(s=>df[s.i]<=-1.5).sort((p,q)=>df[p.i]-df[q.i]),hi=G.filter(s=>df[s.i]>=1.5).sort((p,q)=>df[q.i]-df[p.i]);
-  return {a:plLis(o.h),b:[lo.length?`「${lo[0].n}」は、類似作では来ていたのに、いまはまだ少ない層です。公開までにこの層へ向けた告知を足すかどうかの、検討材料になります。`:'類似作と比べて、大きく取りこぼしている層は見当たりません。',hi.length?`「${hi[0].n}」はすでに多く集まっています。新しい告知より、観に行く日を決めてもらう情報（上映館・前売り）が合う段階です。`:null].filter(Boolean)}},
+  return {a:plLis(o.h),b:[lo.length?`「${lo[0].n}」は、類似作では来ていたのに、${d<0?'いまはまだ少ない層です。公開までにこの層へ向けた告知を足すかどうかの、検討材料になります。':'公開前の調査では少なかった層です。上映中にこの層へ向けた告知を足すかどうかの、検討材料になります。'}`:'類似作と比べて、大きく取りこぼしている層は見当たりません。',hi.length?`「${hi[0].n}」はすでに多く集まっています。新しい告知より、観に行く日を決めてもらう情報（上映館・前売り）が合う段階です。`:null].filter(Boolean)}},
  p_hit:()=>({a:['よく伸びた類似作ほど、ふだん映画館に行かない人と、人から聞いて来た人が多くなっています。満足度も高めです。'],b:['初週のあとも伸びるかどうかは、映画ファンの外まで広がるかが分かれ目になりそうです。公開後に、感想が人づてに広がる仕掛けを用意しておくことが候補です。','本数が少ないため、あくまで傾向です。差があっても、それが伸びた原因とは限りません。']}),
  a_simtime:(T,d)=>{const {A,who}=plCtx(T,d),mi=iMax(A.dec),late=A.dec[3]+A.dec[4],early=A.dec[0]+A.dec[1];
   return {a:[`${who}でいちばん多いのは、「${DEC[mi]}」に決めた人（${f1(A.dec[mi])}%）です。`,`2週間以上前に決めた人は${f1(early)}%、観る3日前〜当日に決めた人は${f1(late)}%です。`],
@@ -3681,7 +3684,7 @@ const _sp={};
 function spFeed(T){const key=T.k+'|'+T.ev.length;if(_sp[key])return _sp[key];const r=rng(T.seed*31+3),a=[],pfs=['X','Instagram','TikTok','YouTube'];
   const evd={};T.ev.filter(e=>!isAd(e)).forEach(e=>evd[e.d]=e);
   for(let x=D0+4;x<=D1;x++){const e=evd[x];if(!e&&r()>(x>-21&&x<14?.55:.28))continue;
-    const pf=e?(e.ty.includes('予告')||e.ty.includes('主題歌')?'YouTube':pfs[Math.floor(r()*3)]):pfs[Math.floor(r()*4)],t=e?(SP_TXT[e.ty]||e.label):POST_TXT[Math.floor(r()*POST_TXT.length)];
+    const pf=e?(e.ty.includes('予告')||e.ty.includes('主題歌')?'YouTube':pfs[Math.floor(r()*3)]):pfs[Math.floor(r()*4)],t=e?(SP_TXT[e.ty]||e.label):pTx(Math.floor(r()*POST_TXT.length),x);
     const imp=Math.max(800,at(T,'oimp',x)*(0.25+r()*0.55)*(e?1.8:1)),er=(pf==='TikTok'?5:pf==='Instagram'?3.6:2.4)*(0.6+r()*0.8)/100;
     a.push({d:x,pf,t,e,i:a.length,imp,eng:imp*er,vid:pf==='TikTok'||pf==='YouTube',band:e&&CR_MAP[e.ty]&&(CR_MAP[e.ty].find(c=>c[2]&&c[2].band)||[])[2]?.band})}
   return _sp[key]=a}
