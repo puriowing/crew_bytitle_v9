@@ -2334,19 +2334,20 @@ function journal(T,d){if(S.jw!=='mag'&&!mAvail(S.jw,d))S.jw='mag';S.cmp='none';
   const evBy={};T.ev.forEach(e=>{if(e.d>=a&&e.d<=d)(evBy[e.d]=evBy[e.d]||[]).push(e)});
   const rows=[];let x=d;while(x>=a){if(evBy[x]){rows.push({ev:evBy[x],hi:x,lo:x});x--}else{let lo=x;while(lo-1>=a&&!evBy[lo-1])lo--;rows.push({hi:x,lo});x=lo-1}}
   const ks=JL_KEYS.filter(k=>mAvail(k,d)),top3=arr=>arr.sort((p,q)=>q.w-p.w).slice(0,3).map(o=>o.h).join('');
-  const upTx=e=>{if(e.d+2>d)return '<span>エンゲージメントは実施の3日後から出ます</span>';
-    return top3(ks.map(k=>{const o=absUp(T,e,k,d);if(!o)return null;const rt=RATE.has(k);return {w:rt?Math.abs(o.add)*10:Math.abs(o.b?o.a/o.b-1:0)*100,h:`<span>${M[k].n} <b class="num" style="color:var(--ink)">${absTx(o.tot,k)}</b></span>`}}).filter(Boolean))};
+  const rd=evDay(T);
+  const upTx=e=>{if(e.d+2>rd)return '<span>エンゲージメントは実施の3日後から出ます</span>';
+    return top3(ks.map(k=>{const o=absUp(T,e,k,rd);if(!o)return null;const rt=RATE.has(k);return {w:rt?Math.abs(o.add)*10:Math.abs(o.b?o.a/o.b-1:0)*100,h:`<span>${M[k].n} <b class="num" style="color:var(--ink)">${absTx(o.tot,k)}</b></span>`}}).filter(Boolean))};
   const expTx=e=>ks.filter(k=>!RATE.has(k)).slice(0,3).map(k=>`<span>${M[k].n} <b class="num">${absTx(peerAbs(e.ch,k),k)}</b> 前後</span>`).join('')||'<span>これから実施</span>';
   const no={},ck=['buzz','oeng','search','clip','mark'].filter(k=>mAvail(k,d));
   const rough=v=>{if(!v)return 0;const q=Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-1);return Math.round(v/q)*q};
   const cells=e=>{
-    if(e.d<=d&&e.d+2>d)return `<span class="jl-v wait" style="grid-column:span ${ck.length}">数字は、実施の3日後から出ます</span>`;
+    if(e.d<=d&&e.d+2>rd)return `<span class="jl-v wait" style="grid-column:span ${ck.length}">数字は、実施の3日後から出ます</span>`;
     return ck.map(k=>{if(M[k].post&&e.d<0)return `<span class="jl-v" data-l="${M[k].n}"><b>—</b></span>`;
       if(e.d>d)return `<span class="jl-v plan" data-l="${M[k].n}"><b class="num">約${fN(rough(peerAbs(e.ch,k)))}<small>${M[k].u}</small></b><small>目安（過去の同じ種類）</small></span>`;
-      const o=absUp(T,e,k,d);if(!o)return `<span class="jl-v" data-l="${M[k].n}"><b>—</b></span>`;
+      const o=absUp(T,e,k,rd);if(!o)return `<span class="jl-v" data-l="${M[k].n}"><b>—</b></span>`;
       return `<span class="jl-v ${o.base&&o.tot/o.base>=1.5?'hot':''}" data-l="${M[k].n}"><b class="num">${fN(o.tot)}<small>${M[k].u}</small></b><small>平均 ${fN(o.base)}</small></span>`}).join('')};
-  const adp=e=>{const ks=adKeys(d),o0=ks.length&&adPer(T,e,ks[0],d);if(!o0)return '';return `<span class="jl-adp"><em>期間中のエンゲージメント（参考）${o0.ongoing?`・ここまで${o0.w}日間`:`・${o0.w}日間`}</em>${ks.map(k=>{const o=adPer(T,e,k,d);return `<span>${M[k].n} <b class="num">${fN(o.tot)}${M[k].u}</b><small>平均 ${fN(o.base)}</small></span>`}).join('')}</span>`};
-  const card=e=>{const c=CH[e.ch],op=S.openEv===e.id,ad=isAd(e),per=(e.len||1)>1?`<i class="jl-src p">${md(dateOf(T,e.d))}〜${md(dateOf(T,eEnd(e)))}（${e.len}日間）${e.d<=d&&eEnd(e)>d?`・実施中 ${d-e.d+1}日目`:''}</i>`:'';
+  const adp=e=>{const ks=adKeys(d),o0=ks.length&&adPer(T,e,ks[0],rd);if(!o0)return '';return `<span class="jl-adp"><em>期間中のエンゲージメント（参考）${o0.ongoing?`・ここまで${o0.w}日間`:`・${o0.w}日間`}</em>${ks.map(k=>{const o=adPer(T,e,k,rd);return `<span>${M[k].n} <b class="num">${fN(o.tot)}${M[k].u}</b><small>平均 ${fN(o.base)}</small></span>`}).join('')}</span>`};
+  const card=e=>{const c=CH[e.ch],op=S.openEv===e.id,ad=isAd(e),per=(e.len||1)>1?`<i class="jl-src p">${md(dateOf(T,e.d))}〜${md(dateOf(T,eEnd(e)))}（${e.len}日間）${e.d<=d&&eEnd(e)>rd?`・実施中 ${rd-e.d+1}日目`:''}</i>`:'';
     const body='';
     if(ad){const tg=T.ev.find(q=>q.id===e.boost);return `<div class="jl-card ad ${op?'on':''}" id="jl-${e.id}"><button class="jl-h adh" data-jev="${e.id}" aria-expanded="${op}"><span class="jl-n"><i class="jl-tag" style="background:${c.c}">${c.n}</i>${e.label}${per}${e.cost?`<i class="jl-src p">費用 ${fN(e.cost*1e4)}円</i>`:''}</span><span class="jl-adr">${tg?`「${tg.label}」を後押し`:'単独の広告'}</span>${tg?'':adp(e)}</button>${body}</div>`}
     const ao=adsOnX(T,e),ex=ao.some(q=>q.boost===e.id);
@@ -2464,7 +2465,7 @@ function peerSeq(k){const W={};for(const p of PEERS){const seen={};for(const e o
 const peerTh=()=>`<th class="fx-pm">類似作 ${PEERS.length}本<span class="chip neu" style="margin-left:6px">中央値${refTx()}</span><button class="fx-re" data-peers>作品を選び直す</button></th>`;
 /* 施策ごとに比べる：同じ種類の施策どうしを、時期に関係なく横に並べる */
 function fxTable(T,d,sel){const cols=[T,...sel],k=S.fk,u=M[k].u;
-  const rows=ALL_TYPES.map(ty=>({ty,ch:TYPE_CH[ty],c:cols.map(X=>{const es=X.ev.filter(q=>q.ty===ty).sort((p,q)=>p.d-q.d),e=es[0];if(!e)return null;const dm=evMax(X),plan=e.d>dm;return {e,plan,n:es.length,ad:adsOnX(X,e).length>0,o:plan?null:absUp(X,e,k,dm)}}),pc:peerFx(ty,k)})).filter(r=>!TYPE_CH[r.ty].startsWith('PAID')&&(r.c.some(Boolean)||r.pc));
+  const rows=ALL_TYPES.map(ty=>({ty,ch:TYPE_CH[ty],c:cols.map(X=>{const es=X.ev.filter(q=>q.ty===ty).sort((p,q)=>p.d-q.d),e=es[0];if(!e)return null;const dm=evMax(X),plan=e.d>dm;return {e,plan,n:es.length,ad:adsOnX(X,e).length>0,o:plan?null:absUp(X,e,k,X===T?evDay(T):dm)}}),pc:peerFx(ty,k)})).filter(r=>!TYPE_CH[r.ty].startsWith('PAID')&&(r.c.some(Boolean)||r.pc));
   const N=PEERS.length,pcell=pc=>!pc?'<td class="fx-n fx-pm">—</td>':`<td class="fx-pm">${pc.m==null?'<span class="fx-p">—</span>':`<b class="num">${absTx(pc.m,k)}</b>`}<span class="fx-t">${N}本のうち${pc.n}本が実施${pc.few?'':`｜多くは${relLbl(pc.d)}ごろ`}${pc.x!=null?`｜平均の${fxX(pc.x)}`:''}</span>${pc.few?`<span class="fx-t fx-few">実施が${FX_MIN}本未満のため、数字と▲＝▼の判定は出しません</span>`:''}</td>`;
   rows.forEach(r=>r.j=r.c[0]?fxJudge(r.c[0].o,r.pc):null);
   const cell=(c,best,me,j)=>!c?`<td class="fx-n ${me?'fx-me':''}">—</td>`:`<td class="${me?'fx-me':''}">${c.plan?'<span class="fx-p">予定</span>':!c.o?'<span class="fx-p">計測中</span>':`<b class="num ${best?'best':''}" style="color:${absCol(c.o)}">${absTx(c.o.tot,k)}</b>`}${j?`<span class="fx-j ${j.c}">${JDG[j.c][0]} ${JDG[j.c][1]}</span><span class="fx-t"><b>平均の${fxX(j.x)}</b>（類似作は${fxX(j.px)}）</span>`:''}<span class="fx-t">${relLbl(c.e.d)}${(c.e.len||1)>1?`から${c.e.len}日間`:''}${c.o?`｜平均の${c.o.w}日分 ${fN(c.o.base)}${u}`:''}${c.n>1?`｜同じ種類がほか${c.n-1}件`:''}${c.ad?'<em class="fx-ad">広告で後押し</em>':''}</span></td>`;
@@ -2476,7 +2477,7 @@ function fxTable(T,d,sel){const cols=[T,...sel],k=S.fk,u=M[k].u;
 /* 進め方を比べる：公開までの週をそろえて、施策の組み立てを並べる */
 function seqTable(T,d,sel){const JS=[],cols=[T,...sel],k=S.fk,wk=x=>Math.floor(x/7),PS=peerSeq(k),PL=has(7)&&!T.past?pcData(T).C.sch:null,PLW=PL?Object.values(PL).flat():[],all=cols.flatMap(X=>X.ev.map(e=>wk(e.d))).concat(Object.keys(PS).map(Number)).concat(PLW),
   pm=w=>`<td class="fx-pm">${PS[w]?PS[w].map(c=>`<span class="sq" style="border-color:${CH[c.ch].c}"><i class="cdot" style="background:${CH[c.ch].c}"></i>${c.ty}<small>${c.n}本</small>${c.v.length?`<b class="num">${absTx(med(c.v),k)}</b>`:''}</span>`).join(''):'<span class="fx-n">（なし）</span>'}</td>`,w0=Math.min(...all),w1=Math.max(...all),lab=w=>w<0?`公開${-w}週前`:w===0?'公開週':`公開${w+1}週目`,now=wk(d);
-  const chip=(X,e)=>{const dm=evMax(X),plan=e.d>dm,o=plan||isAd(e)?null:absUp(X,e,k,dm),own=X.k===T.k,j=own?fxJudge(o,peerFx(e.ty,k)):null;if(j)JS.push(j);return `<${own?'button data-ev="'+e.id+'"':'span'} class="sq ${plan?'plan':''} ${j?'j'+j.c:''}" ${j?`title="${JDG[j.c][1]}（平均の${fxX(j.x)}／類似作は${fxX(j.px)}）"`:''} style="border-color:${CH[e.ch].c}"><i class="cdot" style="background:${CH[e.ch].c}"></i>${e.ty}${(e.len||1)>1?`<small>${e.len}日間</small>`:''}${plan?'<small>予定</small>':!o?'':`<b class="num" style="color:${absCol(o)}">${absTx(o.tot,k)}</b>`}${j?`<em class="fx-j ${j.c}">${JDG[j.c][0]}</em>`:''}</${own?'button':'span'}>`};
+  const chip=(X,e)=>{const dm=evMax(X),plan=e.d>dm,o=plan||isAd(e)?null:absUp(X,e,k,X===T?evDay(T):dm),own=X.k===T.k,j=own?fxJudge(o,peerFx(e.ty,k)):null;if(j)JS.push(j);return `<${own?'button data-ev="'+e.id+'"':'span'} class="sq ${plan?'plan':''} ${j?'j'+j.c:''}" ${j?`title="${JDG[j.c][1]}（平均の${fxX(j.x)}／類似作は${fxX(j.px)}）"`:''} style="border-color:${CH[e.ch].c}"><i class="cdot" style="background:${CH[e.ch].c}"></i>${e.ty}${(e.len||1)>1?`<small>${e.len}日間</small>`:''}${plan?'<small>予定</small>':!o?'':`<b class="num" style="color:${absCol(o)}">${absTx(o.tot,k)}</b>`}${j?`<em class="fx-j ${j.c}">${JDG[j.c][0]}</em>`:''}</${own?'button':'span'}>`};
   const plSt=(ty,w)=>{const es=T.ev.filter(e=>e.ty===ty),dn=es.filter(e=>e.d<=d).sort((p,q)=>Math.abs(wk(p.d)-w)-Math.abs(wk(q.d)-w));if(dn.length){const sft=wk(dn[0].d)-w;return sft?['m',`${Math.abs(sft)}週${sft<0?'早く':'遅く'}実施`]:['d','実施']}const fu=es.find(e=>e.d>d);if(fu)return ['s',wk(fu.d)===w?'施策の記録に予定あり':`施策の記録の予定は${lab(wk(fu.d))}`];return w>=now?['t','これから']:['x','まだ実施していません']};
   const PLL=PL?Object.keys(PL).flatMap(ty=>PL[ty].map(w=>({ty,w,st:plSt(ty,w)}))):[],pl=w=>{const a=PLL.filter(x=>x.w===w);return `<td class="fx-pl">${a.length?a.map(x=>`<span class="sq pl pl-${x.st[0]}" style="border-color:${CH[TYPE_CH[x.ty]].c}"><i class="cdot" style="background:${CH[TYPE_CH[x.ty]].c}"></i>${x.ty}<small>${x.st[1]}</small></span>`).join(''):'<span class="fx-n">（なし）</span>'}</td>`};
   const plN=c=>PLL.filter(x=>x.st[0]===c).length,plSum=()=>`<div class="fx-sum pl-sum"><b>計画とくらべると</b><span class="fx-j m">計画どおりの週に実施 ${plN('d')}件</span><span class="fx-j m">週がずれて実施 ${plN('m')}件</span><span class="fx-j m">これから ${plN('t')+plN('s')}件</span><span class="fx-j m">計画の週を過ぎて、まだ実施していない ${plN('x')}件</span><button class="fx-re" data-go="plan" data-hit="p_ch2" style="display:inline;margin:0">計画を組み直す</button><em>計画は、宣伝設計の「2 いつ」で組んだ仮のスケジュール（${PLL.length}件）です。良し悪しではなく、計画した週と実施した週を並べています。</em></div>`;
@@ -2484,8 +2485,8 @@ function seqTable(T,d,sel){const JS=[],cols=[T,...sel],k=S.fk,wk=x=>Math.floor(x
   return `${fxSum(JS)}${PL?plSum():''}<div class="tw"><table class="fx sqt"><tr><th></th>${cols.map((X,i)=>`<th class="${i?'':'fx-me'}">${X.name}${i?'':'<span class="chip" style="margin-left:6px">この作品</span>'}</th>${i?'':(PL?'<th class="fx-pl">計画<small>宣伝設計の仮スケジュール</small></th>':'')+peerTh()}`).join('')}</tr>${h}</table></div>
    <div class="note">上から下へ、公開に向かって進みます。数字は、施策を実施した日からの3日間の${M[k].n}（合計）です。期間のある施策は開始からの3日間で、続いている週には「（続き）」と出ます。広告は、作品どうしでは比べないので、実施した時期だけを出します。点線の枠は、これから実施する施策。この作品の施策は、押すとくわしく開きます。この作品の施策に付く▲＝▼の印は、施策の前の「平均」から何倍に増えたかを、同じ種類の施策の類似作の中央値と比べたものです。類似作の列は、ページの上の「比べている類似作」と同じ作品をまとめたもので、その週に${Math.max(FX_MIN,Math.ceil(PEERS.length*.2))}本以上が実施した施策を、本数の多い順に出しています（数字は中央値）。</div>`}
 I('acts','a_log','施策の記録',12,[],(T,d)=>{const ks=JL_KEYS.filter(k=>mAvail(k,d)),mk=magKeys();
-  if(S.jv==='gr'||S.jv==='rx'&&!has(3))S.jv='log';const rxN=has(3)?T.ev.filter(e=>e.d<=d).map(e=>rxOf(T,e,d)).filter(o=>o&&o.risk.lv!=='平常').length:0;
-  const tabs=`<div class="ctl jv-tabs"><span class="seg big">${[['log','時系列']].concat(has(3)?[['rx','エンゲージメントと炎上リスク'+(rxN?`<i class="jv-n">${rxN}</i>`:'')]]:[],[['perf','成績の表'],['fx','ほかの作品と比べる']]).map(x=>`<button data-jv="${x[0]}" class="${S.jv===x[0]||x[0]==='fx'&&S.jv==='seq'?'on':''}">${x[1]}</button>`).join('')}</span></div>`;
+  if(S.jv==='gr'||S.jv==='rx'&&!has(3))S.jv='log';const rxN=has(3)?T.ev.filter(e=>e.d<=d).map(e=>rxOf(T,e,evDay(T))).filter(o=>o&&o.risk.lv!=='平常').length:0;
+  const tabs=`<div class="ctl jv-tabs"><span class="seg big">${[['log','時系列']].concat(has(3)?[['rx','エンゲージメントと炎上リスク'+(rxN?`<i class="jv-n">${rxN}</i>`:'')]]:[],[['perf','成績の表'],['fx','ほかの作品と比べる']]).map(x=>`<button data-jv="${x[0]}" class="${S.jv===x[0]||x[0]==='fx'&&S.jv==='seq'?'on':''}">${x[1]}</button>`).join('')}</span></div>${S.day<T.today?`<div class="note ev-asof">選んだ日（${md(dateOf(T,S.day))}）までに実施した施策です。施策ごとの結果は、今日（${md(dateOf(T,T.today))}）までのデータで出しています。</div>`:''}`;
   if(S.jv==='rx'){const o=ITEMS.find(x=>x.id==='a_rx').fn(T,d);return {d:'施策ごとの、投稿のエンゲージメントと炎上リスク。'+o.d,h:tabs+o.h}}
   if(S.jv==='perf'){const o=ITEMS.find(x=>x.id==='a_perf').fn(T,d);return {d:'同じ施策を、エンゲージメント・露出量・費用対効果の順に並べ替えて見ます',h:tabs+o.h}}
   if(S.jv!=='log'){const sel=S.cmpSet.map(ownGet).filter(X=>X&&X.k!==T.k),full=sel.length>=OWN_MAX;if(!fxKeys().includes(S.fk))S.fk=fxKeys()[0];
@@ -3863,7 +3864,7 @@ function rxHTML(T,e,d){if(!has(3))return '';const o=rxOf(T,e,d);
       <div><div class="sub-h" style="margin-top:4px">否定的な投稿</div><div class="voice">${o.N.map(x=>vline(x,'n')).join('')}</div></div></div>
     <div class="note">投稿は40字以内の抜き出しで、投稿者の名前は出しません。「広まった数」は、その投稿が再投稿・引用された数です。</div>`}
 
-I('acts','a_rx','施策ごとのエンゲージメントと炎上リスク',12,[3],(T,d)=>{const L=T.ev.filter(e=>e.d<=d).map(e=>({e,o:rxOf(T,e,d)})).filter(x=>x.o),srt=S.rxs||'new';
+I('acts','a_rx','施策ごとのエンゲージメントと炎上リスク',12,[3],(T,d)=>{const L=T.ev.filter(e=>e.d<=d).map(e=>({e,o:rxOf(T,e,evDay(T))})).filter(x=>x.o),srt=S.rxs||'new';
   if(!L.length)return {d:'',h:'<div class="empty">実施した施策がまだありません。</div>'};
   L.sort(srt==='risk'?(a,b)=>b.o.risk.score-a.o.risk.score:(a,b)=>b.e.d-a.e.d);const al=L.filter(x=>x.o.risk.lv!=='平常').length;
   return {d:`${relLbl(d)}まで・${L.length}件の施策`,h:`<div class="cr-bar"><span class="seg">${[['new','新しい順'],['risk','リスクの高い順']].map(([k,n])=>`<button class="${srt===k?'on':''}" data-rxs="${k}">${n}</button>`).join('')}</span><span class="ex-sum">${al?`<span class="tone warn">注意以上 ${al}件</span>`:'<span class="tone good">炎上の兆しはありません</span>'}</span></div>
@@ -3997,8 +3998,8 @@ I('acts','a_seg','施策ごとの効いた層',12,[],(T,d)=>{const L=T.ev.filter
 (function(){const i=ITEMS.findIndex(x=>x.id==='a_seg'),it=ITEMS.splice(i,1)[0],j=ITEMS.findIndex(x=>x.id==='a_roi');ITEMS.splice(j+1,0,it)})();
 SRC_USE.a_seg=[1,3,6];
 /* 施策ごとの成績：露出量・エンゲージメント（順位）・費用対効果を1つの表にまとめる。もとの3枠（a_expo・a_rank・a_roi）は出さない */
-I('acts','a_perf','施策ごとの成績',12,[],(T,d)=>{const ks=upKeys(),srt=S.pfs||'eff';
-  const L=T.ev.filter(e=>e.d<=d).map(e=>{const ad=isAd(e),x=expoOf(T,e,d),r=e.cost&&e.d+2<=d?roiOf(T,e,d):null;return {e,ad,x:x&&x.rows.length?x:null,eff:ad?null:evEff(T,e,d),r}});
+I('acts','a_perf','施策ごとの成績',12,[],(T,d)=>{const ks=upKeys(),srt=S.pfs||'eff',rd=evDay(T);
+  const L=T.ev.filter(e=>e.d<=d).map(e=>{const ad=isAd(e),x=expoOf(T,e,rd),r=e.cost&&e.d+2<=rd?roiOf(T,e,rd):null;return {e,ad,x:x&&x.rows.length?x:null,eff:ad?null:evEff(T,e,rd),r}});
   if(!L.length)return {d:'',h:'<div class="empty">実施した施策がまだありません。</div>'};
   const key={new:x=>x.e.d,eff:x=>x.eff??-1,big:x=>x.x?x.x.tot:-1,roi:x=>x.r&&x.r.out?x.r.out.score:-1}[srt];L.sort((p,q)=>key(q)-key(p));
   const mx=Math.max(1,...L.map(x=>x.x?x.x.tot:0)),all=sumA(L.map(x=>x.x?x.x.tot:0)),be=L.filter(x=>x.eff!=null).sort((p,q)=>q.eff-p.eff)[0],br=L.filter(x=>x.r&&x.r.out).sort((p,q)=>q.r.out.score-p.r.out.score)[0];
@@ -4007,7 +4008,7 @@ I('acts','a_perf','施策ごとの成績',12,[],(T,d)=>{const ks=upKeys(),srt=S.
     <div class="tw"><table class="ex-t ex-list pf-t"><tr><th>日付</th><th>施策</th><th>露出量（延べ）</th>${ks.map(k=>`<th class="r">${M[k].n}</th>`).join('')}<th class="r">効き具合</th><th class="r">費用</th><th>費用対効果</th></tr>
     ${L.map(({e,ad,x,eff,r})=>`<tr data-ev="${e.id}"><td>${md(dateOf(T,e.d))}<small>${relLbl(e.d)}</small></td><td><i class="cdot" style="background:${CH[e.ch].c}"></i>${esc(e.label)}<small>${CH[e.ch].n}${evNear(T,e)?'｜別の施策と重なり':''}${!ad&&adsOnX(T,e).length?'｜広告で後押し':''}</small></td>
       <td>${x?`<div class="ex-row"><div class="ex-bar sm" style="width:${Math.max(4,x.tot/mx*100)}%">${Object.entries(x.by).map(([k,v])=>`<i style="width:${v/x.tot*100}%;background:${EXK[k][1]}"></i>`).join('')}</div><b class="num">${fN(x.tot)}</b></div>`:'—'}</td>
-      ${ad?`<td class="pf-na" colspan="${ks.length+1}">広告は、エンゲージメントを順位で比べません</td>`:ks.map(k=>{const o=absUp(T,e,k,d);return `<td class="r num">${o?absTx(o.tot,k):'計測中'}</td>`}).join('')+`<td class="r"><b class="num">${eff??'—'}</b></td>`}
+      ${ad?`<td class="pf-na" colspan="${ks.length+1}">広告は、エンゲージメントを順位で比べません</td>`:ks.map(k=>{const o=absUp(T,e,k,rd);return `<td class="r num">${o?absTx(o.tot,k):'計測中'}</td>`}).join('')+`<td class="r"><b class="num">${eff??'—'}</b></td>`}
       <td class="r num">${e.cost?fN(e.cost*1e4)+'円':'—'}</td><td>${r&&r.out?roiBadge(r.out.score):e.cost?'<span class="fx-n">計測中</span>':'—'}</td></tr>`).join('')}</table></div>
     <div class="ex-lg">${Object.entries(EXK).map(([k,v])=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')}</div>
     <div class="note">エンゲージメントの数字は、施策を実施した日からの3日間の合計です。効き具合は、同じ種類の過去の施策の中での位置（0〜100）。費用対効果は、費用1万円あたりの露出と話題の上乗せを、類似作の同じ種類の施策と比べた位置です。露出は推定を含み、因果を示すものではありません。行を押すと、媒体の一覧と、くわしい比較が開きます。</div>`}},{any:[3,6]});
@@ -7573,7 +7574,7 @@ body.pg-open .sx-why span{display:none}
     list.innerHTML=mob()&&!land()?evList(T,d,L,H):'';
     placePop(g);
     sizeChk();clampPl();if(fitBig())draw()}
-  function lift(T,e){if(!hasS(T,'buzz'))return null;const R0=Math.min(S.day,T.today);if(e.d+2>R0)return null;let a=0,na=0,b=0,nb=0;
+  function lift(T,e){if(!hasS(T,'buzz'))return null;const R0=T.today;if(e.d+2>R0)return null;let a=0,na=0,b=0,nb=0;
     for(let x=e.d;x<=e.d+2;x++){const v=at(T,'buzz',x);if(v!=null&&isFinite(v)){a+=v;na++}}for(let x=e.d-5;x<=e.d-1;x++){const v=at(T,'buzz',x);if(v!=null&&isFinite(v)){b+=v;nb++}}
     return na&&nb&&b>0?(a/na)/(b/nb):null}
   function evList(T,d,L,H){const ev=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H).sort((a,b)=>b.d-a.d);
