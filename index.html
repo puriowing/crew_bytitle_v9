@@ -6775,6 +6775,24 @@ body.lyA-plan #pgPanel{position:static;transform:none;visibility:visible;width:a
 body.lyA-plan #pgBar{top:var(--toph,60px);margin:0 -22px 18px;padding-left:22px;padding-right:22px}
 body.lyA-plan #pgBar .pgb-x{display:none}
 body.lyA-plan #pgPanel .jl-row.head{top:calc(var(--toph,60px) + var(--pbh,52px))}
+/* 施策から縦につなぐ：選んだ施策のあとの、反響・観客・興収の動き */
+.lk{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}
+.tlb-tr.wy .lk,.tlb-tr.drg .lk{display:none}
+.lk-v{position:absolute;z-index:3;background:rgba(45,95,150,.1);border-left:2px solid var(--pin);border-radius:0 6px 6px 0}
+.lk-c{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;position:absolute;z-index:8;height:38px;display:flex;flex-direction:column;justify-content:center;padding:0 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #d5dbe3,0 2px 8px rgba(40,52,50,.16);white-space:nowrap}
+.lk-c:hover{box-shadow:0 0 0 1.5px var(--pin),0 2px 8px rgba(40,52,50,.16)}.lk-c:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+.lk-c b{font:800 13px/18px Nunito,'Zen Maru Gothic',sans-serif;color:#2b2f33}.lk-c small{font:600 10.5px/14px 'Zen Maru Gothic',sans-serif;color:#5f6871}
+.lk-c b.up,.lm-c b.up{color:#24507f}.lk-c b.dn,.lm-c b.dn{color:#a8432f}
+.lk-n{position:absolute;z-index:8;transform:translateY(-50%);height:16px;padding:0 7px;border-radius:999px;background:var(--pin);color:#fff;font:700 10.5px/16px 'Zen Maru Gothic',sans-serif;white-space:nowrap}
+.tlb-evl.lkon,.tlb-evl.lkon:hover{background:var(--pin);color:#fff;z-index:8;opacity:1}.tlb-evl.lkon em,.tlb-evl.lkon em.w{color:#ffe2b8}
+.lk-h{visibility:hidden!important}.tlb-tr.lk-g .tlb-goal{right:auto;left:8px}
+.lk-m{margin:2px 0 10px;padding:9px 8px 10px;border-radius:14px;background:#eef3f9}
+.lm-h{display:flex;align-items:center;gap:6px}.lm-h>span{flex:1;min-width:0;text-align:center}
+.lm-h b{display:block;font:700 13px/18px 'Zen Maru Gothic',sans-serif;color:#2b2f33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lm-h small{display:block;font-size:10.5px;line-height:15px;color:#5f6871;white-space:nowrap}
+.lm-h button{all:unset;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--pin)}.lm-h button:disabled{opacity:.35;cursor:default}.lm-h button svg{width:15px;height:15px}.lm-h button:focus-visible{outline:2px solid var(--pin)}
+.lm-g{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin-top:7px}
+.lm-c{background:#fff;border-radius:10px;padding:6px 4px 7px;text-align:center;min-width:0}.lm-c small{display:block;font-size:10.5px;line-height:15px;color:#5f6871;white-space:nowrap}.lm-c b{display:block;font:800 15px/20px Nunito,'Zen Maru Gothic',sans-serif;color:#2b2f33;white-space:nowrap}
+.lm-t{margin:7px 2px 0;font-size:10.5px;line-height:15px;color:#5f6871;text-align:center}
 .tlb-pk{all:unset;cursor:pointer;position:absolute;z-index:4;width:7px;height:7px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;border:2px solid #c9673f;transition:transform .12s}
 .tlb-pk::after{content:'';position:absolute;inset:-9px;border-radius:50%}
 .tlb-pk:hover,.tlb-pk.nr{transform:scale(1.45)}
@@ -7592,7 +7610,7 @@ body.pg-open .sx-why span{display:none}
     pop.style.left=left+'px';pop.style.top=(trr.top-cr.top+g[popAt.k][0]+g[popAt.k][1]+10)+'px';pop.style.setProperty('--ax',Math.max(18,Math.min(pw-18,xp-left))+'px');
     const sd=!mob();pop.classList.toggle('side',sd);tr.classList.toggle('wy',sd);if(sd){const r=xp+pw+26<cr.width;pop.style.left=(r?xp+20:Math.max(8,xp-pw-20))+'px';pop.style.top=(trr.top-cr.top+(full?g[popAt.k][0]+40:g.acts[0]))+'px'}
     if(full){const mx=innerHeight-cr.top-pop.offsetHeight-12;if(parseFloat(pop.style.top)>mx)pop.style.top=Math.max(8,mx)+'px'}}
-  const closePop=()=>{popAt=null;pop.hidden=true;tr.classList.remove('wy')};
+  const closePop=()=>{const p=popAt;popAt=null;pop.hidden=true;tr.classList.remove('wy');if(p)lkDraw()};
   /* 施策名が次の施策とぶつかるときは、「…」で切らずに短い名前にする（全体の名前はマウスを乗せると出る） */
   const evCut=l=>l.replace(/(動画)?広告$|の?(解禁)?投稿$|の告知$|で特集$|の?記事$| ?舞台挨拶$|の発表$|開始$/,(m,a)=>a||'').replace(/の$/,''),
     evHd=l=>l.replace(/^[^の]{1,4}の(?=.{4,})/,''),evAlt=l=>{const g=l.split(/[・ 　]/).filter(Boolean),h=g.length>1?(g[0].length>=3?g[0]:g[g.length-1]):l;return [...new Set([l,evCut(l),h,evCut(h),evHd(l),evCut(evHd(l))])].filter(x=>x.length>1)},evMemo=new Map();
@@ -7602,6 +7620,62 @@ body.pg-open .sx-why span{display:none}
   const rkEv=(T,e,d)=>{if(e.d>d)return null;const o=rxOf(T,e,d);return o&&o.risk.lv!=='平常'?{lv:o.risk.lv,c:o.risk.lv==='警戒'?'rsk':'rsk w',tx:`否定的 ${Math.round(o.neg)}%`}:null};
   /* 山の日の施策：当日から2日前まで。広告は、ほかに施策がない日だけ */
   const pkEvs=(T,x)=>{const B=(a,b)=>b.d-a.d||(b.str||1)-(a.str||1),L=T.ev.filter(e=>!isAd(e)&&e.d<=x&&e.d>=x-2).sort(B);return L.length?L:T.ev.filter(e=>isAd(e)&&e.d<=x&&e.d>=x-2).sort(B).slice(0,1)};
+  /* ===== 施策から縦につなぐ：施策を1つ選ぶと、そのあとの反響・観客・興収の動きを1本の帯でつなぎ、類似作の同じ時期と並べる =====
+     見込みは施策がなくても動くので、類似作なら（同じ期間の伸びの中央値）を必ず添える。色は、類似作の真ん中の半分を外れたときだけ */
+  let lkC=null,lkH=null,lkP=null;const _lk={};
+  const lkG=(T,d)=>{const E=Math.min(d,T.today),m=new Map();T.ev.forEach(e=>{if(e.d>E)return;const a=m.get(e.d);a?a.push(e):m.set(e.d,[e])});
+    return [...m].sort((a,b)=>a[0]-b[0]).map(([f,ev])=>({f,ev:ev.slice().sort((a,b)=>(isAd(a)&&a.ch!=='PAID_TV'?1:0)-(isAd(b)&&b.ch!=='PAID_TV'?1:0)||(b.str||1)-(a.str||1)||a.id-b.id)}))};
+  const lkQ=(v,a)=>{a=a.filter(x=>x!=null&&isFinite(x));if(a.length<3)return {m:null,lv:''};return {m:qt(a,.5),lv:v>qt(a,.75)?'up':v<qt(a,.25)?'dn':''}};
+  const lkS=v=>Math.abs(v)<1000?'±0円':(v>=0?'＋':'−')+fN(Math.abs(v))+'円';
+  function lkOf(T,d,f){const E=Math.min(d,T.today),key=[T.k,f,E,rxKey(),audKey(),peerSig()].join('|');if(_lk[key])return _lk[key];
+    const G=lkG(T,d),i=G.findIndex(q=>q.f===f),nx=G[i+1]?G[i+1].f:1e9,o={f,ev:G[i].ev,c:[]},en=Math.max(Math.min(f+2,E),Math.min(f+6,Math.max(nx-1,f+2),E,f<0?-1:1e9));
+    /* 反響・観たい登録：実施から3日間の1日平均 ÷ 直前5日間の1日平均（一覧の「話題 ×」と同じ計算） */
+    const rt=k=>P=>{if(!hasS(P,k))return null;let a=0,na=0,b=0,nb=0;for(let x=f;x<=f+2;x++){const v=at(P,k,x);if(v!=null&&isFinite(v)){a+=v;na++}}for(let x=f-5;x<=f-1;x++){const v=at(P,k,x);if(v!=null&&isFinite(v)){b+=v;nb++}}return na&&nb&&b>0?(a/na)/(b/nb):null},
+      tm=v=>'×'+v.toFixed(1),ratio=(r,k,n)=>{if(f+2>E)return {r,n,v:'—',s:'実施から3日たつと出ます'};const v=rt(k)(T);if(v==null)return {r,n,v:'—',s:'比べる数字がありません'};const q=lkQ(v,PEERS.map(rt(k)));return {r,n,v:tm(v),lv:q.lv,s:q.m==null?'':'類似作なら '+tm(q.m),t:`${n}：実施から3日間の1日平均が、直前5日間の${v.toFixed(1)}倍`}};
+    const rk=rxKey(),ak=audKey();if(rk)o.c.push(ratio('rx',rk,rk==='buzz'?'話題':'検索'));
+    if(ak==='clip')o.c.push(ratio('aud','clip','観たい登録'));
+    else if(ak&&M[ak].u==='%'){const n=M[ak].n,g=P=>{const a=at(P,ak,f-1),b=at(P,ak,en);return a==null||b==null?null:b-a},v=g(T),pt=x=>Math.abs(x)<.05?'±0pt':(x>=0?'＋':'−')+Math.abs(x).toFixed(1)+'pt';
+      if(en-f<2||v==null)o.c.push({r:'aud',n,v:'—',s:'実施から3日たつと出ます'});else{const q=lkQ(v,PEERS.map(g));o.c.push({r:'aud',n,v:pt(v),lv:q.lv,s:q.m==null?'':'類似作なら '+pt(q.m),t:`${n}：実施の前日から${en-f+1}日間の動き`})}}
+    /* 興収の見込み。公開前は実施の前日から最長7日間。公開後は週末の成績で動くので、次の週末（木曜から日曜）。計算方法が変わる公開日と公開10日目の前後は比べない */
+    if(T.goal||fcAt(T,E).gross>0){let a=f-1,b=en,no='',w='';if(f<0){b=Math.min(en,-1);if(a<D0+14)no='見込みが安定する前の時期';else if(b-f<1)no=f===-1?'公開日をはさむ時期':'実施から2日たつと出ます';w=`${b-a}日間`}
+      else{const sn=Math.max(2,Math.ceil((f-2)/7)*7+2);a=sn-3;b=sn;w='次の週末で';if(sn<=9)no='見込みの計算が変わる時期';else if(sn>E)no=`次の週末（${md(dateOf(T,sn))}）に動きます`;else o.b=sn}
+      const gr=P=>{const x=fcAt(P,a),y=fcAt(P,b);return x&&y&&x.gross>0?y.gross/x.gross-1:null},r=no?null:gr(T);
+      if(no||r==null||!isFinite(r))o.c.push({r:'bo',n:'見込み',v:'—',s:no||'比べる数字がありません'});
+      else{const A=fcAt(T,a).gross,q=lkQ(r,PEERS.map(gr));o.c.push(q.m==null?{r:'bo',n:'見込み',v:'—',s:'類似作が足りません'}:{r:'bo',n:'見込み',v:lkS(A*r),lv:q.lv,w,s:'類似作なら '+lkS(A*q.m),t:`最終興収の見込み：${md(dateOf(T,a))}の ${fN(A)}円から、${md(dateOf(T,b))}の ${fN(A*(1+r))}円へ。施策だけの効果ではありません`})}}
+    if(o.b==null)o.b=en;return _lk[key]=o}
+  const lkNm=q=>q.ev[0].label+(q.ev.length>1?` ほか${q.ev.length-1}件`:'');
+  const lkSh=()=>lkC&&!lkC.PM&&!full&&!popAt&&(mob()?!land():!po())&&lkC.g.rx[1]>=34&&lkC.rd.rx.pts.length>0&&!!pq(rxKey(),Math.min(lkC.d,lkC.T.today));
+  const lkBy=(G,o,T)=>o&&o.k===T.k?G.find(q=>q.ev.some(e=>String(e.id)===String(o.id))):null;
+  const lkNow=()=>{const {T,d,L,H}=lkC,E=Math.min(d,T.today),G=lkG(T,d).filter(q=>q.f>=L&&q.f<=H),q=lkBy(G,lkH,T)||lkBy(G,lkP,T)||G.filter(q=>q.f+2<=E&&E-q.f<=21).pop();return q?lkOf(T,d,q.f):null};
+  function lkDraw(){const o=tr.querySelector('.lk');if(!o)return;tr.querySelectorAll('.lkon').forEach(e=>e.classList.remove('lkon'));tr.querySelectorAll('.lk-h').forEach(e=>e.classList.remove('lk-h'));tr.classList.remove('lk-g');o.innerHTML='';
+    const on=lkSh(),q=on?lkNow():null,mb=mnav.querySelector('.lk-m');if(mb){if(on)mb.outerHTML=lkStrip(q);else mb.hidden=true}if(!q)return;
+    const {T,L,H,g,W}=lkC,px=x=>X(x)/100*W,l=px(q.f),r=Math.max(l+10,Math.min(W,px(Math.min(q.b,H)))),y0=g.acts[0],y1=g.bo[0]+g.bo[1];
+    let nm=false;q.ev.forEach(e=>tr.querySelectorAll(`[data-ev="${e.id}"]`).forEach(b=>{b.classList.add('lkon');if(b.classList.contains('tlb-evl'))nm=true}));
+    o.innerHTML=`<div class="lk-v" style="left:${l}px;width:${r-l}px;top:${y0}px;height:${y1-y0}px"></div>`;
+    if(mob())return;
+    /* 画面が低くて施策名を出していないときは、選んだ施策の名前だけ出す */
+    if(!nm){const e=q.ev[0],n=document.createElement('span');n.className='lk-n';n.textContent=lkNm(q);n.style.top=(y0+5+Math.max(0,LN.indexOf(e.ch))*(g.acts[1]-10)/4)+'px';o.append(n);const w=n.offsetWidth,z=(e.len||1)>1?px(Math.min(e.d+e.len-1,H))+6:l+10;n.style.left=(z+w<W-4?z:l-10-w)+'px'}
+    if(W<560)return;
+    const bx=q.c.filter(c=>g[c.r]&&g[c.r][1]>=46).map(c=>{const b=document.createElement('button');b.className='lk-c';b.dataset.ev=q.ev[0].id;b.dataset.r=c.r;b.innerHTML=`<b class="${c.lv||''}">${c.n} ${c.v}</b><small>${c.w?c.w+'｜':''}${c.s}</small>`;const t=(c.t||c.n+'：'+c.s)+(q.ev.length>1?'（同じ日の施策を合わせた数字）':'');b.title=t;b.setAttribute('aria-label',`${lkNm(q)}のあと。${t}。${c.s}。押すと施策のくわしい画面`);o.append(b);return {c,b}});
+    if(!bx.length)return;
+    const mw=()=>Math.max(...bx.map(z=>z.b.offsetWidth)),fit=()=>r+8+mw()<=W-2;let rt=fit();
+    if(!rt){const z=bx.find(z=>z.c.w);if(z){const s=z.b.querySelector('small'),t0=s.textContent;s.textContent=z.c.s;rt=fit();if(!rt)s.textContent=t0}}
+    if(!rt&&l-8-mw()<2){o.querySelectorAll('.lk-c').forEach(b=>b.remove());return}
+    const R0=e=>{const a=e.getBoundingClientRect();return [a.left,a.top,a.right,a.bottom]},hit=(a,b)=>a[0]<b[2]+3&&a[2]>b[0]-3&&a[1]<b[3]+1&&a[3]>b[1]-1;
+    bx.forEach(({c,b})=>{const y=g[c.r][0],h=g[c.r][1];if(rt)b.style.left=(r+8)+'px';else b.style.right=(W-l+8)+'px';b.style.top=(y+(h>=84?(h-38)/2:Math.min(4,(h-38)/2)))+'px';
+      if(c.r==='rx'&&h>=62&&[...tr.querySelectorAll('.tlb-pn,.tlb-flag')].some(e=>hit(R0(b),R0(e))))b.style.top=(y+h-40)+'px';
+      if(c.r==='bo'){const gl=tr.querySelector('.tlb-goal');if(gl&&hit(R0(b),R0(gl)))tr.classList.add('lk-g')}
+      const q0=R0(b);tr.querySelectorAll('.tlb-flag,.tlb-fu,.tlb-fut em,.tlb-y').forEach(e=>{if(hit(q0,R0(e)))e.classList.add('lk-h')})})}
+  /* スマホ：グラフを隠さないよう、数字は帯のすぐ下に出す。高さは施策によらず一定 */
+  function lkStrip(q){const {T,d}=lkC,G=lkG(T,d),i=q?G.findIndex(z=>z.f===q.f):-1,E=Math.min(d,T.today),cs=q?q.c:[],bt=(n,ok,p)=>`<button data-lkn="${n}" aria-label="${n<0?'前':'次'}の施策"${ok?'':' disabled'}>${_ic(`<path d="${p}"/>`)}</button>`,
+      sh=s=>s.replace('類似作なら ','類似作 ').replace(/円$/,'');
+    return `<div class="lk-m"><div class="lm-h">${bt(-1,q?i>0:G.length>0,'M15 5l-7 7 7 7')}<span><b>${q?esc(lkNm(q)):'この期間に実施した施策はありません'}</b><small>${q?`${md(dateOf(T,q.f))}｜このあとの動き`:'‹ で前の施策を見られます'}</small></span>${bt(1,q&&i<G.length-1,'M9 5l7 7-7 7')}</div>
+      <div class="lm-g">${(cs.length?cs:[{n:'話題',v:'—',s:''},{n:'観たい登録',v:'—',s:''},{n:'見込み',v:'—',s:''}]).map(c=>`<span class="lm-c"><small>${c.n}</small><b class="${c.lv||''}">${c.v==='—'?c.v:c.v.replace(/円$/,'')}</b><small>${c.v==='—'?lkNo(c.s):sh(c.s)}</small></span>`).join('')}</div>
+      <p class="lm-t">${q&&q.ev.length>1?'同じ日の施策を合わせた数字です':'類似作＝同じ時期の動きの中央値'}</p></div>`}
+  const lkNo=s=>!s?'&nbsp;':/3日/.test(s)?'3日後に出ます':/2日/.test(s)?'2日後に出ます':/次の週末/.test(s)?s.replace(/^次の週末（(.+?)）に動きます$/,'$1に動きます'):/計算/.test(s)?'計算が変わる時期':/はさむ/.test(s)?'公開をはさむ時期':/安定/.test(s)?'安定する前の時期':'数字がありません';
+  const lkHv=id=>{const k=lkC&&lkC.T.k,o=id==null?null:{k,id};if((o&&o.id)===(lkH&&lkH.id)&&(!o||lkH.k===k))return;lkH=o;lkDraw()};
+  const lkGo=n=>{const {T,d}=lkC,G=lkG(T,d),q=lkNow(),i=q?G.findIndex(z=>z.f===q.f):G.filter(z=>z.f<lo()).length-(n<0?0:1),z=G[i+n];if(!z)return;lkP={k:T.k,id:z.ev[0].id};
+    if(zoom()&&(z.f<lo()||z.f>hi())){const a=+$('#day').min,b=+$('#day').max,sp=zH-zL;zL=Math.max(a,Math.min(b-sp,Math.round(z.f-sp*.45)));zH=zL+sp;zFree=true;draw()}else lkDraw()};
   function draw(){if(S.day!==zDay){zDay=S.day;zFree=false}
     if(zMode()&&(zL==null||!zFree&&(S.day<zL+1||S.day>zH-1)))fitZoom(S.day);
     const T=cur(),d=S.day,L=lo(),H=hi(),W=tr.clientWidth||1000,g=geo(),PM=S.page==='plan'||S.page==='check';let act=PM||!po()||!curV?null:FAMROW[curV.f]||null;document.body.classList.toggle('lyA-plan',PM);
@@ -7664,8 +7738,8 @@ body.pg-open .sx-why span{display:none}
     const mk=popAt?`<i class="tlb-mk" style="left:${X(popAt.x)}%;top:${g[popAt.k]?g[popAt.k][0]:0}px;height:${g[popAt.k]?g[popAt.k][1]:0}px"></i>`:'';
     if(ax){const px=x=>X(x)/100*W,dx=px(d)-px(0),nd=mob()?96:92,sh=d!==0&&Math.abs(dx)<nd?Math.round(dx>0?dx-nd:dx+nd):0,oc=px(0)+sh;
       const tp=document.createElement('div');tp.innerHTML=axs;[...tp.children].forEach(s=>{const c=parseFloat(s.style.left)/100*W;if(s.classList.contains('op')){if(sh)s.style.marginLeft=sh+'px'}else if(Math.abs(c-px(d))<70||0>=L&&0<=H&&Math.abs(c-oc)<48)s.remove();else if(mob()&&c<16){s.style.transform='none';s.style.marginLeft=(2-c)+'px'}});axs=tp.innerHTML}
-    tr.innerHTML=`${rows}${wk}${BIGS.map(k=>rd[k].hid?'':rd[k].h).join('')}${fut}${th}${lanes}${evs}${evl}${0>=L&&0<=H?`<i class="tlb-open" style="left:${X(0)}%;bottom:${bot}px"></i>`:''}${mk}${pks}${fl}${ax?`<div class="tlb-ax" style="height:${ax}px">${axs}</div>`:''}<div class="tlb-hv" style="bottom:${ax?ax-3:-2}px"><b></b></div><div class="tlb-pin" style="left:${X(d)}%;bottom:${ax?ax-3:-2}px"><i></i>${ax?`<button class="tlb-pl" data-page="home" title="今日のまとめへ">${md(dateOf(T,d))}｜${relLbl(d)}</button>`:''}</div>`;
-    evFit();
+    tr.innerHTML=`${rows}${wk}${BIGS.map(k=>rd[k].hid?'':rd[k].h).join('')}${fut}${th}${lanes}${evs}${evl}${0>=L&&0<=H?`<i class="tlb-open" style="left:${X(0)}%;bottom:${bot}px"></i>`:''}${mk}${pks}${fl}<div class="lk"></div>${ax?`<div class="tlb-ax" style="height:${ax}px">${axs}</div>`:''}<div class="tlb-hv" style="bottom:${ax?ax-3:-2}px"><b></b></div><div class="tlb-pin" style="left:${X(d)}%;bottom:${ax?ax-3:-2}px"><i></i>${ax?`<button class="tlb-pl" data-page="home" title="今日のまとめへ">${md(dateOf(T,d))}｜${relLbl(d)}</button>`:''}</div>`;
+    evFit();lkC={T,d,L,H,W,g,rd,PM};
     /* パネル上端：同じ段の中のページ、担当別では担当の一覧、宣伝設計では1誰に〜検証 */
     let sh='';if(PM)sh=`<b>${TAB_IC.plan}宣伝設計</b>${planNav(T,d)}`;
     else if(IX)sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${IXIC}分析の一覧</b><span class="pgb-s">聞きたいことから、くわしい分析へ</span>`;
@@ -7673,9 +7747,9 @@ body.pg-open .sx-why span{display:none}
       sh=`${vStack.length?`<button class="pgb-bk" data-zback aria-label="ひとつ前に戻る" title="ひとつ前に戻る">${_ic('<path d="M15 5l-7 7 7 7"/>')}</button>`:''}<b>${ic}${RN[rw]}</b>${curV.k!=='home'?`<span class="pgb-c">${curV.f==='ch'&&curV.rv?'担当別：':''}${esc(subN(curV,d))}${curV.sub?`<small class="pgb-t">${esc(curV.tb)}</small>`:''}</span>`:''}`}
     if(pgOpen)bar.innerHTML=`<div class="pgb-l">${sh}</div>${favBtn(PM)}<button class="pgb-x" data-pgx aria-label="閉じて、宣伝タイムラインに戻る">${_ic('<path d="M6 6l12 12M18 6 6 18"/>')}<span>閉じる</span></button>`;
     const zo=zoom(),dis=zo?'':' disabled',rng=`<div class="mn-r"><button class="mn-a" data-tlwk="-1" aria-label="前の週へ"${dis}>${_ic('<path d="M15 5l-7 7 7 7"/>')}</button><span><b>${md(dateOf(T,L))}〜${md(dateOf(T,H))}</b><small>${zo?'払うと1週ずつ動きます。横向きにすると全期間':'全期間を表示中。期間を選ぶと1週ずつ動かせます'}</small></span><button class="mn-a" data-tlwk="1" aria-label="次の週へ"${dis}>${_ic('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
-    mnav.innerHTML=mob()&&(full||!land())?(full?`<div class="mn-sg">${soloSeg(rd)}</div>`:nowStrip(T,d,rd))+rng+`<div class="mn-z">${zCtl()}</div>`:'';
+    mnav.innerHTML=mob()&&(full||!land())?(full?`<div class="mn-sg">${soloSeg(rd)}</div>`:(PM?'':'<div class="lk-m"></div>')+nowStrip(T,d,rd))+rng+`<div class="mn-z">${zCtl()}</div>`:'';
     list.innerHTML=mob()&&!land()?evList(T,d,L,H):'';
-    placePop(g);
+    placePop(g);lkDraw();
     sizeChk();clampPl();if(fitBig())draw()}
   function lift(T,e){if(!hasS(T,'buzz'))return null;const R0=T.today;if(e.d+2>R0)return null;let a=0,na=0,b=0,nb=0;
     for(let x=e.d;x<=e.d+2;x++){const v=at(T,'buzz',x);if(v!=null&&isFinite(v)){a+=v;na++}}for(let x=e.d-5;x<=e.d-1;x++){const v=at(T,'buzz',x);if(v!=null&&isFinite(v)){b+=v;nb++}}
@@ -7684,9 +7758,9 @@ body.pg-open .sx-why span{display:none}
     const ph=n=>'<div class="tll-i tll-ph" aria-hidden="true"><span class="tll-d">&nbsp;</span><span class="tll-t">&nbsp;<small>&nbsp;</small></span></div>'.repeat(Math.max(0,n)),mph='<span class="tll-more tll-ph" aria-hidden="true">&nbsp;</span>';
     if(!ev.length)return `<div class="tll-h"><b>この期間の施策</b><small>この期間の施策はありません</small></div>${ph(3)}${mph}`;
     const rl=roleLane(),sd=sameDayOf(T);
-    const row=e=>{const f=lift(T,e),fu=e.d>d,sm=sd[e.id];return `<button class="tll-i ${fu?'plan':''} ${rl&&LN_RV[e.ch]!==rl?'dim':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(e.label)}<small>${(k=>k?`<b class="tll-rk ${k.c}">${WARN}${k.tx}</b>｜`:'')(rkEv(T,e,d))}${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':sm&&sm.k>0?'<em title="同じ日の施策と合わせた反応です（分けて測れません）">同じ日・合算</em>':f!=null?`<em class="${f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
+    const row=e=>{const f=lift(T,e),fu=e.d>d,sm=sd[e.id];return `<button class="tll-i ${fu?'plan':''} ${rl&&LN_RV[e.ch]!==rl?'dim':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(e.label)}<small>${(k=>k?`<b class="tll-rk ${k.c}">${WARN}${k.tx}</b>｜`:'')(rkEv(T,e,d))}${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':sm&&sm.k>0?'<em title="同じ日の施策と合わせた反応です（分けて測れません）">同じ日・合算</em>':f!=null?`<em class="${rxKey()==='buzz'&&e.d+2<=d?(lkOf(T,d,e.d).c[0]||{}).lv||'':f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
     const open=list.dataset.open==='1',sh=open?ev:ev.slice(0,3);
-    return `<div class="tll-h"><b>この期間の施策</b><small>${ev.length}件｜話題＝実施後3日と直前5日の話題の量の比</small></div>${sh.map(row).join('')}${ph(3-sh.length)}${ev.length>3?`<button class="tll-more" data-tlmore>${open?'たたむ':`ほか ${ev.length-3}件を見る`}</button>`:mph}`}
+    return `<div class="tll-h"><b>この期間の施策</b><small>${ev.length}件｜話題＝実施後3日と直前5日の比。色＝類似作より多い・少ない</small></div>${sh.map(row).join('')}${ph(3-sh.length)}${ev.length>3?`<button class="tll-more" data-tlmore>${open?'たたむ':`ほか ${ev.length-3}件を見る`}</button>`:mph}`}
   const LGP=()=>`<button class="tlb-lgp" data-peers title="比べている類似作の一覧と、入れ替え">比べる類似作（${PEERS.length}本） ›</button>`;
   const LEG=()=>`<span class="tlb-lg"><span><i class="lg-b"></i><span class="ly-term" data-term="band" role="button" tabindex="0">類似作の真ん中の半分</span></span><span><i class="lg-m"></i><span class="ly-term" data-term="med" role="button" tabindex="0">類似作の中央値</span></span><span><i class="lg-g"></i>興収の目標</span>${S.day>=0?'<span><i class="lg-c"></i>興収の累計</span>':''}${LGP()}</span>`;
   function nowStrip(T,d,rd){const it=[['反響',rd.rx.cmp,'rx'],['観客',rd.aud.cmp,'aud'],['興収',rd.bo.cmp,'bo']].filter(x=>x[1]);
@@ -7748,12 +7822,14 @@ body.pg-open .sx-why span{display:none}
   const pick=(v,k)=>{tip.classList.remove('on');if(k&&BG[k]&&!(k==='rx'&&pkOf(cur(),v)))k=null;popAt=k?{k,x:v}:null;if(v!==S.day){S.day=v;render()}else draw()};
   let drag=null;
   tr.addEventListener('pointerdown',ev=>{if(mob()||ev.button!==0||ev.target.closest('button'))return;drag={v:dayAt(ev),pk:rowAt(ev.clientY)==='rx'?pkAt(ev):null,x0:ev.clientX,y:ev.clientY,mv:false};tr.setPointerCapture(ev.pointerId);tr.classList.remove('hov');tip.classList.remove('on');ev.preventDefault()});
-  tr.addEventListener('pointermove',ev=>{if(drag){if(Math.abs(ev.clientX-drag.x0)>4){drag.mv=true;pop.hidden=true}drag.v=dayAt(ev);if(drag.mv){const p=pkAt(ev);drag.pk=p;if(p)drag.v=p.x;movePin(drag.v);pkMark(p&&p.x);if(p)whyTip(p,ev);else tip.classList.remove('on')}return}
+  tr.addEventListener('pointermove',ev=>{if(drag){if(Math.abs(ev.clientX-drag.x0)>4){drag.mv=true;pop.hidden=true;tr.classList.add('drg')}drag.v=dayAt(ev);if(drag.mv){const p=pkAt(ev);drag.pk=p;if(p)drag.v=p.x;movePin(drag.v);pkMark(p&&p.x);if(p)whyTip(p,ev);else tip.classList.remove('on')}return}
     if(mob()||ev.pointerType==='touch')return;const t=ev.target.closest('[data-ev],[data-cr],.tlb-pk');
-    if(t){tr.classList.remove('hov');showTip(t,ev)}else{tip.classList.remove('on');if(ev.target.closest('button')){tr.classList.remove('hov');return}tr.classList.add('hov');const rw=rowAt(ev.clientY),p=rw==='rx'?pkAt(ev):null;pkMark(p&&p.x);p?hvAt(p.x,'why'):hvAt(dayAt(ev),rw)}});
-  tr.addEventListener('pointerleave',()=>{tr.classList.remove('hov');tip.classList.remove('on');pkMark(null)});
-  const end=()=>{if(!drag)return;const o=drag;drag=null;tip.classList.remove('on');if(o.pk){pick(o.pk.x,'rx');return}if(o.mv){popAt=null;if(o.v!==S.day){S.day=o.v;render()}else draw()}else pick(o.v,rowAt(o.y))};
-  tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',()=>{drag=null});
+    lkHv(t&&t.dataset.ev!=null?t.dataset.ev:null);
+    if(t&&t.classList.contains('lk-c')){tr.classList.remove('hov');tip.classList.remove('on')}else if(t){tr.classList.remove('hov');showTip(t,ev)}else{tip.classList.remove('on');if(ev.target.closest('button')){tr.classList.remove('hov');return}tr.classList.add('hov');const rw=rowAt(ev.clientY),p=rw==='rx'?pkAt(ev):null;pkMark(p&&p.x);p?hvAt(p.x,'why'):hvAt(dayAt(ev),rw)}});
+  tr.addEventListener('pointerleave',()=>{tr.classList.remove('hov');tip.classList.remove('on');pkMark(null);lkHv(null)});
+  tr.addEventListener('focusin',ev=>{const t=ev.target.closest('.tlb-ev,.tlb-evl');if(t&&t.matches(':focus-visible'))lkHv(t.dataset.ev)});tr.addEventListener('focusout',()=>{if(!tr.matches(':hover'))lkHv(null)});
+  const end=()=>{if(!drag)return;const o=drag;drag=null;tr.classList.remove('drg');tip.classList.remove('on');if(o.pk){pick(o.pk.x,'rx');return}if(o.mv){popAt=null;if(o.v!==S.day){S.day=o.v;render()}else draw()}else pick(o.v,rowAt(o.y))};
+  tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',()=>{drag=null;tr.classList.remove('drg')});
   tr.addEventListener('click',ev=>{if(!mob()||ev.target.closest('button')||Date.now()-(+tr.dataset.sw||0)<400)return;const k=rowAt(ev.clientY),p=k==='rx'?pkAt(ev,22):null;pick(p?p.x:dayAt(ev),k)});
   const whyTip=(p,ev)=>{const T=cur();tip.innerHTML=`<small>${md(dateOf(T,p.x))}｜ふだんの${f1(p.r)}倍　考えられる理由</small><b>${esc(whyOf(T,p).t)}</b>`;tipAt(ev)};
   const tipAt=ev=>{tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+18;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+hh>innerHeight-8)y=ev.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'};
@@ -7761,11 +7837,13 @@ body.pg-open .sx-why span{display:none}
     if(t.dataset.ev){const e=T.ev.find(x=>String(x.id)===t.dataset.ev);if(e)h=`<small><i style="background:${CH[e.ch].c}"></i>${esc(CH[e.ch].n)}｜${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,e.d+e.len-1)):''}${e.d>S.day?'（予定）':''}</small><b>${esc(e.label)}</b>${(k=>k?`<small class="tip-rk">炎上リスク：${k.lv}（${k.tx}）</small>`:'')(rkEv(T,e,S.day))}<small style="margin:3px 0 0">押すと施策のくわしい画面</small>`}
     else{const c=crList(T).find(x=>String(x.id)===t.dataset.cr);if(c)h=`<small>素材｜${md(dateOf(T,c.d))}${c.d>S.day?'（予定）':''}</small><b>${esc(c.n)}</b><small style="margin:3px 0 0">押すと素材のくわしい画面</small>`}
     if(!h){tip.classList.remove('on');return}
-    tip.innerHTML=h;tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+18;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+hh>innerHeight-8)y=ev.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+    tip.innerHTML=h;tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+18;if(tr.querySelector('.lk-c')&&ev.clientY-hh-14>4)y=ev.clientY-hh-14;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+hh>innerHeight-8)y=ev.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'}
   const shiftWk=n=>{if(!zoom())return;const a=+$('#day').min,b=+$('#day').max,sp=zH-zL;zL=Math.max(a,Math.min(b-sp,zL+7*n));zH=zL+sp;zFree=true;closePop();draw()};
   let sw0=null;tr.addEventListener('touchstart',ev=>{const t=ev.touches[0];sw0={x:t.clientX,y:t.clientY}},{passive:true});
   tr.addEventListener('touchend',ev=>{if(!sw0||!zoom())return;const t=ev.changedTouches[0],dx=t.clientX-sw0.x,dy=t.clientY-sw0.y;sw0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){shiftWk(dx<0?1:-1);tr.dataset.sw=Date.now()}},{passive:true});
   band.addEventListener('click',ev=>{const t=ev.target;
+    const ln=t.closest('[data-lkn]');if(ln){if(!ln.disabled)lkGo(+ln.dataset.lkn);return}
+    const le=t.closest('.tlb-ev,.tlb-evl,.tll-i');if(le&&lkC&&(mob()||ev.pointerType==='touch')){lkP={k:lkC.T.k,id:le.dataset.ev};lkDraw()}
     const wk=t.closest('[data-tlwk]');if(wk){shiftWk(+wk.dataset.tlwk);return}
     const zb=t.closest('[data-tlz]');if(zb){uSpan=+zb.dataset.tlz;zL=null;zFree=false;closePop();draw();return}
     if(t.closest('[data-tlfull]')){setFull(!full);return}
