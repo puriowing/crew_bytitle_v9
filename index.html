@@ -2226,10 +2226,13 @@ function evDetail0(T,e,d){const c=CH[e.ch],done=e.d<=d,ks=LAYER_KEYS.filter(k=>h
     <div class="note">右の数字は、${L>1?'開始した日':'実施した日'}からの3日間の合計です。ほかの施策と同じ物差しで比べられます。「平均」は、実施前7日間の1日平均を同じ日数分にした目安。率の指標は3日間の平均です。${evNear(T,e)?'<b>前後3日以内に別の施策があり、効果が重なっています。</b>':''}</div>
     ${perH}${sameH}<div class="sub-h">前後2週間の動き</div>${chart(T,[{n:M[ks[0]].n,vals:slice(T,ks[0],e.d-10,e.d+10,d),c:M[ks[0]].c,fill:true}],{a:e.d-10,b:e.d+10,u:M[ks[0]].u,h:130,marks:[{d:e.d,c:c.c}],legend:true})}`
     :`<div class="empty">この施策はこれから実施します。実施の3日後から、エンゲージメントの前後比較が出ます。</div>${sameH}`}`}
+/* 施策の結果は1つに決まるので、選んだ日が過去でも、今日までのデータで出す */
+const evDay=T=>Math.max(S.day,T.today);
+const evDayNote=T=>S.day<T.today?`<div class="note ev-asof">この施策の数字は、選んだ日（${md(dateOf(T,S.day))}）ではなく、今日（${md(dateOf(T,T.today))}）までのデータで出しています。</div>`:'';
 function openEvent(id){const T=cur(),e=T.ev.find(x=>x.id===id),c=CH[e.ch];
   $('#panel').innerHTML=`<button class="pn-x" aria-label="閉じる">×</button>
     <span class="chip" style="background:#fff;border-color:${c.c};color:${c.c}">${c.n}</span> <span class="chip neu">${md(dateOf(T,e.d))}｜${relLbl(e.d)}</span>
-    <h2>${e.label}</h2><div style="margin:-2px 0 10px"><button class="btn" data-evrpt="${e.id}">この施策を報告書にする</button></div>${evDetail(T,e,S.day)}<div class="fm-b" style="margin-top:14px"><button class="btn pri" data-evrpt="${e.id}">報告書にする</button><button class="btn" data-evedit="${e.id}">${isAd(e)?'この広告を編集':'この施策を編集'}</button><button class="btn" data-evrm="${e.id}">一覧から外す</button>${e.src==='both'?`<button class="btn" data-evsplit="${e.id}">自動取得の分を別の施策に分ける</button>`:''}</div>`;
+    <h2>${e.label}</h2><div style="margin:-2px 0 10px"><button class="btn" data-evrpt="${e.id}">この施策を報告書にする</button></div>${evDayNote(T)}${evDetail(T,e,evDay(T))}<div class="fm-b" style="margin-top:14px"><button class="btn pri" data-evrpt="${e.id}">報告書にする</button><button class="btn" data-evedit="${e.id}">${isAd(e)?'この広告を編集':'この施策を編集'}</button><button class="btn" data-evrm="${e.id}">一覧から外す</button>${e.src==='both'?`<button class="btn" data-evsplit="${e.id}">自動取得の分を別の施策に分ける</button>`:''}</div>`;
   $('#panel').scrollTop=0;document.body.classList.add('pn');$('.pn-x').onclick=closePanel}
 function closePanel(){document.body.classList.remove('pn');if(S.openEv!=null){S.openEv=null;document.querySelectorAll('.jl-card.on,.hd.on').forEach(x=>x.classList.remove('on'))}}
 </script>
@@ -4267,7 +4270,7 @@ function openReport(a){if(typeof a==='string')rptAud=a;const T=cur(),d=S.day,A=R
 $('#btnRpt').onclick=()=>openReport();
 $('#moreBox .more-btns').insertAdjacentHTML('afterend',`<div class="oth-l">${OTH.map(o=>othA(o,'oth-a')).join('')}</div>`);
 /* 施策ごとの報告書：サイドのパネルと同じ中身を、1枚の資料にする */
-function openEvReport(id){const T=cur(),d=S.day,e=T.ev.find(x=>x.id===id);if(!e)return;const c=CH[e.ch],done=e.d<=d,k=magKeys()[0],o=done&&!isAd(e)&&k?absUp(T,e,k,d):null,j=o?fxJudge(o,peerFx(e.ty,k)):null,ef=!isAd(e)&&e.d+2<=d?evEff(T,e,d):null;
+function openEvReport(id){const T=cur(),d=evDay(T),e=T.ev.find(x=>x.id===id);if(!e)return;const c=CH[e.ch],done=e.d<=d,k=magKeys()[0],o=done&&!isAd(e)&&k?absUp(T,e,k,d):null,j=o?fxJudge(o,peerFx(e.ty,k)):null,ef=!isAd(e)&&e.d+2<=d?evEff(T,e,d):null;
   let el=$('#rpt');if(!el){el=document.createElement('div');el.id='rpt';document.body.appendChild(el)}
   el.innerHTML=`<div class="rp-top"><b>施策の報告書</b><button class="rp-x" id="rpClose" title="閉じる（Escキーでも閉じます）"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>閉じる</button></div><div class="rp-bar"><span>このまま印刷するか、印刷の画面で「PDFに保存」を選ぶと、社内の共有にそのまま使えます。</span><button class="btn pri" id="rpPrint">印刷・PDFにする</button></div>
    <div class="rp-page rp-ev"><div class="rp-head"><span class="rp-po">${poster(T,{fit:'slice'})}</span><div><small>施策の報告｜${T.name}</small><h1>${esc(e.label)}</h1><p>${c.n}・${e.ty}｜${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,eEnd(e)))+'（'+e.len+'日間）':''}（${relLbl(e.d)}）${e.cost?`｜費用 ${fN(e.cost*1e4)}円`:''}</p></div></div>
