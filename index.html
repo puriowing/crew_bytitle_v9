@@ -1870,6 +1870,7 @@ table.pk-t tr.pk-g td{background:#f6f5f1;font-size:12px;font-weight:700;color:va
 .pe-ch{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;padding:9px 14px;border-radius:12px;background:#edf5f3;font-size:12.5px}.pe-ch .btn{margin-left:auto}
 .pe-how{margin-top:24px;padding-top:14px;border-top:1px solid var(--rule2)}.pe-how summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent2)}
 @media(max-width:480px){.pe-l{grid-template-columns:1fr}}
+.note.ev-asof{margin:0 0 12px}
 </style>
 <style id="lyA-boot">html.lyA-boot{background:#f7f5f1}html.lyA-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("lyA-boot");setTimeout(function(){document.documentElement.classList.remove("lyA-boot")},3000)</script>
 </head>
@@ -5218,7 +5219,7 @@ I('audience','u_attrx','ユーザー属性のくらべ（どこでエンゲー�
 {const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='u_attrx'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.page==='audience'),0,it)}
 
 /* 施策・解禁ページ：施策ごとにエンゲージメントしたユーザー */
-I('acts','a_attr','施策ごとのエンゲージメントしたユーザー',12,[],(T,d)=>{const L=T.ev.filter(e=>e.d<=d-1).slice().reverse().slice(0,10),base=attrOf(T,'buzz');
+I('acts','a_attr','施策ごとのエンゲージメントしたユーザー',12,[],(T,d)=>{const L=T.ev.filter(e=>e.d<=d&&e.d<evDay(T)).slice().reverse().slice(0,10),base=attrOf(T,'buzz');
   return {d:'施策の日から3日間に、SNS話題に投稿した人の性別・年代。基準＝この作品のSNS話題の投稿者全体',h:xtw(attrHead('施策',1)+L.map(e=>attrRow(`<span class="chip" style="background:${CH[e.ch].c};color:#fff;border-color:${CH[e.ch].c}">${CH[e.ch].n}</span> ${md(dateOf(T,e.d))}<br>${e.label}`,attrOf(T,'buzz',{...evSkew(e),k:e.id}),base)).join(''),'at-t')+attrNote('投稿者全体')}});
 {const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='a_attr'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.id==='l_sel'),0,it)}
 /* 解禁カルテ：選んだ解禁にエンゲージメントした人（話題・公式・サイト） */
@@ -7779,7 +7780,7 @@ body.pg-open .sx-why span{display:none}
   addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});pnl.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
   /* 施策：並べて比べる⇄1つをくわしく（横の詳細）をつなぐ */
   function lyActs(){const T=cur(),d=S.day;
-    const at=$('#it-a_attr');if(at&&!at.dataset.ly){const L=T.ev.filter(e=>e.d<=d-1).slice().reverse().slice(0,10),rs=[...at.querySelectorAll('tr')].filter(r=>r.querySelector('td.at-l'));
+    const at=$('#it-a_attr');if(at&&!at.dataset.ly){const L=T.ev.filter(e=>e.d<=d&&e.d<evDay(T)).slice().reverse().slice(0,10),rs=[...at.querySelectorAll('tr')].filter(r=>r.querySelector('td.at-l'));
       rs.forEach((r,i)=>{if(L[i])r.dataset.lyev=L[i].id});if(rs.length){at.dataset.ly=1;const tb=at.querySelector('table');const w=tb&&tb.closest('.x-tw,.xtw')||tb;if(w)w.insertAdjacentHTML('afterend','<div class="ly-hint">行を押すと、その施策のくわしい内容（費用対効果・どの層に効いたか）が横に開きます</div>')}}
     const ls=$('#it-l_sel');if(ls&&!ls.querySelector('.ly-evl')){const e=lvCur(T,d);if(e){const h=ls.querySelector('.card-h'),b=`<div class="ly-evl"><button class="btn" data-lyopen="${e.id}">この施策の費用対効果・どの層に効いたか ›</button></div>`;if(h)h.insertAdjacentHTML('afterend',b);else ls.insertAdjacentHTML('afterbegin',b)}}}
   const _oE=openEvent;openEvent=function(id){_oE(id);try{const T=cur(),e=T.ev.find(x=>x.id===id),pn=$('#panel');if(!e||!pn||e.ch==='PAID_DIGITAL'||e.d>S.day)return;
