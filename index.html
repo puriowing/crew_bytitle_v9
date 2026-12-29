@@ -4392,7 +4392,7 @@ function render(){acctFix();syncPeers();const T=cur(),d=S.day;
   const pg=PAGES.find(p=>p.k===S.page),psI=S.page==='plan'&&S.psec!=='all'?ITEMS.find(x=>x.id===curSec()):null,list=ITEMS.filter(it=>it.page===S.page&&avail(it,d)&&(!it.grp||S.mv==='all'||it.grp===S.mv)&&(!it.pm||it.pm===S.pm)&&(!psI||(it!==psI&&it.id!=='p_basis'&&planSec(it.id)===psI.id))),dl=list.filter(it=>it.deep);
   const dd=S.page==='plan'?T.today:d,card=it=>{const o=it.fn(T,dd);return `<section class="card c${it.w}" id="it-${it.id}" data-need="${it.need.join(',')}"><div class="card-h">${it.ck?`<span class="ck-tag">${it.ck}</span>`:''}<h2>${it.t}</h2>${cadChip(it,dd)}<span class="d">${o.d||''}</span></div>${srcChips(it)}${o.h}${provHTML(it,T,dd)}</section>`};
   const cardH=(it,i,a)=>(it.hd&&(!i||a[i-1].hd!==it.hd)?`<h3 class="g-hd">${it.hd}</h3>`:'')+card(it);
-  $('#page').innerHTML=`${S.page==='home'?heroHTML(T,d):''}<div class="pg-head">${S.page==='home'?'':`<span class="pg-po">${poster(T,{fit:'slice'})}</span>`}<h1>${psI?psI.t:pg.n}</h1><span class="pg-q">${psI?psI.fn(T,d).d:pg.q}</span><span class="chip neu">${S.page==='plan'?T.name:`${T.name}｜${md(dateOf(T,d))}時点`}</span>${REAL?'<span class="chip smp-chip">作品名は実在・数字と施策はすべて見本</span>':''}<span class="srcs int-only" style="margin:0"><span class="sc-l">社内表示：各項目に、使っているデータを出しています</span><span class="sc">番号つき＝6分類</span><span class="sc c">共通のデータ</span><span class="sc l">点線＝後の段階で加わる</span></span></div>${fewNote()}${psI&&psI.id==='p_sec4'&&list.length?planBasis(T,d):''}${stageNote(T,d)}${S.page==='deliver'?mvSw():''}<div class="grid">${list.filter(it=>!it.deep).map(cardH).join('')}</div>${dl.length?`<details class="deep" ${S.deepOpen[S.page]?'open':''}><summary>くわしく見る<span>${dl.length}項目</span></summary><div class="grid">${dl.map(cardH).join('')}</div></details>`:''}${psI&&list.length?planStep():''}`;
+  $('#page').innerHTML=`${S.page==='home'?heroHTML(T,d):''}<div class="pg-head">${S.page==='home'?'':`<span class="pg-po">${poster(T,{fit:'slice'})}</span>`}<h1>${psI?psI.t:pg.n}</h1><span class="pg-q">${psI?psI.fn(T,d).d:pg.q}</span><span class="chip neu">${S.page==='plan'?T.name:`${T.name}｜${md(dateOf(T,d))}時点`}</span>${REAL?'<span class="chip smp-chip">作品名は実在・数字と施策は見本'+(lapReal().length&&S.lap?'（「実績」の枠を除く）':'')+'</span>':''}<span class="srcs int-only" style="margin:0"><span class="sc-l">社内表示：各項目に、使っているデータを出しています</span><span class="sc">番号つき＝6分類</span><span class="sc c">共通のデータ</span><span class="sc l">点線＝後の段階で加わる</span></span></div>${fewNote()}${psI&&psI.id==='p_sec4'&&list.length?planBasis(T,d):''}${stageNote(T,d)}${S.page==='deliver'?mvSw():''}<div class="grid">${list.filter(it=>!it.deep).map(cardH).join('')}</div>${dl.length?`<details class="deep" ${S.deepOpen[S.page]?'open':''}><summary>くわしく見る<span>${dl.length}項目</span></summary><div class="grid">${dl.map(cardH).join('')}</div></details>`:''}${psI&&list.length?planStep():''}`;
   if(PM&&!list.length){const g=$('#page .grid');if(g)g.outerHTML=planEmpty(T,d)}
   const pb=$('.pl-basis details');if(pb)pb.addEventListener('toggle',()=>{S.pbOpen=pb.open});
   const dt=$('details.deep');if(dt)dt.addEventListener('toggle',()=>{S.deepOpen[S.page]=dt.open});
@@ -6514,6 +6514,46 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-flcsv]')
   O.forEach(o=>o.L.kp.forEach((z,i)=>{const c=o.c[i];rows.push([baseN(o.p.name),o.p.yr||'',z.l,z.x>=2?'':yen(z.w),Math.round(z.r*10)/10,yen(z.g),yen(z.lo),yen(z.hi),yen(c.w),yen(c.act),Math.round(c.e*1000)/10,c.in?(c.in>0?'実績が幅より上':'実績が幅より下'):'幅の中',c.by])}));
   const q=c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c},a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='興収の見込みの記録_自社の作品.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)},true);
 
+/* ================= v8.41 広告・パブ・SNSの重なり：3つを同じ週の目盛りで縦に並べる =================
+   実績（REAL.promo）は手元だけのファイルにあり、公開版には無い。社内の表示（全作品を見られるアカウント）でだけ選べる */
+const LAP_DAY=864e5,lapWk=x=>{const y=new Date(x);y.setHours(0,0,0,0);y.setDate(y.getDate()-(y.getDay()+6)%7);return y},lapDiff=(a,b)=>Math.round((a-b)/LAP_DAY),lapDt=s=>new Date(s+'T00:00:00');
+const lapReal=()=>REAL&&REAL.promo&&S.acct==='all'&&!S.client&&!S.va?REAL.promo:[];
+/* 見本・本番の作品：選んだ日までを週ごとに足す */
+function lapOf(T,d){const o=xd(T),w0=lapWk(dateOf(T,0)),wi=x=>Math.floor(lapDiff(dateOf(T,x),w0)/7),W={},ad=x=>(o.spR.digital[x-D0]||0)+(o.spR.tv[x-D0]||0);
+  for(let x=D0;x<=d;x++){const k=wi(x),q=W[k]||(W[k]={k,ad:0,pub:0,sns:0,ev:[]});q.ad+=ad(x);q.pub+=o.art[x-D0]||0;q.sns+=x>D0?o.fol[x-D0]-o.fol[x-1-D0]:0}
+  T.ev.filter(e=>e.d<=d&&e.d>=D0).sort((a,b)=>a.d-b.d).forEach(e=>{const q=W[wi(e.d)];if(q)q.ev.push(e.label)});
+  return {W:Object.values(W).sort((a,b)=>a.k-b.k),w0,pubN:'記事数',pubU:'本',snsN:'フォロワー増（公式SNSの合計）'}}
+/* 実績の作品：広告は配信日数で均等に割る。フォロワー増は記録のある解禁日の分だけ（ない週は null） */
+function lapOfReal(P){const op=lapDt(P.open),w0=lapWk(op),wi=x=>Math.floor(lapDiff(x,w0)/7),W={},get=k=>W[k]||(W[k]={k,ad:0,pub:0,sns:null,ev:[]});
+  const a=wi(lapDt(P.ev[0].d)),b=wi(lapDt(P.ev[P.ev.length-1].d));for(let k=a;k<=b;k++)get(k);
+  P.ads.forEach(x=>{const s=lapDt(x[2]),n=lapDiff(lapDt(x[3]),s)+1;for(let i=0;i<n;i++){const y=new Date(s);y.setDate(y.getDate()+i);get(wi(y)).ad+=x[4]/n}});
+  P.ev.forEach(e=>{const q=get(wi(lapDt(e.d)));q.ev.push(e.n);q.pub+=e.p||0;if(e.x!=null||e.i!=null)q.sns=(q.sns||0)+(e.x||0)+(e.i||0)});
+  return {W:Object.values(W).sort((x,y)=>x.k-y.k),w0,pubN:'パブ露出数',pubU:'件',snsN:'フォロワー増（X＋Instagram、解禁日の記録分）',real:P}}
+function lapPane(L,key,n,u,c){const mx=niceX(Math.max(...L.W.map(q=>q[key]||0),1)),top=L.W.reduce((a,q)=>(q[key]||0)>(a[key]||0)?q:a,L.W[0]),none=L.W.every(q=>!q[key]);
+  return `<div class="lap-p"><div class="lap-n"><b>${n}</b><span>いちばん多い週 ${none?'—':`${lapLb(L,top.k)}の週 <b class="num">${fN(top[key])}</b>${u}`}</span></div><div class="lap-b"><i class="lap-y num">${fN(mx)}</i>${L.W.map(q=>`<span class="${q.k===0?'op':''}" title="${esc(`${lapLb(L,q.k)}の週｜${n} ${q[key]==null?'記録なし':fN(q[key])+u}${q.ev.length?'｜'+q.ev.join('、'):''}`)}">${q[key]?`<i style="height:${Math.max(1.5,q[key]/mx*100)}%;background:${c}"></i>`:''}</span>`).join('')}</div></div>`}
+const lapLb=(L,k)=>{const y=new Date(L.w0);y.setDate(y.getDate()+k*7);return md(y)};
+function lapHTML(L){const st=Math.max(1,Math.ceil(L.W.length/10)),N=L.W.length,ok=L.W.filter(q=>q.sns!=null),s=ok.length?ok.reduce((a,q)=>q.sns>a.sns?q:a):null,ax=L.W.map((q,i)=>q.k===0||(i%st===0&&Math.abs(q.k)>=st*.7)?`<span class="${q.k===0?'op':''}" style="left:${(i+.5)/N*100}%">${q.k===0?'公開週':lapLb(L,q.k)}</span>`:'').join('');
+  const lead=s&&s.sns>0?`<div class="fc-why"><b>フォロワーがいちばん増えたのは、${lapLb(L,s.k)}の週（${fN(s.sns)}人）</b><span>同じ週にあったこと：${s.ev.length?esc(s.ev.join('、')):'登録された施策はありません'}。この週の広告費は${s.ad>=1?` ${fN(s.ad)}円`:'0円'}、${L.pubN}は ${fN(s.pub)}${L.pubU}でした。</span></div>`:'';
+  const rows=L.W.filter(q=>q.ev.length||q.ad>=1).slice().reverse();
+  return `${lead}<div class="lap">${lapPane(L,'ad','広告費','円','#b06a12')}${lapPane(L,'pub',L.pubN,L.pubU,'#0e7490')}${lapPane(L,'sns',L.snsN,'人','#1b3a5b')}<div class="lap-x">${ax}</div></div>
+   <details class="in-fold"><summary><b>週ごとの数字を見る</b><i class="cm-tg"></i></summary>${xtw(`<tr><th>週</th><th>あったこと</th><th class="r">広告費</th><th class="r">${L.pubN}</th><th class="r">フォロワー増</th></tr>${rows.map(q=>`<tr><td class="nw">${lapLb(L,q.k)}<small>${q.k===0?'公開週':q.k<0?`公開${-q.k}週前`:`公開${q.k+1}週目`}</small></td><td class="lap-e">${esc(q.ev.join('、'))||'—'}</td><td class="r num">${q.ad>=1?fN(q.ad)+'円':'—'}</td><td class="r num">${q.pub?fN(q.pub)+L.pubU:'—'}</td><td class="r num">${q.sns==null?'記録なし':fN(q.sns)+'人'}</td></tr>`).join('')}`)}</details>
+   <div class="note">同じ週に起きたことを並べています。どれが増やしたかまでは分かりません。${L.real?esc(L.real.note):''}</div>`}
+I('acts','a_lap','広告・パブ・SNSの重なり',12,[],(T,d)=>{const R0=lapReal(),P=R0.find(p=>p.k===S.lap);
+  return {d:P?`${P.name}の実績（${P.dist}・${P.open.replace(/-0?/g,'/')}公開）。3つを、同じ週の並びで縦に見比べます`:'広告費・記事数・フォロワーの増え方を、同じ週の並びで縦に見比べます',
+    h:`${R0.length?`<div class="ctl lap-c">${segH('data-lap',P?P.k:'',[['','この作品（見本の数字）'],...R0.map(p=>[p.k,p.name+'（実績）'])])}${P?pill('good','実績の数字'):''}</div>`:''}${lapHTML(P?lapOfReal(P):lapOf(T,d))}`}},DP);
+{const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='a_lap'),1)[0],j=ITEMS.findIndex(x=>x.id==='a_log');it.deep=false;ITEMS.splice(j+1,0,it)}
+SRC_USE.a_lap=[6,'N'];
+Object.assign(ALIAS,{"広告とパブとSNSの重なり":"a_lap","広告費とフォロワーの関係":"a_lap","パブとフォロワーの関係":"a_lap"});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-lap]');if(!t)return;ev.stopPropagation();ev.preventDefault();S.lap=t.dataset.lap;render()},true);
+document.head.insertAdjacentHTML('beforeend',`<style id="v841-css">
+ .lap{margin:4px 0 14px}.lap-p{margin:0 0 12px}.lap-n{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:12.5px;margin-bottom:4px}.lap-n>span{color:var(--sub);font-size:11.5px;white-space:nowrap}.lap-n>span b{color:#2b2f33}
+ .lap-b{position:relative;display:flex;height:84px;border-bottom:1px solid #cfc9bd;border-top:1px solid #eee9df}.lap-b>span{flex:1;min-width:0;display:flex;align-items:flex-end;padding:0 1px}.lap-b>span.op{background:#f3efe4}.lap-b>span:hover{background:#eef1f4}.lap-b>span>i{display:block;width:100%;max-width:26px;margin:0 auto;border-radius:2px 2px 0 0}
+ .lap-y{position:absolute;left:0;top:1px;font-style:normal;font-size:10.5px;color:var(--sub);pointer-events:none}
+ .lap-x{position:relative;height:18px;font-size:11px;color:var(--sub)}.lap-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}.lap-x .op{color:#2b2f33;font-weight:700}
+ .lap-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.ex-t td.lap-e{white-space:normal;min-width:150px;line-height:1.5}#it-a_lap .ex-t td.r,#it-a_lap .ex-t th.r{white-space:nowrap}
+ @media (max-width:700px){.lap-n{flex-direction:column;gap:0}.lap-b{height:68px}}
+</style>`);
+
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;deepLink();render();deepAfter();
 </script>
 <style id="lyA-css">
@@ -7271,6 +7311,7 @@ body.pg-open .sx-why span{display:none}
   vd('launch','acts','acts','施策の直後の反応','1つの施策の直後に、どう反応されたか',['l_sel','l_hour','l_off','l_voice','l_attr','l_cmp']);
   vd('acts_who','acts','acts','施策に反応した人','どの施策に、どんな人が反応したか',['a_attr'],{x:['aud_eng'],sub:'log',tb:'反応した人'});
   const SUBG={log:{n:'施策の記録',ks:['acts','acts_who','acts_ans']}},subMain=v=>!v.sub||SUBG[v.sub].ks[0]===v.k,subN=(v,d)=>v.sub?SUBG[v.sub].n:vN(v,d);
+  vd('acts_lap','acts','acts','広告・パブ・SNSの重なり','広告・記事・フォロワーは、同じ時期に動いているか',['a_lap'],{x:['acts','ch_all']});
   vd('acts_up','acts','acts','これからの上積み','これからの施策で、どれだけ上積みできるか',['o_upside']);
   vd('acts_bonus','acts','acts','入場者特典の効き','入場者特典は、どれだけ効いたか',['a_bonus']);
   vd('ch_all','ch','team','全担当の状況','担当ごとの状況を、並べて見る',['t_head']);
