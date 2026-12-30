@@ -6741,6 +6741,9 @@ body.lyA #tlBand{display:block;padding:14px 22px 14px;background:var(--bg)}
 .tlb-evl{z-index:6}
 .tlb-evl.plan{color:#5f6871;background:rgba(255,255,255,.92)}
 .tlb-evl.dim{opacity:.25}
+.tlb-evl.fx{display:flex;align-items:center;overflow:hidden;white-space:nowrap}.tlb-evl.fx .n{min-width:0;overflow:hidden;text-overflow:ellipsis}.tlb-evl .mo{flex:none;margin-left:5px;color:#2d5f96;font-weight:700}.tlb-evl.lkon .mo{color:#fff}.tlb-evl.fx em{flex:none}
+.tip-l{display:flex;gap:8px;margin-top:2px}.tip-l span{min-width:38px;opacity:.75;font-weight:500}
+.tlb-gp{position:absolute;z-index:40;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(40,52,50,.24);padding:6px;max-height:300px;overflow:auto;min-width:200px}.tlb-gp[hidden]{display:none}.tlb-gp button{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:7px 10px;border-radius:9px;cursor:pointer;font-size:12px;color:#2b2f33}.tlb-gp button:hover,.tlb-gp button:focus-visible{background:#eaf1f0}.tlb-gp span{min-width:40px;color:#5f6871;white-space:nowrap}.tlb-gp b{font-weight:600;white-space:nowrap}
 .tlb-evl.key{font-weight:700;color:#2b2f33;background:rgba(255,255,255,.95);z-index:7}
 .tlb-evl em,.tll-rk{font-style:normal;font-weight:700;color:#a8432f;white-space:nowrap}.tlb-evl .n+em{margin-left:6px}.tlb-evl em.w,.tll-rk.w{color:#8a5a10}
 .tlb-evl em svg,.tll-rk svg{width:11px;height:11px;vertical-align:-1.5px;margin-right:2px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
@@ -7430,9 +7433,31 @@ body.pg-open .sx-why span{display:none}
   const geoB=g=>{if(!full)return g;const T0=g.bo[0]+g.bo[1],A=mob()?(land()?40:56):86;
     if(bigR){const o={ax:g.ax,cr:null,acts:[0,A]};BIGS.forEach(k=>o[k]=[-9999,40]);o[bigR]=[A+6,Math.max(150,T0-A-6)];return o}
     const r=Math.max(120,T0-A-18);return stack({cr:null,acts:A,rx:r*.38,aud:r*.31,bo:r*.31},['cr','acts','rx','aud','bo'],6,g.ax)};
+  /* 施策の行割り：種類ごとに、名前が重ならない行へ置く。行が足りないときは近い施策を「〇〇 ほかn件」にまとめ、名前のない点を残さない */
+  const EV_CAP={OWNED:3,PAID_DIGITAL:2,PAID_TV:1,EVENT:3,PR:5},EV_MAX={OWNED:4,PAID_DIGITAL:3,PAID_TV:2,EVENT:4,PR:8},evNm=e=>e.sl||e.label;let erK='',erV=null;
+  function evRows(){const T=cur(),L=lo(),H=hi(),W=tr.clientWidth||1000,d=S.day,key=[T.k,T.ev.length,L,H,W,d,document.fonts?document.fonts.status:''].join('|');if(key===erK)return erV;
+    const ff=getComputedStyle(tr).fontFamily,px=x=>X(x)/100*W,y=new Map(),lb=[];let n=0;
+    LN.forEach(ch=>{const its=[];T.ev.filter(e=>e.ch===ch&&e.d+(e.len||1)-1>=L&&e.d<=H).sort((a,b)=>a.d-b.d||(b.im||0)-(a.im||0)).forEach(e=>{const len=e.len||1,q=its[its.length-1];
+        if(len===1&&q&&q.d===e.d&&!q.bar){q.ev.push(e);return}its.push({d:e.d,bar:len>1,ev:[e],a:px(Math.max(e.d,L)),b:len>1?px(Math.min(e.d+len-1,H)):px(e.d)})});
+      const rows=[],wd=g=>{const m=g.ev.slice().sort((a,b)=>(rkEv(T,b,d)?1:0)-(rkEv(T,a,d)?1:0)||(b.im||0)-(a.im||0))[0],rk=rkEv(T,m,d);g.m=m;g.rk=rk;g.t=evNm(m);g.mo=g.ev.length>1?`ほか${g.ev.length-1}件`:'';g.w=Math.ceil(txW(g.t,`700 10.5px ${ff}`)+(g.mo?txW(g.mo,`700 10.5px ${ff}`)+5:0)+(rk?txW(rk.tx,`700 10.5px ${ff}`)+22:0)+15)},
+        put=(r,g)=>{const lim=r.e;if(g.b+9+g.w<=W-3){if(lim>0&&g.a-9<lim)return false;g.x=g.b+9;g.e=g.x+g.w;return true}if(g.a-9-g.w<Math.max(lim,2))return false;g.x=g.a-9-g.w;g.e=g.b+9;return true};
+      const onBar=g=>{g.w=Math.min(g.w,W-14);g.x=Math.max(6,Math.min(g.a+8,W-6-g.w));g.e=Math.max(g.b+9,g.x+g.w)},
+        /* 行を足す前に、同じ行の前の名前を短くして入るかを試す */
+        cutPrev=(r,g)=>{const q=r.g[r.g.length-1];if(!q||q.rk||q.x<q.b||q.ev.length>1)return false;const t0=q.t,w0=q.w,e0=q.e;for(const t of (q.m.sl?[evCut(t0)]:evAlt(t0)).filter(t=>t.length>2&&t!==t0)){q.t=t;q.w=Math.ceil(txW(t,`700 10.5px ${ff}`)+15);r.e=q.e=q.x+q.w;if(put(r,g))return true}q.t=t0;q.w=w0;r.e=q.e=e0;return false};
+      its.forEach(g=>{wd(g);let r=rows.find(r=>put(r,g))||rows.find(r=>cutPrev(r,g));if(!r&&rows.length<EV_CAP[ch]){r={e:0,g:[]};rows.push(r);if(!put(r,g))onBar(g)}
+        if(r){g.p=r.e;r.g.push(g);r.e=g.e;return}
+        /* 行が足りない：名前が切れずに収まる行のうち、まとめる件数がいちばん少なく、日付の近いものへ */
+        const tryM=(r,n)=>{const k=r.g.length-n;if(k<0)return null;const old=r.g.slice(k),o={d:old[0].d,ev:old.flatMap(x=>x.ev).concat(g.ev),a:old[0].a,b:Math.max(g.b,...old.map(x=>x.b)),p:old[0].p};wd(o);return put({e:o.p},o)?{r,k,o,far:(g.bar||old.some(x=>x.bar)?g.a-Math.max(...old.map(x=>x.b)):g.a-old[0].a)>90,c:o.ev.length*12+(g.a-old[0].a)*.25}:null};
+        let best=null;for(let n=1;n<=6&&!best;n++)best=rows.map(r=>tryM(r,n)).filter(Boolean).sort((a,b)=>a.far-b.far||a.c-b.c)[0]||null;
+        if((!best||best.far)&&rows.length<EV_MAX[ch]){const r={e:0,g:[]};if(put(r,g)){g.p=0;r.g.push(g);r.e=g.e;rows.push(r);return}}
+        if(!best){const r=rows.reduce((p,c)=>c.g.length>p.g.length?c:p),q=r.g[r.g.length-1];q.ev.push(...g.ev);q.b=Math.max(q.b,g.b);wd(q);onBar(q);r.e=q.e;return}
+        best.r.g.length=best.k;best.r.g.push(best.o);best.r.e=best.o.e});
+      if(!rows.length&&(mob()||!T.ev.length||T.ev.some(e=>e.ch===ch)))rows.push({g:[]});rows.forEach((r,i)=>r.g.forEach(g=>{g.ev.forEach(e=>y.set(e.id,n+i));g.y=n+i;g.ch=ch;lb.push(g)}));y.set(ch,n);n+=rows.length});
+    erK=key;return erV={n,y,lb}}
+  const evY=e=>mob()?Math.max(0,LN.indexOf(e.ch)):evRows().y.get(e.id)??evRows().y.get(e.ch)??0,evN=()=>mob()?5:evRows().n;
   const geo=()=>geoB(geoN());
   const geoN=()=>{const e=bigE==null?0:bigE;
-    if(mob()){if(land()&&!full)return {cr:null,acts:[0,38],rx:[43,42],aud:[90,34],bo:[129,40],ax:26};const f=full?e:0;return stack({cr:null,acts:56+f*.35,rx:46+f*.3,aud:34+f*.15,bo:40+f*.2},['cr','acts','rx','aud','bo'],6,26)}return stack({cr:null,acts:72+e*.12,rx:66+e*.36,aud:52+e*.26,bo:56+e*.26},['cr','acts','rx','aud','bo'],6,30)};
+    if(mob()){if(land()&&!full)return {cr:null,acts:[0,38],rx:[43,42],aud:[90,34],bo:[129,40],ax:26};const f=full?e:0;return stack({cr:null,acts:56+f*.35,rx:46+f*.3,aud:34+f*.15,bo:40+f*.2},['cr','acts','rx','aud','bo'],6,26)}const b0=72+e*.12,ac=Math.max(b0,(evRows().n-1)*18+16),q=Math.max(0,e-(ac-b0)/.88);return stack({cr:null,acts:ac,rx:66+q*.36,aud:52+q*.26,bo:56+q*.26},['cr','acts','rx','aud','bo'],6,30)};
   let fitKey='';
   function fitBig(){const key=innerWidth+'x'+innerHeight+(full?'f'+(bigR||''):'');if(key===fitKey)return false;const trh=tr.offsetHeight||294;let e;
     if(full){const base=geo0();e=Math.max(0,Math.min(1400,Math.round(innerHeight-(card.offsetHeight-trh)-(mob()?24:36)-base)))}
@@ -7618,7 +7643,7 @@ body.pg-open .sx-why span{display:none}
   /* 施策名が次の施策とぶつかるときは、「…」で切らずに短い名前にする（全体の名前はマウスを乗せると出る） */
   const evCut=l=>l.replace(/(動画)?広告$|の?(解禁)?投稿$|の告知$|で特集$|の?記事$| ?舞台挨拶$|の発表$|開始$/,(m,a)=>a||'').replace(/の$/,''),
     evHd=l=>l.replace(/^[^の]{1,4}の(?=.{4,})/,''),evAlt=l=>{const g=l.split(/[・ 　]/).filter(Boolean),h=g.length>1?(g[0].length>=3?g[0]:g[g.length-1]):l;return [...new Set([l,evCut(l),h,evCut(h),evHd(l),evCut(evHd(l))])].filter(x=>x.length>1)},evMemo=new Map();
-  const evFit=()=>tr.querySelectorAll('.tlb-evl').forEach(b=>{const n=b.querySelector('.n'),em=b.querySelector('em'),l=n.textContent,k=l+'|'+b.style.maxWidth+'|'+(em?em.textContent:'');let v=evMemo.get(k);if(v==null){v=evAlt(l).filter(x=>!em||x.length>2).find(x=>{n.textContent=x;return b.scrollWidth<=b.clientWidth})||'';if(b.clientWidth)evMemo.set(k,v)}if(v)n.textContent=v;else if(em)n.remove();else b.remove()});
+  const evFit=()=>tr.querySelectorAll('.tlb-evl:not(.fx)').forEach(b=>{const n=b.querySelector('.n'),em=b.querySelector('em'),l=n.textContent,k=l+'|'+b.style.maxWidth+'|'+(em?em.textContent:'');let v=evMemo.get(k);if(v==null){v=evAlt(l).filter(x=>!em||x.length>2).find(x=>{n.textContent=x;return b.scrollWidth<=b.clientWidth})||'';if(b.clientWidth)evMemo.set(k,v)}if(v)n.textContent=v;else if(em)n.remove();else b.remove()});
   const evCv=document.createElement('canvas').getContext('2d'),txW=(t,f)=>{evCv.font=f;return evCv.measureText(t).width};
   const WARN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.8 21h20.4z"/><path d="M12 10v5M12 17.6v.4"/></svg>';
   const rkEv=(T,e,d)=>{if(e.d>d)return null;const o=rxOf(T,e,d);return o&&o.risk.lv!=='平常'?{lv:o.risk.lv,c:o.risk.lv==='警戒'?'rsk':'rsk w',tx:`否定的 ${Math.round(o.neg)}%`}:null};
@@ -7647,18 +7672,18 @@ body.pg-open .sx-why span{display:none}
       if(no||r==null||!isFinite(r))o.c.push({r:'bo',n:'見込み',v:'—',s:no||'比べる数字がありません'});
       else{const A=fcAt(T,a).gross,q=lkQ(r,PEERS.map(gr));o.c.push(q.m==null?{r:'bo',n:'見込み',v:'—',s:'類似作が足りません'}:{r:'bo',n:'見込み',v:lkS(A*r),lv:q.lv,w,s:'類似作なら '+lkS(A*q.m),t:`最終興収の見込み：${md(dateOf(T,a))}の ${fN(A)}円から、${md(dateOf(T,b))}の ${fN(A*(1+r))}円へ。施策だけの効果ではありません`})}}
     if(o.b==null)o.b=en;return _lk[key]=o}
-  const lkNm=q=>q.ev[0].label+(q.ev.length>1?` ほか${q.ev.length-1}件`:'');
+  const lkNm=q=>evNm(q.ev[0])+(q.ev.length>1?` ほか${q.ev.length-1}件`:'');
   const lkSh=()=>lkC&&!lkC.PM&&!full&&!popAt&&(mob()?!land():!po())&&lkC.g.rx[1]>=34&&lkC.rd.rx.pts.length>0&&!!pq(rxKey(),Math.min(lkC.d,lkC.T.today));
   const lkBy=(G,o,T)=>o&&o.k===T.k?G.find(q=>q.ev.some(e=>String(e.id)===String(o.id))):null;
   const lkNow=()=>{const {T,d,L,H}=lkC,E=Math.min(d,T.today),G=lkG(T,d).filter(q=>q.f>=L&&q.f<=H),q=lkBy(G,lkH,T)||lkBy(G,lkP,T)||G.filter(q=>q.f+2<=E&&E-q.f<=21).pop();return q?lkOf(T,d,q.f):null};
   function lkDraw(){const o=tr.querySelector('.lk');if(!o)return;tr.querySelectorAll('.lkon').forEach(e=>e.classList.remove('lkon'));tr.querySelectorAll('.lk-h').forEach(e=>e.classList.remove('lk-h'));tr.classList.remove('lk-g');o.innerHTML='';
     const on=lkSh(),q=on?lkNow():null,mb=mnav.querySelector('.lk-m');if(mb){if(on)mb.outerHTML=lkStrip(q);else mb.hidden=true}if(!q)return;
     const {T,L,H,g,W}=lkC,px=x=>X(x)/100*W,l=px(q.f),r=Math.max(l+10,Math.min(W,px(Math.min(q.b,H)))),y0=g.acts[0],y1=g.bo[0]+g.bo[1];
-    let nm=false;q.ev.forEach(e=>tr.querySelectorAll(`[data-ev="${e.id}"]`).forEach(b=>{b.classList.add('lkon');if(b.classList.contains('tlb-evl'))nm=true}));
+    let nm=false;q.ev.forEach(e=>tr.querySelectorAll(`[data-ev="${e.id}"]`).forEach(b=>{b.classList.add('lkon');if(b.classList.contains('tlb-evl'))nm=true}));if(!nm)q.ev.forEach(e=>tr.querySelectorAll(`[data-evs~="${e.id}"]`).forEach(b=>{b.classList.add('lkon');nm=true}));
     o.innerHTML=`<div class="lk-v" style="left:${l}px;width:${r-l}px;top:${y0}px;height:${y1-y0}px"></div>`;
     if(mob())return;
     /* 画面が低くて施策名を出していないときは、選んだ施策の名前だけ出す */
-    if(!nm){const e=q.ev[0],n=document.createElement('span');n.className='lk-n';n.textContent=lkNm(q);n.style.top=(y0+5+Math.max(0,LN.indexOf(e.ch))*(g.acts[1]-10)/4)+'px';o.append(n);const w=n.offsetWidth,z=(e.len||1)>1?px(Math.min(e.d+e.len-1,H))+6:l+10;n.style.left=(z+w<W-4?z:l-10-w)+'px'}
+    if(!nm){const e=q.ev[0],n=document.createElement('span');n.className='lk-n';n.textContent=lkNm(q);n.style.top=(y0+5+evY(e)*(g.acts[1]-10)/Math.max(1,evN()-1))+'px';o.append(n);const w=n.offsetWidth,z=(e.len||1)>1?px(Math.min(e.d+e.len-1,H))+6:l+10;n.style.left=(z+w<W-4?z:l-10-w)+'px'}
     if(W<560)return;
     const bx=q.c.filter(c=>g[c.r]&&g[c.r][1]>=46).map(c=>{const b=document.createElement('button');b.className='lk-c';b.dataset.ev=q.ev[0].id;b.dataset.r=c.r;b.innerHTML=`<b class="${c.lv||''}">${c.n} ${c.v}</b><small>${c.w?c.w+'｜':''}${c.s}</small>`;const t=(c.t||c.n+'：'+c.s)+(q.ev.length>1?'（同じ日の施策を合わせた数字）':'');b.title=t;b.setAttribute('aria-label',`${lkNm(q)}のあと。${t}。${c.s}。押すと施策のくわしい画面`);o.append(b);return {c,b}});
     if(!bx.length)return;
@@ -7702,13 +7727,15 @@ body.pg-open .sx-why span{display:none}
     /* 段の中身 */
     const rows=ROWS.filter(vis).map(r=>`<div class="tlb-row ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px"></div>`).join('');
     let wk='';if(ax){for(let x=-7;x>=L;x-=7)if(x<=H)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`;for(let x=7;x<=H;x+=7)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`}
-    const ay=g.acts[0],ah=g.acts[1],step=(ah-10)/4,rvOn=S.page==='team'?S.rv:roleLane();
-    const lanes=ah>=36?LN.map((k,i)=>`<i class="tlb-lane" style="top:${ay+5+i*step}px"></i>`).join(''):'';
+    const ay=g.acts[0],ah=g.acts[1],step=(ah-10)/Math.max(1,evN()-1),rvOn=S.page==='team'?S.rv:roleLane();
+    const lanes=ah>=36?Array.from({length:evN()},(k,i)=>`<i class="tlb-lane" style="top:${ay+5+i*step}px"></i>`).join(''):'';
     const rkM=new Map();T.ev.forEach(e=>{const k=rkEv(T,e,d);if(k)rkM.set(e.id,k)});
     const pkP0=pkOn&&!PM?rd.rx.pts.filter(p=>p[0]<=T.today).reduce((a,b)=>b[1]>a[1]?b:a,[null,0]):[null,0],pkL=pkP0[0]==null?[]:pkEvs(T,pkP0[0]),
       keyE=e=>rkM.has(e.id)||pkL.slice(0,2).some(x=>x.id===e.id);
     /* 施策名は点の右側に置く。いちばんの山と炎上の施策は先に場所を取り、右に入らなければ左側に置く（パネルを開いているときと、画面が低いときは、この2つだけ） */
-    let evl='';if(step>=(mob()?17:13)){const only=po()&&!mob()||step<17,vis=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H),ff=getComputedStyle(tr).fontFamily;LN.forEach(ch=>{const ln=vis.filter(e=>e.ch===ch).sort((a,b)=>a.d-b.d),y=ay+5+Math.max(0,LN.indexOf(ch))*step,
+    let evl='';if(!mob()){evRows().lb.forEach(g=>{const e=g.m,k=g.ev.some(keyE),rk=g.rk,li=g.ev.slice().sort((a,b)=>a.d-b.d),t=esc(li.map(e=>md(dateOf(T,e.d))+'｜'+evNm(e)).join('\n')+(rk?`\n炎上リスク：${rk.lv}（${rk.tx}）`:''));
+        evl+=`<button class="tlb-evl fx ${k?'key':''} ${li[0].d>d?'plan':''} ${rvOn&&LN_RV[g.ch]!==rvOn?'dim':''}" data-ev="${e.id}" ${li.length>1?`data-evs="${li.map(e=>e.id).join(' ')}"`:''} style="left:${g.x.toFixed(1)}px;top:${ay+5+g.y*step}px;width:${g.w}px" aria-label="${t}"><span class="n">${esc(g.t)}</span>${g.mo?`<span class="mo">${g.mo}</span>`:''}${rk?`<em class="${rk.c}">${WARN}${rk.tx}</em>`:''}</button>`})}
+    else if(step>=17){const only=po()&&!mob()||step<17,vis=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H),ff=getComputedStyle(tr).fontFamily;LN.forEach(ch=>{const ln=vis.filter(e=>e.ch===ch).sort((a,b)=>a.d-b.d),y=ay+5+Math.max(0,LN.indexOf(ch))*step,
         bx=ln.map(e=>{const len=e.len||1;return [X(Math.max(e.d,L))/100*W,(len>1?X(Math.min(e.d+len-1,H)):X(Math.max(e.d,L)))/100*W+(len>1?6:9)]}),oc=bx.map(b=>[b[0]-10,b[1]]);
       const put=(e,i)=>{const k=keyE(e),rk=rkM.get(e.id),x0=bx[i][1],x1=bx[i][0]-9,nx=Math.min(W-6,...oc.filter(o=>o[0]>=x0-1).map(o=>o[0])),pv=Math.max(6,...oc.filter(o=>o[1]<=x1+1).map(o=>o[1])),mw=rk?260:190,
           tw=q=>txW(q.label,`${keyE(q)?700:600} 10.5px ${ff}`),fl2=t=>Math.ceil(tw(e)+(rk?txW(t,`700 10.5px ${ff}`)+20:0)+15),
@@ -7718,7 +7745,7 @@ body.pg-open .sx-why span{display:none}
         if(av<46)return;if(rk&&only&&av<full){bt=rk.tx.replace('否定的 ','');full=fl2(bt)}const w=Math.min(av,full),t=esc(md(dateOf(T,e.d))+'｜'+e.label+(rk?`｜炎上リスク：${rk.lv}（${rk.tx}）`:''));oc.push(rt?[x0,x0+w]:[x1-w,x1]);
         evl+=`<button class="tlb-evl ${k?'key':''} ${e.d>d?'plan':''} ${rvOn&&LN_RV[e.ch]!==rvOn?'dim':''}" data-ev="${e.id}" style="${rt?`left:${x0}px`:`right:${W-x1}px`};top:${y}px;max-width:${av}px" title="${t}" aria-label="${t}"><span class="n">${esc(e.label)}</span>${rk?`<em class="${rk.c}">${WARN}${bt}</em>`:''}</button>`};
       ln.forEach((e,i)=>{if(keyE(e))put(e,i)});if(!only)ln.forEach((e,i)=>{if(!keyE(e))put(e,i)})})}
-    const evs=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H).map(e=>{const li=Math.max(0,LN.indexOf(e.ch)),y=ay+5+li*step,pl=e.d>d?'plan':'',dm=rvOn&&LN_RV[e.ch]!==rvOn?'dim':'',len=e.len||1,l=X(Math.max(e.d,L)),c=CH[e.ch].c,rk=rkM.get(e.id),rc=rk?rk.c:'',al=esc(`${md(dateOf(T,e.d))}｜${CH[e.ch].n}｜${e.label}${rk?`｜炎上リスク：${rk.lv}（${rk.tx}）`:''}`);
+    const evs=T.ev.filter(e=>e.d+(e.len||1)-1>=L&&e.d<=H).map(e=>{const y=ay+5+evY(e)*step,pl=e.d>d?'plan':'',dm=rvOn&&LN_RV[e.ch]!==rvOn?'dim':'',len=e.len||1,l=X(Math.max(e.d,L)),c=CH[e.ch].c,rk=rkM.get(e.id),rc=rk?rk.c:'',al=esc(`${md(dateOf(T,e.d))}｜${CH[e.ch].n}｜${e.label}${rk?`｜炎上リスク：${rk.lv}（${rk.tx}）`:''}`);
       if(len>1){const w=Math.max(X(Math.min(e.d+len-1,H))-l,.8);return `<button class="tlb-ev bar ${pl} ${dm} ${rc}" data-ev="${e.id}" style="left:${l}%;width:${w}%;top:${y}px;background:${c};color:${c}" aria-label="${al}"></button>`}
       return `<button class="tlb-ev ${pl} ${dm} ${rc}" data-ev="${e.id}" style="left:${l}%;top:${y}px;background:${c};color:${c}" aria-label="${al}"></button>`}).join('');
     let th='';if(g.cr&&has(6)){const thH=Math.min(g.cr[1]-12,80),thW=Math.round(thH*1.24),gap=thW+8;let lst=-1e9;crList(T).filter(c=>c.d>=L&&c.d<=H&&['vis','mov','photo','still','post'].includes(c.k)).forEach(c=>{const px=X(c.d)/100*W;if(px-lst<gap)return;lst=px;
@@ -7726,7 +7753,7 @@ body.pg-open .sx-why span{display:none}
     else if(g.cr)th=`<span class="tlb-na" style="left:12px;top:${g.cr[0]+g.cr[1]/2}px">素材のデータはまだありません</span>`;
     /* 注目点の札：話題の山・観たい率の動き・初週末・次の施策（押すと小窓や施策の画面） */
     let fl='';if(!mob()&&!PM&&!po()&&!full){const R=Math.min(d,T.today);
-      if(rd.rx.pts.length>5){const pk=rd.rx.pts.filter(p=>p[0]<=T.today).reduce((a,b)=>b[1]>a[1]?b:a,[0,-1]);if(pk[1]>0){const py=p=>g.rx[0]+g.rx[1]-3-p.v/rd.rx.mx*(g.rx[1]-6),px=x=>X(x)/100*W,hit=(a,b)=>peaksOf(T).some(p=>p.x!==pk[0]&&px(p.x)>a-9&&px(p.x)<b+9&&py(p)<g.rx[0]+31),x0=px(pk[0]),L0=hit(8,150)||X(pk[0])<50,nv=peaksOf(T).length>0,nm=pkEvs(T,pk[0]).map(e=>e.label),mo=nm.length>1?` ほか${nm.length-1}件`:'',
+      if(rd.rx.pts.length>5){const pk=rd.rx.pts.filter(p=>p[0]<=T.today).reduce((a,b)=>b[1]>a[1]?b:a,[0,-1]);if(pk[1]>0){const py=p=>g.rx[0]+g.rx[1]-3-p.v/rd.rx.mx*(g.rx[1]-6),px=x=>X(x)/100*W,hit=(a,b)=>peaksOf(T).some(p=>p.x!==pk[0]&&px(p.x)>a-9&&px(p.x)<b+9&&py(p)<g.rx[0]+31),x0=px(pk[0]),L0=hit(8,150)||X(pk[0])<50,nv=peaksOf(T).length>0,nm=pkEvs(T,pk[0]).map(evNm),mo=nm.length>1?` ほか${nm.length-1}件`:'',
             cov=(a,b)=>rd.rx.pts.some(p=>px(p[0])>a&&px(p[0])<b&&py({v:p[1]})<g.rx[0]+25);
         /* 山の札には、その日の施策名も書く。線や前後のボタンに重なるときは短くし、それでも入らなければ日付だけにする */
         for(const n of [...new Set(nm.length?[nm.length===2?nm.join('、'):nm[0]+mo,nm[0]+mo,evCut(nm[0])+mo,nm[0],evCut(nm[0]),'']:[''])]){const lb=`いちばんの山 ${md(dateOf(T,pk[0]))}${n?'｜'+n:''}`,fw=n?txW(lb,"700 10.5px 'Zen Maru Gothic',sans-serif")+32:128;if(fw>340)continue;
@@ -7735,7 +7762,7 @@ body.pg-open .sx-why span{display:none}
         if(nv)fl+=`<span class="tlb-pn" style="${L0?'right':'left'}:8px;top:${g.rx[0]+4}px">${pkNav(T)}</span>`}}
       if(has(1)&&R-7>=L){const a=val(T,'intent',R),b=val(T,'intent',R-7);if(a&&b&&Math.abs(a.v-b.v)>=.8){const dv=a.v-b.v;fl+=`<button class="tlb-flag ${dv>0?'up':'dn'}" data-tlpop="aud|${R}" style="${X(R)>30?`right:calc(${100-X(R)}% + 10px)`:`left:calc(${X(R)}% + 10px)`};top:${g.aud[0]+3}px">観たい率 ${dv>0?'+':''}${dv.toFixed(1)}pt（1週間）</button>`}}
       if(R>=2&&0>=L)fl+=`<button class="tlb-flag" data-tlpop="bo|2" style="right:calc(${100-X(0)}% + 8px);top:${g.bo[0]+g.bo[1]-23}px">初週末 ${fN(cumGross(T,2))}円</button>`;
-      const nx=step>=17?null:T.ev.filter(e=>e.d>d&&e.d<=H).sort((a,b)=>a.d-b.d)[0];if(nx){const y=ay+5+Math.max(0,LN.indexOf(nx.ch))*step;const gap=(X(nx.d)-X(d))/100*W,lf=gap>=120||X(nx.d)>80;fl+=`<button class="tlb-flag nx" data-ev="${nx.id}" style="${lf?`right:calc(${100-X(nx.d)}% + 10px)`:`left:calc(${X(nx.d)}% + 10px)`};top:${y-9}px">次の施策 ${md(dateOf(T,nx.d))}</button>`}}
+      const nx=step>=17||!mob()?null:T.ev.filter(e=>e.d>d&&e.d<=H).sort((a,b)=>a.d-b.d)[0];if(nx){const y=ay+5+evY(nx)*step;const gap=(X(nx.d)-X(d))/100*W,lf=gap>=120||X(nx.d)>80;fl+=`<button class="tlb-flag nx" data-ev="${nx.id}" style="${lf?`right:calc(${100-X(nx.d)}% + 10px)`:`left:calc(${X(nx.d)}% + 10px)`};top:${y-9}px">次の施策 ${md(dateOf(T,nx.d))}</button>`}}
     let axs='';if(ax){const sk=7*Math.max(1,Math.ceil(54/(W/(H-L)*7)));for(let x=0;x>=L;x-=sk)if(x<=H)axs=`<span class="${x===0?'op':''}" style="left:${X(x)}%">${x===0?'公開 '+md(dateOf(T,0)):md(dateOf(T,x))}</span>`+axs;for(let x=sk;x<=H;x+=sk)if(x>=L)axs+=`<span style="left:${X(x)}%">${md(dateOf(T,x))}</span>`}
     const bot=ax?ax:0,fut=T.today<H?`<div class="tlb-fut" style="left:${X(T.today)}%;bottom:${bot}px">${ax?'<em>この先は見本</em>':''}</div>`:'';
     const pks=PM||!pkOn||!rd.rx.pts.length||g.rx[1]<34?'':peaksOf(T).filter(p=>p.x>=L&&p.x<=H).map(p=>`<button class="tlb-pk ${p.x===d?'on':p.x>d?'aft':''}" data-pk="${p.x}" style="left:${X(p.x)}%;top:${(pkP[0]+pkP[1]-Math.min(1,p.v/pkM)*pkP[1]).toFixed(1)}px" aria-label="${md(dateOf(T,p.x))}の山。ふだんの${f1(p.r)}倍。押すと、増えた理由"></button>`).join('');
@@ -7762,7 +7789,7 @@ body.pg-open .sx-why span{display:none}
     const ph=n=>'<div class="tll-i tll-ph" aria-hidden="true"><span class="tll-d">&nbsp;</span><span class="tll-t">&nbsp;<small>&nbsp;</small></span></div>'.repeat(Math.max(0,n)),mph='<span class="tll-more tll-ph" aria-hidden="true">&nbsp;</span>';
     if(!ev.length)return `<div class="tll-h"><b>この期間の施策</b><small>この期間の施策はありません</small></div>${ph(3)}${mph}`;
     const rl=roleLane(),sd=sameDayOf(T);
-    const row=e=>{const f=lift(T,e),fu=e.d>d,sm=sd[e.id];return `<button class="tll-i ${fu?'plan':''} ${rl&&LN_RV[e.ch]!==rl?'dim':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(e.label)}<small>${(k=>k?`<b class="tll-rk ${k.c}">${WARN}${k.tx}</b>｜`:'')(rkEv(T,e,d))}${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':sm&&sm.k>0?'<em title="同じ日の施策と合わせた反応です（分けて測れません）">同じ日・合算</em>':f!=null?`<em class="${rxKey()==='buzz'&&e.d+2<=d?(lkOf(T,d,e.d).c[0]||{}).lv||'':f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
+    const row=e=>{const f=lift(T,e),fu=e.d>d,sm=sd[e.id];return `<button class="tll-i ${fu?'plan':''} ${rl&&LN_RV[e.ch]!==rl?'dim':''}" data-ev="${e.id}"><span class="tll-d">${md(dateOf(T,e.d))}</span><i style="background:${CH[e.ch].c}"></i><span class="tll-t">${esc(evNm(e))}<small>${(k=>k?`<b class="tll-rk ${k.c}">${WARN}${k.tx}</b>｜`:'')(rkEv(T,e,d))}${esc(CH[e.ch].n)}${(e.len||1)>1?`｜${e.len}日間`:''}</small></span>${fu?'<em class="tll-p">予定</em>':sm&&sm.k>0?'<em title="同じ日の施策と合わせた反応です（分けて測れません）">同じ日・合算</em>':f!=null?`<em class="${rxKey()==='buzz'&&e.d+2<=d?(lkOf(T,d,e.d).c[0]||{}).lv||'':f>=1.2?'up':f<.9?'dn':''}">話題 ×${f.toFixed(1)}</em>`:''}</button>`};
     const open=list.dataset.open==='1',sh=open?ev:ev.slice(0,3);
     return `<div class="tll-h"><b>この期間の施策</b><small>${ev.length}件｜話題＝実施後3日と直前5日の比。色＝類似作より多い・少ない</small></div>${sh.map(row).join('')}${ph(3-sh.length)}${ev.length>3?`<button class="tll-more" data-tlmore>${open?'たたむ':`ほか ${ev.length-3}件を見る`}</button>`:mph}`}
   const LGP=()=>`<button class="tlb-lgp" data-peers title="比べている類似作の一覧と、入れ替え">比べる類似作（${PEERS.length}本） ›</button>`;
@@ -7837,7 +7864,7 @@ body.pg-open .sx-why span{display:none}
   tr.addEventListener('click',ev=>{if(!mob()||ev.target.closest('button')||Date.now()-(+tr.dataset.sw||0)<400)return;const k=rowAt(ev.clientY),p=k==='rx'?pkAt(ev,22):null;pick(p?p.x:dayAt(ev),k)});
   const whyTip=(p,ev)=>{const T=cur();tip.innerHTML=`<small>${md(dateOf(T,p.x))}｜ふだんの${f1(p.r)}倍　考えられる理由</small><b>${esc(whyOf(T,p).t)}</b>`;tipAt(ev)};
   const tipAt=ev=>{tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+18;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+hh>innerHeight-8)y=ev.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'};
-  function showTip(t,ev){const T=cur();let h='';if(t.dataset.pk){const p=pkOf(T,+t.dataset.pk);if(p)whyTip(p,ev);return}
+  function showTip(t,ev){const T=cur();let h='';if(t.dataset.evs){const li=t.dataset.evs.split(' ').map(i=>T.ev.find(e=>String(e.id)===i)).filter(Boolean);h=`<small><i style="background:${CH[li[0].ch].c}"></i>${esc(CH[li[0].ch].n)}｜${li.length}件</small>${li.slice(0,8).map(e=>`<b class="tip-l"><span>${md(dateOf(T,e.d))}</span>${esc(evNm(e))}</b>`).join('')}<small style="margin:3px 0 0">${li.length>8?`ほか${li.length-8}件。`:''}押すと1件ずつ選べます</small>`}else if(t.dataset.pk){const p=pkOf(T,+t.dataset.pk);if(p)whyTip(p,ev);return}
     if(t.dataset.ev){const e=T.ev.find(x=>String(x.id)===t.dataset.ev);if(e)h=`<small><i style="background:${CH[e.ch].c}"></i>${esc(CH[e.ch].n)}｜${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,e.d+e.len-1)):''}${e.d>S.day?'（予定）':''}</small><b>${esc(e.label)}</b>${(k=>k?`<small class="tip-rk">炎上リスク：${k.lv}（${k.tx}）</small>`:'')(rkEv(T,e,S.day))}<small style="margin:3px 0 0">押すと施策のくわしい画面</small>`}
     else{const c=crList(T).find(x=>String(x.id)===t.dataset.cr);if(c)h=`<small>素材｜${md(dateOf(T,c.d))}${c.d>S.day?'（予定）':''}</small><b>${esc(c.n)}</b><small style="margin:3px 0 0">押すと素材のくわしい画面</small>`}
     if(!h){tip.classList.remove('on');return}
@@ -7845,6 +7872,10 @@ body.pg-open .sx-why span{display:none}
   const shiftWk=n=>{if(!zoom())return;const a=+$('#day').min,b=+$('#day').max,sp=zH-zL;zL=Math.max(a,Math.min(b-sp,zL+7*n));zH=zL+sp;zFree=true;closePop();draw()};
   let sw0=null;tr.addEventListener('touchstart',ev=>{const t=ev.touches[0];sw0={x:t.clientX,y:t.clientY}},{passive:true});
   tr.addEventListener('touchend',ev=>{if(!sw0||!zoom())return;const t=ev.changedTouches[0],dx=t.clientX-sw0.x,dy=t.clientY-sw0.y;sw0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){shiftWk(dx<0?1:-1);tr.dataset.sw=Date.now()}},{passive:true});
+  const gp=document.createElement('div');gp.className='tlb-gp';gp.hidden=true;gp.setAttribute('role','dialog');gp.setAttribute('aria-label','まとめた施策の一覧');card.append(gp);
+  document.addEventListener('click',ev=>{const b=ev.target.closest('.tlb-evl[data-evs]');if(!b){if(!gp.hidden)gp.hidden=true;return}ev.stopPropagation();ev.preventDefault();const T=cur(),li=b.dataset.evs.split(' ').map(i=>T.ev.find(e=>String(e.id)===i)).filter(Boolean),r=b.getBoundingClientRect(),c=card.getBoundingClientRect();tip.classList.remove('on');
+    gp.innerHTML=li.map(e=>`<button data-evrpt="${e.id}"><span>${md(dateOf(T,e.d))}${(e.len||1)>1?'〜'+md(dateOf(T,e.d+e.len-1)):''}</span><b>${esc(evNm(e))}</b></button>`).join('');gp.hidden=false;gp.style.left=Math.max(8,Math.min(c.width-gp.offsetWidth-8,r.left-c.left))+'px';gp.style.top=(r.bottom-c.top+6)+'px';gp.querySelector('button').focus({preventScroll:true})},true);
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!gp.hidden)gp.hidden=true});
   band.addEventListener('click',ev=>{const t=ev.target;
     const ln=t.closest('[data-lkn]');if(ln){if(!ln.disabled)lkGo(+ln.dataset.lkn);return}
     const le=t.closest('.tlb-ev,.tlb-evl,.tll-i');if(le&&lkC&&(mob()||ev.pointerType==='touch')){lkP={k:lkC.T.k,id:le.dataset.ev};lkDraw()}
