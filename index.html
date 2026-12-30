@@ -6723,6 +6723,7 @@ body.lyA #tlBand{display:block;padding:14px 22px 14px;background:var(--bg)}
 .tlb-dk.lg::after{display:none}
 .tlb-dk.lg{padding:0 7px;gap:3px;font-size:10.5px}
 .tlb-dc:has(.lg){gap:3px}
+.tlb-dc.min .tlb-dk{font-size:10px;padding:1px 5px;letter-spacing:-.02em}
 .tlb-dk.cr svg{width:12px;height:12px;margin-right:3px;vertical-align:-2px}
 .tlb-dk i{width:8px;height:8px;border-radius:50%;flex:none}
 .tlb-dk:hover{background:#e6e4dd}
@@ -7430,9 +7431,9 @@ body.pg-open .sx-why span{display:none}
   const stack=(h,ks,gap,ax)=>{const o={ax};let y=0;ks.forEach(k=>{if(h[k]==null){o[k]=null;return}o[k]=[y,Math.round(h[k])];y+=Math.round(h[k])+gap});return o};
   /* 全画面：3つとも、または1つの行だけ。BGは大きく描いた行の中身 */
   let bigR=null,BG={};const bigM={rx:'day',aud:'day',bo:'fc'},bigK={},BIGS=['rx','aud','bo'],BGC={rx:'#c9683f',aud:'#a87414',bo:'#8a5a3c'};
-  const geoB=g=>{if(!full)return g;const T0=g.bo[0]+g.bo[1],A=mob()?(land()?40:56):86;
+  const geoB=g=>{if(!full)return g;const T0=g.bo[0]+g.bo[1],A=mob()?(land()?40:56):Math.max(86,evH());
     if(bigR){const o={ax:g.ax,cr:null,acts:[0,A]};BIGS.forEach(k=>o[k]=[-9999,40]);o[bigR]=[A+6,Math.max(150,T0-A-6)];return o}
-    const r=Math.max(120,T0-A-18);return stack({cr:null,acts:A,rx:r*.38,aud:r*.31,bo:r*.31},['cr','acts','rx','aud','bo'],6,g.ax)};
+    const r=Math.max(120,T0-A-18);if(!mob())return stack({cr:null,acts:A,...share(r,90)},['cr','acts','rx','aud','bo'],6,g.ax);return stack({cr:null,acts:A,rx:r*.38,aud:r*.31,bo:r*.31},['cr','acts','rx','aud','bo'],6,g.ax)};
   /* 施策の行割り：種類ごとに、名前が重ならない行へ置く。行が足りないときは近い施策を「〇〇 ほかn件」にまとめ、名前のない点を残さない */
   const EV_CAP={OWNED:3,PAID_DIGITAL:2,PAID_TV:1,EVENT:3,PR:5},EV_MAX={OWNED:4,PAID_DIGITAL:3,PAID_TV:2,EVENT:4,PR:8},evNm=e=>e.sl||e.label;let erK='',erV=null;
   function evRows(){const T=cur(),L=lo(),H=hi(),W=tr.clientWidth||1000,d=S.day,key=[T.k,T.ev.length,L,H,W,d,document.fonts?document.fonts.status:''].join('|');if(key===erK)return erV;
@@ -7456,8 +7457,13 @@ body.pg-open .sx-why span{display:none}
     erK=key;return erV={n,y,lb}}
   const evY=e=>mob()?Math.max(0,LN.indexOf(e.ch)):evRows().y.get(e.id)??evRows().y.get(e.ch)??0,evN=()=>mob()?5:evRows().n;
   const geo=()=>geoB(geoN());
+  /* 段の高さ：データのある段は最低の高さを守って残りを分け合い、データのない段は小さくする（日付を動かしても変わらないよう、作品ごとに決める） */
+  const ROW_MIN={rx:120,aud:96,bo:100},ROW_W={rx:.4,aud:.3,bo:.3},ROW_NO=44,evH=()=>Math.max(72+(bigE||0)*.12,(evRows().n-1)*18+16);
+  const rowHas=k=>{const T=cur(),f=n=>!!n&&hasS(T,n)&&Array.from(T.s[n]).some(v=>v!=null&&isFinite(v));return k==='rx'?f(rxKey()):k==='aud'?f(audKey()):f('gross')||!!T.goal};
+  const share=(rest,mn)=>{const ks=['rx','aud','bo'],on=ks.filter(rowHas),r=rest-(3-on.length)*ROW_NO,w=on.reduce((a,k)=>a+ROW_W[k],0),o={};ks.forEach(k=>o[k]=on.includes(k)?Math.max(mn||ROW_MIN[k],r*ROW_W[k]/w):ROW_NO);
+    const ov=on.reduce((a,k)=>a+o[k],0)-r;if(ov>0){const fr=on.filter(k=>o[k]>(mn||ROW_MIN[k])),sl=fr.reduce((a,k)=>a+o[k]-(mn||ROW_MIN[k]),0);if(sl>0)fr.forEach(k=>o[k]-=Math.min(1,ov/sl)*(o[k]-(mn||ROW_MIN[k])))}return o};
   const geoN=()=>{const e=bigE==null?0:bigE;
-    if(mob()){if(land()&&!full)return {cr:null,acts:[0,38],rx:[43,42],aud:[90,34],bo:[129,40],ax:26};const f=full?e:0;return stack({cr:null,acts:56+f*.35,rx:46+f*.3,aud:34+f*.15,bo:40+f*.2},['cr','acts','rx','aud','bo'],6,26)}const b0=72+e*.12,ac=Math.max(b0,(evRows().n-1)*18+16),q=Math.max(0,e-(ac-b0)/.88);return stack({cr:null,acts:ac,rx:66+q*.36,aud:52+q*.26,bo:56+q*.26},['cr','acts','rx','aud','bo'],6,30)};
+    if(mob()){if(land()&&!full)return {cr:null,acts:[0,38],rx:[43,42],aud:[90,34],bo:[129,40],ax:26};const f=full?e:0;return stack({cr:null,acts:56+f*.35,rx:46+f*.3,aud:34+f*.15,bo:40+f*.2},['cr','acts','rx','aud','bo'],6,26)}const ac=evH(),h=share(264+e-18-ac,full?90:0);return stack({cr:null,acts:ac,...h},['cr','acts','rx','aud','bo'],6,30)};
   let fitKey='';
   function fitBig(){const key=innerWidth+'x'+innerHeight+(full?'f'+(bigR||''):'');if(key===fitKey)return false;const trh=tr.offsetHeight||294;let e;
     if(full){const base=geo0();e=Math.max(0,Math.min(1400,Math.round(innerHeight-(card.offsetHeight-trh)-(mob()?24:36)-base)))}
@@ -7515,7 +7521,7 @@ body.pg-open .sx-why span{display:none}
   const _bc={},bqC={};
   const bcum=(P,k)=>{const key=P.k+'|'+k;if(_bc[key])return _bc[key];let r=0;return _bc[key]=P.s[k].map(v=>r+=v||0)};
   const bgMs=k=>k==='rx'?[['buzz','話題',3],['search','検索',5]].filter(x=>has(x[2])):k==='aud'?[['intent','観たい率',1],['aware','認知率',1],['clip','観たい登録',4]].filter(x=>has(x[2])):[];
-  function bigData(k,T,d,L,H){const E=Math.min(H,Math.max(d,T.today)),pk=peerSig();let f,u='',nm='',md0k=bigM[k],rate=false,st=1,key='';
+  function bigData(k,T,d,L,H){const E=Math.min(H,Math.max(d,T.today)),pk=peerSig();let f,u='',nm='',md0k=k==='bo'&&bigM.bo==='fc'&&d>=0&&hasS(T,'gross')&&!goalOf(T,d)?'cum':bigM[k],rate=false,st=1,key='';
     if(k==='bo'){u='円';if(md0k==='cum'&&d<0)md0k='fc';if(md0k==='fc'){nm='最終興収の見込み';st=2;f=(X,x)=>{const o=fcAt(X,x);return o&&isFinite(o.gross)&&o.gross>0?o.gross:null}}else{nm='興収の累計';f=(X,x)=>x<0||!hasS(X,'gross')||at(X,'gross',x)==null?null:cumGross(X,x)}}
     else{const Ms=bgMs(k);if(!Ms.length)return null;const m=Ms.find(x=>x[0]===bigK[k])||Ms.find(x=>x[0]===(k==='rx'?rxKey():audKey()))||Ms[0];key=m[0];u=M[key].u;rate=u==='%';if(rate)md0k='day';nm=m[1]+(rate?'':md0k==='cum'?'の累計':'（1日ごと）');
       f=md0k==='cum'?(X,x)=>hasS(X,key)?bcum(X,key)[x-D0]:null:(X,x)=>hasS(X,key)?at(X,key,x):null}
@@ -7723,7 +7729,7 @@ body.pg-open .sx-why span{display:none}
     const cap={cr:{cap:'公開した素材',val:''},acts:{cap:'解禁・広告など',val:''},rx:rd.rx,aud:rd.aud,bo:rd.bo};
     lab.innerHTML=ROWS.filter(vis).map(r=>{const dv=VW[ROWDEF[r.k]],ok=vOK(dv,d),c=cap[r.k];
       return `<button class="tlb-rl ${act===r.k?'on':''} ${ok?'':'off'} ${g[r.k][1]<58?'sm':''} ${g[r.k][1]<48?'xs':''}" ${ok?`data-zv="${dv.k}"`:''} style="top:${g[r.k][0]}px;height:${g[r.k][1]}px" title="${esc((c.tt?c.tt+'｜':'')+(ok?vT(dv,d):'この時点では見られません'))}"><span class="ic">${TAB_IC[r.ic]||''}</span><span><b>${r.n}</b>${c.val?`<small class="tlb-cv">${c.cs}<em>${c.val}</em></small><small class="tlb-mv">${c.mv}</small>`:`<small>${c.cap}</small>`}${c.cmp?`<small class="tlb-cmp ${c.cmp.c}">${c.cmp.t}</small>`:''}</span></button>${BIGS.includes(r.k)&&!PM&&!full&&rd[r.k].h?`<button class="tlb-ex ${g[r.k][1]<70?'sm':''}" data-tlsolo="${r.k}" style="top:${g[r.k][0]+(g[r.k][1]<70?2:7)}px" title="${r.n}だけを全画面にして、類似作と見比べる" aria-label="${r.n}だけを全画面にする">${_ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>`:''}`}).join('');
-    door.innerHTML=ROWS.filter(vis).map(r=>`<div class="tlb-dc ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px">${doors(r.k,T,d)}</div>`).join('');
+    door.innerHTML=ROWS.filter(vis).map(r=>`<div class="tlb-dc ${act===r.k?'on':''} ${g[r.k][1]<50&&!mob()?'min':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px">${doors(r.k,T,d)}</div>`).join('');
     /* 段の中身 */
     const rows=ROWS.filter(vis).map(r=>`<div class="tlb-row ${act===r.k?'on':''}" style="top:${g[r.k][0]}px;height:${g[r.k][1]}px"></div>`).join('');
     let wk='';if(ax){for(let x=-7;x>=L;x-=7)if(x<=H)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`;for(let x=7;x<=H;x+=7)wk+=`<i class="tlb-wk" style="left:${X(x)}%;bottom:${ax}px"></i>`}
