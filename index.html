@@ -8138,10 +8138,12 @@ body.pg-open .sx-why span{display:none}
   function rpAddCopy(el){const bar=el&&el.querySelector('.rp-bar');if(!bar||bar.querySelector('#rpCopy'))return;const b=document.createElement('button');b.className='btn';b.id='rpCopy';b.type='button';b.textContent='表をコピー';b.title='報告書の表を、表計算（Excel・Googleスプレッドシート）にそのまま貼れる形でコピーします';b.onclick=()=>rpCopy(b);
     const x=bar.querySelector('#rpClose');if(x)bar.insertBefore(b,x);else bar.appendChild(b)}
   document.addEventListener('crew:report',e=>{try{rpAddCopy(e.detail&&e.detail.el||$('#rpt'))}catch(er){console.error(er)}});
-  let _r=render;const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
+  let _r=render,posK='';const R2=function(){if(!pgOpen&&S.page!=='home')S.page='home';
+    const y0=pnl.scrollTop,pk=[S.title,S.page,S.rv,S.psec].join('|'),stay=pk===posK;posK=pk;
     const key=[S.title,S.day,S.acct,peerSig()].join('|');
     if(pgOpen&&S.page!=='home'&&key!==sumKey){const p0=S.page;S.page='home';_r();buildSum(key);S.page=p0}
-    _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}};render=R2;
+    _r();if(S.page==='home')buildSum(key);try{applyFocus();draw();mobNav();if(IX)ixList();lyActs()}catch(e){console.error(e)}
+    if(stay&&pnl.scrollTop!==y0)pnl.scrollTop=y0};render=R2;
   const dl=typeof DL!=='undefined'&&DL&&DL.it?DL.it:null;
   if(dl){setPage(S.page,dl);setTimeout(()=>scrollTo(0,0),400);setTimeout(()=>{if(render!==R2){_r=render;render=R2}},3400)}else render();
   requestAnimationFrame(()=>document.documentElement.classList.remove('lyA-boot'))})();
